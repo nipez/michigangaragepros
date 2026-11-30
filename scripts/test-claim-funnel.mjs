@@ -4,9 +4,12 @@
  */
 import assert from "node:assert/strict";
 import {
+  CLAIM_FUNNEL_RATE_LIMIT_MAX,
+  consumeClaimFunnelRateLimit,
   emptyClaimFunnelTotals,
   isClaimFunnelEvent,
   rate,
+  resetClaimFunnelRateLimitForTests,
   summarizeClaimFunnelRows,
   withClaimFunnelRates,
 } from "../src/lib/claim-funnel.ts";
@@ -16,6 +19,8 @@ assert.equal(isClaimFunnelEvent("search"), true);
 assert.equal(isClaimFunnelEvent("start"), true);
 assert.equal(isClaimFunnelEvent("submit"), true);
 assert.equal(isClaimFunnelEvent("click"), false);
+assert.equal(isClaimFunnelEvent(""), false);
+assert.equal(isClaimFunnelEvent("VIEW"), false);
 
 assert.equal(rate(1, 0), null);
 assert.equal(rate(1, 4), 0.25);
@@ -46,5 +51,27 @@ assert.equal(totals.views, 60);
 assert.equal(totals.searches, 24);
 assert.equal(totals.starts, 12);
 assert.equal(totals.submits, 3);
+
+resetClaimFunnelRateLimitForTests();
+const ip = "test-ip-hash";
+const t0 = 1_000_000;
+for (let i = 0; i < CLAIM_FUNNEL_RATE_LIMIT_MAX; i++) {
+  assert.equal(
+    consumeClaimFunnelRateLimit(ip, t0 + i),
+    false,
+    `hit ${i + 1} should be allowed`,
+  );
+}
+assert.equal(
+  consumeClaimFunnelRateLimit(ip, t0 + CLAIM_FUNNEL_RATE_LIMIT_MAX),
+  true,
+  "should throttle after max hits in window",
+);
+// New window after 60s clears throttle.
+assert.equal(
+  consumeClaimFunnelRateLimit(ip, t0 + 60_001),
+  false,
+  "should allow again after window elapses",
+);
 
 console.log("test-claim-funnel: ok");

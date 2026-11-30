@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { FEATURED_PLANS } from "@/data/growth";
 import { HOW_IT_WORKS_PROS, PRO_BENEFITS } from "@/data/site";
 import { trackGrowth } from "@/lib/analytics";
@@ -16,12 +16,23 @@ import { Header } from "./Header";
 import { ManageLinkRecoverForm } from "./ManageLinkRecoverForm";
 import { ProCompanySearch } from "./ProCompanySearch";
 
-function ForCompaniesPageInner() {
-  const searchParams = useSearchParams();
+type ForCompaniesPageProps = {
+  /** Prefill from server-read ?company= (deep link / listing CTA). */
+  initialCompanyName?: string;
+  initialCity?: string;
+  initialCompanySlug?: string;
+};
+
+/**
+ * Contractor acquisition hub. Prefill comes from the server page (searchParams)
+ * so we avoid useSearchParams() CSR bailout — core copy stays in initial HTML.
+ */
+export function ForCompaniesPage({
+  initialCompanyName = "",
+  initialCity = "",
+  initialCompanySlug = "",
+}: ForCompaniesPageProps) {
   const router = useRouter();
-  const initialCompanyName = searchParams.get("company") ?? "";
-  const initialCity = searchParams.get("city") ?? "";
-  const initialCompanySlug = searchParams.get("slug") ?? "";
   const deepLinkStartCounted = useRef(false);
 
   const [claimCompanyName, setClaimCompanyName] = useState(initialCompanyName);
@@ -242,6 +253,7 @@ function ForCompaniesPageInner() {
             </div>
           </div>
           <FeaturedInterestForm
+            key={`featured|${claimCompanySlug}|${claimCompanyName}|${claimCity}`}
             initialCompanyName={claimCompanyName}
             initialCity={claimCity}
             initialCompanySlug={claimCompanySlug}
@@ -296,13 +308,5 @@ function ForCompaniesPageInner() {
 
       <CompactFooter />
     </>
-  );
-}
-
-export function ForCompaniesPage() {
-  return (
-    <Suspense fallback={null}>
-      <ForCompaniesPageInner />
-    </Suspense>
   );
 }
