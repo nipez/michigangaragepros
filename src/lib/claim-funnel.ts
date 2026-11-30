@@ -51,6 +51,69 @@ export function isClaimFunnelEvent(value: string): value is ClaimFunnelEvent {
   return (CLAIM_FUNNEL_EVENTS as readonly string[]).includes(value);
 }
 
+/**
+ * In-memory per-IP throttle for the public claim-funnel beacon.
+ * Isolate-local (Workers / Node) — enough to blunt trivial inflation without
+ * a D1 migration. Durable attempt tables remain reserved for auth-sensitive POSTs.
+ */
+export const CLAIM_FUNNEL_RATE_LIMIT_WINDOW_MS = 60_000;
+export const CLAIM_FUNNEL_RATE_LIMIT_MAX = 40;
+/** Reject oversized beacon bodies before JSON parse. */
+export const CLAIM_FUNNEL_MAX_BODY_BYTES = 256;
+
+const claimFunnelHits = new Map<string, number[]>();
+
+/** Test helper — clears the in-memory throttle window. */
+export function resetClaimFunnelRateLimitForTests(): void {
+  claimFunnelHits.clear();
+}
+
+/**
+ * Record a hit and return whether this IP is over the sliding window.
+ * Callers should skip the DB bump when true (still return 204 fail-open).
+ */
+export function consumeClaimFunnelRateLimit(
+  ipKey: string,
+  now = Date.now(),
+  windowMs = CLAIM_FUNNEL_RATE_LIMIT_WINDOW_MS,
+  max = CLAIM_FUNNEL_RATE_LIMIT_MAX,
+): boolean {
+  const key = ipKey.trim() || "unknown";
+  const prior = claimFunnelHits.get(key) ?? [];
+  const recent = prior.filter((t) => now - t < windowMs);
+  if (recent.length >= max) {
+    claimFunnelHits.set(key, recent);
+    return true;
+  }
+  recent.push(now);
+  claimFunnelHits.set(key, recent);
+  // Bound map growth across long-lived isolates.
+  if (claimFunnelHits.size > 5_000) {
+    for (const [k, times] of claimFunnelHits) {
+      const keep = times.filter((t) => now - t < windowMs);
+      if (keep.length === 0) claimFunnelHits.delete(k);
+      else claimFunnelHits.set(k, keep);
+    }
+  }
+  return false;
+}
+
+export function clientIpFromClaimFunnelRequest(request: Request): string {
+  const forwarded =
+    request.headers.get("cf-connecting-ip") ??
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    "";
+  return forwarded || "unknown";
+}
+
+export async function hashClaimFunnelIp(ip: string): Promise<string> {
+  const data = new TextEncoder().encode(ip.trim() || "unknown");
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 export function emptyClaimFunnelTotals(): ClaimFunnelTotals {
   return { ...EMPTY };
 }

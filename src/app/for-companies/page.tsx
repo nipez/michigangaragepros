@@ -9,6 +9,25 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/for-companies/",
 });
 
-export default function Page() {
-  return <ForCompaniesPage />;
+/** Cap query-string prefill so deep links can't dump huge strings into forms. */
+function prefill(value: string | undefined, max = 120): string {
+  const trimmed = (value ?? "").trim();
+  if (!trimmed) return "";
+  return trimmed.length > max ? trimmed.slice(0, max) : trimmed;
+}
+
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ company?: string; city?: string; slug?: string }>;
+}) {
+  const params = await searchParams;
+
+  return (
+    <ForCompaniesPage
+      initialCompanyName={prefill(params.company)}
+      initialCity={prefill(params.city)}
+      initialCompanySlug={prefill(params.slug, 160)}
+    />
+  );
 }
