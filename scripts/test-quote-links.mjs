@@ -61,6 +61,22 @@ assert.match(costHref, /service=Garage\+Door\+Opener/);
 assert.match(costHref, /src=cost/);
 assert.doesNotMatch(costHref, /city=/);
 
+assert.equal(isQuoteSourcePage("diagnose"), true);
+assert.equal(normalizeQuoteSourcePage("diagnose"), "diagnose");
+
+const diagnoseHref = buildQuoteHref({
+  service: "Broken Spring",
+  issue: "Spring snapped — call a pro",
+  timing: "Today / Emergency",
+  city: "grand-rapids",
+  source: "diagnose",
+});
+assert.match(diagnoseHref, /src=diagnose/);
+assert.match(diagnoseHref, /service=Broken\+Spring/);
+assert.match(diagnoseHref, /timing=Today/);
+assert.match(diagnoseHref, /issue=Spring\+snapped/);
+assert.match(diagnoseHref, /city=grand-rapids/);
+
 const zipWins = buildQuoteHref({
   city: "detroit",
   zip: "49503",

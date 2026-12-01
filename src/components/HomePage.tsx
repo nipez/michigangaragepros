@@ -270,6 +270,15 @@ export function HomePage({ topCompanies, homepageCities }: HomePageProps) {
             </div>
           ))}
         </div>
+        <p className="mt-8 mb-0 text-center text-[15px] text-muted">
+          Not sure what&apos;s wrong?{" "}
+          <Link
+            href="/diagnose/"
+            className="font-bold text-michigan-blue hover:underline"
+          >
+            Try the garage door diagnoser →
+          </Link>
+        </p>
       </section>
 
       <section className="container-site pt-[88px]">

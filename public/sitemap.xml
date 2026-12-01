@@ -36,6 +36,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://michigangaragepros.com/diagnose/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://michigangaragepros.com/garage-door-repair/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

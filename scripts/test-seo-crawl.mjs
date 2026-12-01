@@ -96,6 +96,7 @@ pushSitemap("/companies/");
 pushSitemap("/blog/");
 pushSitemap("/for-companies/");
 pushSitemap("/get-a-quote/");
+pushSitemap("/diagnose/");
 for (const s of SERVICES) pushSitemap(`/${s.slug}/`);
 pushSitemap("/cost/");
 for (const slug of COST_GUIDE_SLUGS) pushSitemap(`/cost/${slug}/`);
@@ -179,6 +180,7 @@ const internalLinks = new Set([
   "/cost/",
   "/for-companies/",
   "/get-a-quote/",
+  "/diagnose/",
   "/about/",
   "/contact/",
   "/privacy/",
