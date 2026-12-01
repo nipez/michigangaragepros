@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { ClaimFunnelReport } from "@/lib/claim-funnel";
+import type { DiagnoseFunnelReport } from "@/lib/diagnose-funnel";
 import type { QuoteFunnelReport } from "@/lib/quote-funnel";
 
 type FunnelPayload = QuoteFunnelReport & {
   claimFunnel?: ClaimFunnelReport | null;
+  diagnoseFunnel?: DiagnoseFunnelReport | null;
 };
 
 function pct(rate: number | null): string {
@@ -30,6 +32,8 @@ function sourceLabel(source: string): string {
       return "Find Pros";
     case "home":
       return "Homepage";
+    case "diagnose":
+      return "Door diagnoser";
     default:
       return source || "Other";
   }
@@ -165,6 +169,7 @@ export function AdminFunnelClient({
 
   const totals = report?.totals;
   const claim = report?.claimFunnel;
+  const diagnose = report?.diagnoseFunnel;
 
   return (
     <div className="container-site py-10 pb-20">
@@ -177,7 +182,7 @@ export function AdminFunnelClient({
             Growth funnels
           </h1>
           <p className="mt-2 m-0 text-sm text-muted">
-            Privacy-light first-party counters · quote + claim acquisition
+            Privacy-light first-party counters · quote + claim + diagnoser
             {report
               ? ` · ${report.startDay} → ${report.endDay} (${report.windowDays}d)`
               : ""}
@@ -260,6 +265,29 @@ export function AdminFunnelClient({
           ) : (
             <p className="mb-8 text-sm text-muted">
               Claim funnel table not available yet — apply migration 0033.
+            </p>
+          )}
+
+          <h2 className="mb-3 text-lg font-extrabold text-navy">
+            Door diagnoser (/diagnose/)
+          </h2>
+          {diagnose ? (
+            <div className="mb-8 grid gap-3 sm:grid-cols-3">
+              <StatCard label="Starts" value={diagnose.totals.starts} />
+              <StatCard
+                label="Completed"
+                value={diagnose.totals.completes}
+                hint={pct(diagnose.startToCompleteRate)}
+              />
+              <StatCard
+                label="Quote CTAs"
+                value={diagnose.totals.ctas}
+                hint={pct(diagnose.completeToCtaRate)}
+              />
+            </div>
+          ) : (
+            <p className="mb-8 text-sm text-muted">
+              Diagnoser funnel table not available yet — apply migration 0034.
             </p>
           )}
 
@@ -360,7 +388,8 @@ export function AdminFunnelClient({
             trackers. Quote submits also set{" "}
             <code className="text-[12px]">leads.source_page</code>. Claim
             counters come from{" "}
-            <code className="text-[12px]">claim_funnel_daily</code>.
+            <code className="text-[12px]">claim_funnel_daily</code>; diagnoser
+            from <code className="text-[12px]">diagnose_funnel_daily</code>.
           </p>
         </>
       )}

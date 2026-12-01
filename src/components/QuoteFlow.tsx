@@ -8,6 +8,7 @@ import type { QuoteSourcePage } from "@/lib/quote-links";
 
 export function QuoteFlow({
   initialService = "",
+  initialIssue = "",
   initialZip = "",
   initialCompanySlug = "",
   initialCompanyName = "",
@@ -16,6 +17,7 @@ export function QuoteFlow({
   sourcePage = "other",
 }: {
   initialService?: string;
+  initialIssue?: string;
   initialZip?: string;
   initialCompanySlug?: string;
   initialCompanyName?: string;
@@ -23,8 +25,8 @@ export function QuoteFlow({
   initialTiming?: string;
   sourcePage?: QuoteSourcePage;
 }) {
-  // Homepage hero behavior: when a service is chosen, skip to step 2
-  const step = initialService ? 2 : 1;
+  // Prefer skipping completed steps when deep-linked / diagnoser-prefilled.
+  const step = initialService && initialIssue ? 3 : initialService ? 2 : 1;
 
   useEffect(() => {
     recordQuoteFunnelEvent("view", sourcePage);
@@ -51,6 +53,12 @@ export function QuoteFlow({
             <strong className="text-navy">{initialCityName}</strong>
           </div>
         ) : null}
+        {initialIssue && sourcePage === "diagnose" ? (
+          <div className="mb-4 rounded-[12px] border border-border bg-white px-4 py-3 text-sm text-muted">
+            Problem from diagnoser:{" "}
+            <strong className="text-navy">{initialIssue}</strong>
+          </div>
+        ) : null}
         <div className="rounded-[18px] border border-border bg-white p-[clamp(28px,4vw,40px)] shadow-[0_16px_44px_rgba(16,42,67,0.07)]">
           <LeadForm
             variant="page"
@@ -59,6 +67,7 @@ export function QuoteFlow({
             sourcePage={sourcePage}
             initialLead={{
               service: initialService,
+              issue: initialIssue,
               zip: initialZip,
               timing: initialTiming,
               companySlug: initialCompanySlug || undefined,

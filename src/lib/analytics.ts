@@ -9,7 +9,10 @@ type GrowthEvent =
   | "city_browse"
   | "for_companies_view"
   | "pro_company_search"
-  | "pro_claim_start";
+  | "pro_claim_start"
+  | "diagnose_started"
+  | "diagnose_completed"
+  | "diagnose_cta";
 
 /** GA4 Measurement ID — env override, production fallback is G-ZCS84QFFJP. */
 export const GA_MEASUREMENT_ID =

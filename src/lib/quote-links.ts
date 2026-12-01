@@ -13,6 +13,7 @@ export const QUOTE_SOURCE_PAGES = [
   "service",
   "pros",
   "home",
+  "diagnose",
   "other",
 ] as const;
 
@@ -31,6 +32,11 @@ export type QuoteLinkParams = {
   zip?: string;
   /** Urgency prefill (timing chip). */
   timing?: string;
+  /**
+   * Problem / issue prefill (LeadForm step 2).
+   * Prefer ISSUE_OPTIONS chips; diagnoser may pass a short summary string.
+   */
+  issue?: string;
   /** Funnel source page type. */
   source?: QuoteSourcePage;
 };
@@ -98,6 +104,11 @@ export function buildQuoteHref(params: QuoteLinkParams = {}): string {
 
   const timing = params.timing?.trim();
   if (timing) qs.set("timing", timing);
+
+  const issue = params.issue?.trim().replace(/\s+/g, " ");
+  if (issue) {
+    qs.set("issue", issue.length > 180 ? issue.slice(0, 180) : issue);
+  }
 
   if (params.source) qs.set("src", params.source);
 

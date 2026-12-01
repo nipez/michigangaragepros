@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getCityBySlug } from "@/data/cities";
 import { getCompanyBySlug } from "@/data/companies";
 import { representativeZipForCitySlug } from "@/data/zipCodes";
+import { normalizeQuoteIssue } from "@/lib/diagnose";
 import {
   normalizeQuoteService,
   normalizeQuoteSourcePage,
@@ -26,6 +27,7 @@ export default async function GetAQuotePage({
     city?: string;
     cityName?: string;
     timing?: string;
+    issue?: string;
     src?: string;
   }>;
 }) {
@@ -52,6 +54,7 @@ export default async function GetAQuotePage({
   return (
     <QuoteFlow
       initialService={normalizeQuoteService(params.service)}
+      initialIssue={normalizeQuoteIssue(params.issue)}
       initialZip={zipFromParam || zipFromCity || zipFromCompanyCity}
       initialCompanySlug={company?.slug ?? companySlug}
       initialCompanyName={company?.name ?? ""}

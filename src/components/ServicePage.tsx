@@ -92,7 +92,14 @@ export function ServicePage({ service }: { service: Service }) {
             <p className="m-0 text-base leading-[1.6] text-muted text-pretty">
               Not sure what&apos;s wrong? These are the issues Michigan
               homeowners hit most often — each opens a practical guide with
-              safe checks and when to call a local pro.
+              safe checks and when to call a local pro. Or use the{" "}
+              <Link
+                href="/diagnose/"
+                className="font-bold text-michigan-blue hover:underline"
+              >
+                interactive diagnoser
+              </Link>{" "}
+              for a matched quote request.
             </p>
           </div>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3">

@@ -55,6 +55,7 @@ async function main() {
   push("blog", "0.8");
   push("for-companies", "0.85");
   push("get-a-quote", "0.6");
+  push("diagnose", "0.75");
   for (const s of SERVICES) push(s.slug, "0.8");
   push("cost", "0.75");
   for (const slug of COST_GUIDE_SLUGS) push(`cost/${slug}`, "0.75");

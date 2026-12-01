@@ -311,6 +311,12 @@ export function BlogPostPage({ post }: { post: BlogPost }) {
                     Find Local Pros →
                   </Link>
                   <Link
+                    href="/diagnose/"
+                    className="btn-outline !px-5 !py-3"
+                  >
+                    Diagnose My Door
+                  </Link>
+                  <Link
                     href="/broken-springs/"
                     className="btn-outline !px-5 !py-3"
                   >

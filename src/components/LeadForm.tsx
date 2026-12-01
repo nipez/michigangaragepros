@@ -201,6 +201,21 @@ export function LeadForm({
 
       {step === 2 && (
         <div className="flex flex-wrap gap-[9px]">
+          {lead.issue &&
+          !(ISSUE_OPTIONS as readonly string[]).includes(lead.issue) ? (
+            <button
+              type="button"
+              className="chip is-selected max-w-full text-left"
+              style={
+                variant === "page"
+                  ? { padding: "11px 18px", fontSize: 14.5 }
+                  : undefined
+              }
+              onClick={() => setField("issue", lead.issue)}
+            >
+              {lead.issue}
+            </button>
+          ) : null}
           {ISSUE_OPTIONS.map((opt) => (
             <button
               key={opt}
