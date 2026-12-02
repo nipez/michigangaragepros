@@ -268,8 +268,8 @@ export function ForCompaniesPage({
           </h2>
           <p className="mx-auto mb-7 max-w-[48ch] text-[16.5px] leading-[1.6] text-hero-muted">
             {claimCompanySlug
-              ? `Verify ownership of ${claimCompanyName || "your listing"} so we can turn on lead routing and your manage dashboard.`
-              : "Leave your contact details so we can verify ownership and turn on your listing. Not in the directory yet? Submit anyway — we review new businesses manually."}
+              ? `Verify ownership of ${claimCompanyName || "your listing"} so we can turn on lead routing, your manage dashboard, and an embeddable “Find us on MGP” review badge for your website.`
+              : "Leave your contact details so we can verify ownership and turn on your listing — including an embeddable review badge for your site. Not in the directory yet? Submit anyway — we review new businesses manually."}
           </p>
           <ClaimForm
             key={`${claimCompanySlug}|${claimCompanyName}|${claimCity}`}

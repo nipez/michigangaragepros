@@ -141,6 +141,10 @@ export function CompanyClaimCard({
       >
         {body}
       </p>
+      <p className="mb-[18px] text-[13px] leading-[1.5] text-navy text-pretty">
+        Claim to unlock an embeddable “Find us on Michigan Garage Pros” review
+        badge for your own website.
+      </p>
       <Link
         href={`/for-companies/?company=${encodeURIComponent(companyName)}&city=${encodeURIComponent(companyCity.replace(/,?\s*MI$/, ""))}&slug=${encodeURIComponent(companySlug)}#claim`}
         className="block rounded-[11px] border-[1.5px] border-bright-blue bg-white py-3.5 text-center text-[15px] font-extrabold text-michigan-blue transition-colors hover:bg-bright-blue hover:text-white"

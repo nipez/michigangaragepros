@@ -28,8 +28,10 @@ import {
   MANAGE_SERVICE_OPTIONS,
   type ListingFields,
 } from "@/lib/listing-manage";
+import type { BadgeCompanyPerformance } from "@/lib/badge-stats";
 import type { ListingPerformance } from "@/lib/listing-stats";
 import type { CompanyResponsivenessMetrics } from "@/lib/responsiveness";
+import type { ReviewSummary } from "@/lib/review";
 import type { ManageReview } from "@/lib/review-replies";
 import { getCitiesByRegion } from "@/data/cities";
 import { CompanyLeadInbox } from "./CompanyLeadInbox";
@@ -38,6 +40,7 @@ import { CompactFooter } from "./Footer";
 import { Header } from "./Header";
 import { ListingPerformancePanel } from "./ListingPerformancePanel";
 import { ResponsivenessPanel } from "./ResponsivenessPanel";
+import { ReviewBadgePanel } from "./ReviewBadgePanel";
 
 export type ManageBillingState = {
   stripeConfigured: boolean;
@@ -58,6 +61,8 @@ type Props = {
   billing: ManageBillingState;
   performance: ListingPerformance | null;
   responsiveness: CompanyResponsivenessMetrics | null;
+  badgePerformance: BadgeCompanyPerformance | null;
+  reviewSummary: ReviewSummary;
   initialFields: ListingFields;
   pendingEdit: { id: number; createdAt: string } | null;
   initialReviewUrl: string | null;
@@ -83,6 +88,8 @@ export function ManageListingClient({
   billing,
   performance,
   responsiveness,
+  badgePerformance,
+  reviewSummary,
   initialFields,
   pendingEdit,
   initialReviewUrl,
@@ -1084,6 +1091,17 @@ export function ManageListingClient({
             {reviewNote ? (
               <p className="mt-2.5 mb-0 text-[12.5px] text-muted">{reviewNote}</p>
             ) : null}
+          </div>
+
+          <div className="mt-5">
+            <ReviewBadgePanel
+              companySlug={companySlug}
+              companyName={companyName}
+              reviewAverage={reviewSummary.average}
+              reviewCount={reviewSummary.count}
+              badgePerformance={badgePerformance}
+              variant="manage"
+            />
           </div>
 
           <div

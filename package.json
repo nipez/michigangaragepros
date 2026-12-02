@@ -19,6 +19,8 @@
     "test:quote-links": "npx tsx scripts/test-quote-links.mjs",
     "test:quote-funnel": "npx tsx scripts/test-quote-funnel.mjs",
     "test:claim-funnel": "npx tsx scripts/test-claim-funnel.mjs",
+    "test:review-badge": "npx tsx scripts/test-review-badge.mjs",
+    "test:badge-stats": "npx tsx scripts/test-badge-stats.mjs",
     "test:diagnose": "npx tsx scripts/test-diagnose.mjs",
     "test:diagnose-funnel": "npx tsx scripts/test-diagnose-funnel.mjs",
     "test:company-claim-search": "npx tsx scripts/test-company-claim-search.mjs",

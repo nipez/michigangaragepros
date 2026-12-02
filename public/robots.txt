@@ -3,6 +3,7 @@ Allow: /
 Disallow: /api/
 Disallow: /manage/
 Disallow: /review/
+Disallow: /badge/
 Disallow: /admin/
 
 Host: https://michigangaragepros.com

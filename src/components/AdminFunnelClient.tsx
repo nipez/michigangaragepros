@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import type { BadgeStatsReport } from "@/lib/badge-stats";
 import type { ClaimFunnelReport } from "@/lib/claim-funnel";
 import type { DiagnoseFunnelReport } from "@/lib/diagnose-funnel";
 import type { QuoteFunnelReport } from "@/lib/quote-funnel";
@@ -9,6 +10,7 @@ import type { QuoteFunnelReport } from "@/lib/quote-funnel";
 type FunnelPayload = QuoteFunnelReport & {
   claimFunnel?: ClaimFunnelReport | null;
   diagnoseFunnel?: DiagnoseFunnelReport | null;
+  badgeStats?: BadgeStatsReport | null;
 };
 
 function pct(rate: number | null): string {
@@ -170,6 +172,7 @@ export function AdminFunnelClient({
   const totals = report?.totals;
   const claim = report?.claimFunnel;
   const diagnose = report?.diagnoseFunnel;
+  const badge = report?.badgeStats;
 
   return (
     <div className="container-site py-10 pb-20">
@@ -182,7 +185,8 @@ export function AdminFunnelClient({
             Growth funnels
           </h1>
           <p className="mt-2 m-0 text-sm text-muted">
-            Privacy-light first-party counters · quote + claim + diagnoser
+            Privacy-light first-party counters · quote + claim + diagnoser +
+            review badge
             {report
               ? ` · ${report.startDay} → ${report.endDay} (${report.windowDays}d)`
               : ""}
@@ -292,6 +296,75 @@ export function AdminFunnelClient({
           )}
 
           <h2 className="mb-3 text-lg font-extrabold text-navy">
+            Review badge embeds
+          </h2>
+          {badge ? (
+            <>
+              <div className="mb-4 grid gap-3 sm:grid-cols-3">
+                <StatCard
+                  label="Impressions"
+                  value={badge.totals.impressions}
+                />
+                <StatCard
+                  label="Referral clicks"
+                  value={badge.totals.clicks}
+                  hint={pct(badge.impressionToClickRate)}
+                  hintSuffix="of impressions"
+                />
+                <StatCard
+                  label="Companies with traffic"
+                  value={badge.topCompanies.length}
+                />
+              </div>
+              {badge.topCompanies.length > 0 ? (
+                <div className="mb-8 overflow-x-auto rounded-2xl border border-border bg-white">
+                  <table className="w-full min-w-[420px] border-collapse text-left text-[14px]">
+                    <thead>
+                      <tr className="border-b border-border bg-bg">
+                        <th className="px-4 py-3 font-extrabold text-navy">
+                          Company
+                        </th>
+                        <th className="px-4 py-3 font-extrabold text-navy">
+                          Impressions
+                        </th>
+                        <th className="px-4 py-3 font-extrabold text-navy">
+                          Clicks
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {badge.topCompanies.map((row) => (
+                        <tr
+                          key={row.companySlug}
+                          className="border-b border-border last:border-0"
+                        >
+                          <td className="px-4 py-3 font-semibold text-navy">
+                            {row.companySlug}
+                          </td>
+                          <td className="px-4 py-3 text-body-secondary">
+                            {row.impressions}
+                          </td>
+                          <td className="px-4 py-3 text-body-secondary">
+                            {row.clicks}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="mb-8 text-sm text-muted">
+                  No badge impressions yet in this window.
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="mb-8 text-sm text-muted">
+              Badge stats table not available yet — apply migration 0035.
+            </p>
+          )}
+
+          <h2 className="mb-3 text-lg font-extrabold text-navy">
             Quote funnel
           </h2>
           <div className="mb-6 grid gap-3 sm:grid-cols-3">
@@ -389,7 +462,9 @@ export function AdminFunnelClient({
             <code className="text-[12px]">leads.source_page</code>. Claim
             counters come from{" "}
             <code className="text-[12px]">claim_funnel_daily</code>; diagnoser
-            from <code className="text-[12px]">diagnose_funnel_daily</code>.
+            from <code className="text-[12px]">diagnose_funnel_daily</code>;
+            badge embeds from{" "}
+            <code className="text-[12px]">badge_stats_daily</code>.
           </p>
         </>
       )}
@@ -401,10 +476,12 @@ function StatCard({
   label,
   value,
   hint,
+  hintSuffix = "of views",
 }: {
   label: string;
   value: number;
   hint?: string;
+  hintSuffix?: string;
 }) {
   return (
     <div className="rounded-2xl border border-border bg-white px-5 py-4">
@@ -415,7 +492,9 @@ function StatCard({
         {value}
       </div>
       {hint && hint !== "—" ? (
-        <div className="mt-0.5 text-[13px] text-muted">{hint} of views</div>
+        <div className="mt-0.5 text-[13px] text-muted">
+          {hint} {hintSuffix}
+        </div>
       ) : null}
     </div>
   );

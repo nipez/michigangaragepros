@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
+import { loadBadgeStatsReport } from "@/lib/badge-stats";
 import { loadClaimFunnelReport } from "@/lib/claim-funnel";
 import { loadDiagnoseFunnelReport } from "@/lib/diagnose-funnel";
 import { getDb, getEnv } from "@/lib/db";
@@ -22,7 +23,7 @@ export async function GET(request: Request) {
 
   try {
     const db = await getDb();
-    const [report, claimFunnel, diagnoseFunnel] = await Promise.all([
+    const [report, claimFunnel, diagnoseFunnel, badgeStats] = await Promise.all([
       loadQuoteFunnelReport(db, windowDays),
       loadClaimFunnelReport(db, windowDays).catch((err) => {
         console.error("admin claim funnel load failed", err);
@@ -32,8 +33,17 @@ export async function GET(request: Request) {
         console.error("admin diagnose funnel load failed", err);
         return null;
       }),
+      loadBadgeStatsReport(db, windowDays).catch((err) => {
+        console.error("admin badge stats load failed", err);
+        return null;
+      }),
     ]);
-    return NextResponse.json({ ...report, claimFunnel, diagnoseFunnel });
+    return NextResponse.json({
+      ...report,
+      claimFunnel,
+      diagnoseFunnel,
+      badgeStats,
+    });
   } catch (err) {
     console.error("admin funnel load failed", err);
     return NextResponse.json(

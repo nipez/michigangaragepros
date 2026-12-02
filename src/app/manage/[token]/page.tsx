@@ -11,6 +11,10 @@ import {
   type CompanyLead,
   type CompanyLeadTotals,
 } from "@/lib/company-leads";
+import {
+  getBadgeCompanyPerformance,
+  type BadgeCompanyPerformance,
+} from "@/lib/badge-stats";
 import { getDb, getEnv } from "@/lib/db";
 import {
   emptyCompanyMedia,
@@ -42,6 +46,7 @@ import {
   getCompanyResponsiveness,
   type CompanyResponsivenessMetrics,
 } from "@/lib/responsiveness";
+import type { ReviewSummary } from "@/lib/review";
 import {
   listCompanyApprovedReviews,
   type ManageReview,
@@ -93,6 +98,8 @@ type LoadedManage = {
   billing: ManageBillingProps;
   performance: ListingPerformance | null;
   responsiveness: CompanyResponsivenessMetrics | null;
+  badgePerformance: BadgeCompanyPerformance | null;
+  reviewSummary: ReviewSummary;
   fields: ListingFields;
   pendingEdit: { id: number; createdAt: string } | null;
   reviewUrl: string | null;
@@ -187,6 +194,37 @@ async function loadManagePage(token: string): Promise<LoadedManage | null> {
     // Stats are additive — never block the manage form if the table is missing.
     console.error("manage performance load failed", err);
     performance = null;
+  }
+
+  let badgePerformance: BadgeCompanyPerformance | null = null;
+  try {
+    badgePerformance = await getBadgeCompanyPerformance(db, company.slug);
+  } catch (err) {
+    console.error("manage badge performance load failed", err);
+    badgePerformance = null;
+  }
+
+  let reviewSummary: ReviewSummary = { average: 0, count: 0 };
+  try {
+    const summaryRow = await db
+      .prepare(
+        `SELECT AVG(rating) AS avg_rating, COUNT(*) AS review_count
+         FROM company_reviews
+         WHERE status = 'visible' AND company_slug = ?`,
+      )
+      .bind(company.slug)
+      .first<{ avg_rating: number; review_count: number }>();
+    const count = Number(summaryRow?.review_count) || 0;
+    reviewSummary = {
+      count,
+      average:
+        count > 0 && summaryRow?.avg_rating != null
+          ? Number(summaryRow.avg_rating) || 0
+          : 0,
+    };
+  } catch (err) {
+    console.error("manage review summary load failed", err);
+    reviewSummary = { average: 0, count: 0 };
   }
 
   let responsiveness: CompanyResponsivenessMetrics | null = null;
@@ -302,6 +340,8 @@ async function loadManagePage(token: string): Promise<LoadedManage | null> {
     billing,
     performance,
     responsiveness,
+    badgePerformance,
+    reviewSummary,
     fields,
     pendingEdit: pending
       ? { id: pending.id, createdAt: pending.created_at }
@@ -343,6 +383,8 @@ export default async function ManageListingPage({ params }: PageProps) {
       billing={loaded.billing}
       performance={loaded.performance}
       responsiveness={loaded.responsiveness}
+      badgePerformance={loaded.badgePerformance}
+      reviewSummary={loaded.reviewSummary}
       initialFields={loaded.fields}
       pendingEdit={loaded.pendingEdit}
       initialReviewUrl={loaded.reviewUrl}
