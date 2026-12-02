@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { BadgeCompanyPerformance } from "@/lib/badge-stats";
 import type { ListingPerformance } from "@/lib/listing-stats";
+import { percentChange } from "@/lib/listing-stats";
 import { ListingPerformancePanel } from "./ListingPerformancePanel";
 
 type Props = {
@@ -13,6 +15,7 @@ type Props = {
 type Payload = {
   featured: boolean;
   performance: ListingPerformance;
+  badgePerformance?: BadgeCompanyPerformance | null;
   name?: string;
 };
 
@@ -67,8 +70,10 @@ export function AdminListingStats({
     );
   }
 
+  const badge = data.badgePerformance;
+
   return (
-    <div className="mt-3">
+    <div className="mt-3 space-y-3">
       <ListingPerformancePanel
         variant="admin"
         performance={data.performance}
@@ -78,6 +83,47 @@ export function AdminListingStats({
         companyCity={companyCity}
         showUpsell
       />
+      {badge ? (
+        <div className="rounded-[12px] border border-border bg-bg px-3.5 py-3.5">
+          <div className="text-[13px] font-extrabold uppercase tracking-[0.6px] text-navy">
+            Review badge
+          </div>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <div className="rounded-[10px] border border-border bg-white px-3 py-2.5">
+              <div className="text-[12px] font-bold text-muted">
+                Impressions (30d)
+              </div>
+              <div className="mt-0.5 text-[20px] font-extrabold tabular-nums text-navy">
+                {badge.current.impressions}
+              </div>
+              <div className="mt-0.5 text-[12px] text-faint">
+                prior: {badge.previous.impressions}
+                {percentChange(
+                  badge.current.impressions,
+                  badge.previous.impressions,
+                ) != null
+                  ? ` · ${percentChange(badge.current.impressions, badge.previous.impressions)}%`
+                  : ""}
+              </div>
+            </div>
+            <div className="rounded-[10px] border border-border bg-white px-3 py-2.5">
+              <div className="text-[12px] font-bold text-muted">
+                Referral clicks (30d)
+              </div>
+              <div className="mt-0.5 text-[20px] font-extrabold tabular-nums text-navy">
+                {badge.current.clicks}
+              </div>
+              <div className="mt-0.5 text-[12px] text-faint">
+                prior: {badge.previous.clicks}
+                {percentChange(badge.current.clicks, badge.previous.clicks) !=
+                null
+                  ? ` · ${percentChange(badge.current.clicks, badge.previous.clicks)}%`
+                  : ""}
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

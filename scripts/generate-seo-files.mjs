@@ -114,12 +114,14 @@ ${urls
 </urlset>
 `;
 
-  // Keep robots Disallow list aligned with PR #39; PR #40 may add /review/ separately.
+  // Keep robots Disallow list aligned with private / thin surfaces.
+  // /badge/ is the company embed-snippet UI (noindex + disallow).
   const robots = `User-Agent: *
 Allow: /
 Disallow: /api/
 Disallow: /manage/
 Disallow: /review/
+Disallow: /badge/
 Disallow: /admin/
 
 Host: ${SITE_URL}

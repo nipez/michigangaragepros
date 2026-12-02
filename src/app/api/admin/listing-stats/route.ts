@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
+import { getBadgeCompanyPerformance } from "@/lib/badge-stats";
 import { getDb, getEnv } from "@/lib/db";
 import { getListingPerformance } from "@/lib/listing-stats";
 
@@ -39,6 +40,13 @@ export async function GET(request: Request) {
     }
 
     const performance = await getListingPerformance(db, company.slug);
+    let badgePerformance = null;
+    try {
+      badgePerformance = await getBadgeCompanyPerformance(db, company.slug);
+    } catch (err) {
+      console.error("admin badge performance load failed", err);
+      badgePerformance = null;
+    }
 
     return NextResponse.json({
       slug: company.slug,
@@ -46,6 +54,7 @@ export async function GET(request: Request) {
       featured: Boolean(company.featured),
       claimed: Boolean(company.claimed),
       performance,
+      badgePerformance,
     });
   } catch (err) {
     console.error("admin listing-stats GET failed", err);

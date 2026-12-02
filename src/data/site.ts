@@ -50,6 +50,7 @@ export const STEP_SUBS = [
 export const PRO_BENEFITS = [
   "Free leads routed to your inbox",
   "Reply to reviews from your manage page",
+  "Embed a “Find us on MGP” review badge on your website",
   "Track listing views and performance",
   "Update logo, photos, and trust credentials",
   "Upgrade to Featured when you want more demand",
@@ -82,12 +83,12 @@ export const HOW_IT_WORKS_PROS = [
   {
     step: "02",
     title: "Manage Your Page",
-    desc: "Update services, photos, trust credentials, and reply to reviews from your private manage link.",
+    desc: "Update services, photos, trust credentials, reply to reviews, and grab your embeddable review badge from your private manage link.",
   },
   {
     step: "03",
     title: "Get Leads & Grow",
-    desc: "Quote requests route to your inbox. Track performance, then Feature for Sponsored placement.",
+    desc: "Quote requests route to your inbox. Track performance, put your MGP badge on your site, then Feature for Sponsored placement.",
   },
 ] as const;
 
