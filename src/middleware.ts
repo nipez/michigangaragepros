@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import {
+  DOCUMENT_CACHE_CONTROL,
+  shouldStampDocumentCacheControl,
+} from "@/lib/middleware-cache";
 
 const APEX_HOST = "michigangaragepros.com";
 
@@ -65,16 +69,19 @@ export function middleware(request: NextRequest) {
 
   // Document responses: short CDN cache so SEO deploys are not trapped for a year.
   // Static assets under /_next/ and public files are not matched below.
+  // /api/* is excluded — see shouldStampDocumentCacheControl.
   const response = NextResponse.next();
   response.headers.set(
     "Strict-Transport-Security",
     "max-age=31536000; includeSubDomains; preload",
   );
-  if (request.method === "GET" || request.method === "HEAD") {
-    response.headers.set(
-      "Cache-Control",
-      "public, max-age=0, s-maxage=600, stale-while-revalidate=86400",
-    );
+  if (
+    shouldStampDocumentCacheControl(
+      request.nextUrl.pathname,
+      request.method,
+    )
+  ) {
+    response.headers.set("Cache-Control", DOCUMENT_CACHE_CONTROL);
   }
   return response;
 }

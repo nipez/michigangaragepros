@@ -11,6 +11,8 @@ import { isLikelyBot } from "@/lib/listing-stats";
 import { buildBadgeUrls } from "@/lib/review-badge";
 
 export const runtime = "nodejs";
+/** Never statically cache — every click must hit the Worker to bump stats. */
+export const dynamic = "force-dynamic";
 
 type RouteContext = {
   params: Promise<{ slug: string }>;
@@ -19,7 +21,8 @@ type RouteContext = {
 /**
  * Referral click redirect for the review badge.
  * Records a privacy-light click counter, then 302s to the canonical listing
- * with UTM/ref attribution. Always followable (no nofollow).
+ * with UTM/ref attribution. The embed <a> stays followable (rel=noopener only);
+ * X-Robots-Tag on this redirect itself stays noindex so the hop URL is not indexed.
  */
 export async function GET(request: Request, context: RouteContext) {
   const { slug: rawSlug } = await context.params;
@@ -56,7 +59,9 @@ export async function GET(request: Request, context: RouteContext) {
   return NextResponse.redirect(destination, {
     status: 302,
     headers: {
-      "Cache-Control": "no-store",
+      // Explicit private/no-store so CDN/edge never caches the 302.
+      // Middleware must not overwrite this for /api/* (see middleware.ts).
+      "Cache-Control": "private, no-store, max-age=0, must-revalidate",
       "X-Robots-Tag": "noindex, nofollow",
     },
   });
