@@ -436,12 +436,28 @@ a.map-region-chip.is-active {
     display: flex !important;
   }
 
+  /* Stack compare tray above the mobile quote CTA when both show. */
+  body:has([data-compare-tray]) [data-mobile-cta] {
+    bottom: 72px;
+  }
+
   [data-foot-grid] {
     grid-template-columns: 1fr 1fr !important;
   }
 
   body {
     padding-bottom: 84px;
+  }
+
+  body:has([data-compare-tray]) {
+    padding-bottom: 156px;
+  }
+}
+
+/* Desktop: leave room for the sticky compare tray when present. */
+@media (min-width: 721px) {
+  body:has([data-compare-tray]) {
+    padding-bottom: 88px;
   }
 }
 

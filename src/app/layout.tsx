@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
+import { CompareTray } from "@/components/CompareTray";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE_NAME } from "@/data/site";
 import { GA_MEASUREMENT_ID } from "@/lib/analytics";
@@ -55,6 +56,7 @@ export default function RootLayout({
       <body className="min-h-full font-sans text-text">
         <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
         {children}
+        <CompareTray />
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
           strategy="afterInteractive"

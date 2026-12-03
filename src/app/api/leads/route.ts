@@ -1,4 +1,9 @@
 import { NextResponse } from "next/server";
+import { bumpCompareFunnel } from "@/lib/compare-funnel";
+import {
+  normalizeCompareSlugs,
+  serializeCompareSlugs,
+} from "@/lib/compare-shortlist";
 import { getDb } from "@/lib/db";
 import { isStepValid, type Lead } from "@/lib/lead";
 import {
@@ -18,7 +23,18 @@ import { bumpQuoteFunnel } from "@/lib/quote-funnel";
 
 export const runtime = "nodejs";
 
-type LeadBody = Lead & { companySlug?: string; sourcePage?: string };
+type LeadBody = Lead & {
+  companySlug?: string;
+  sourcePage?: string;
+  compareSlugs?: unknown;
+};
+
+function parseCompareSlugs(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return normalizeCompareSlugs(
+    raw.map((v) => (typeof v === "string" ? v : "")),
+  );
+}
 
 function validateLead(lead: LeadBody): string | null {
   if (!isStepValid(1, lead)) return "Service is required";
@@ -49,15 +65,20 @@ export async function POST(request: Request) {
   const phone = body.phone.trim() || null;
   const email = body.email.trim() || null;
   const timing = body.timing.trim();
-  const companySlug = body.companySlug?.trim() || null;
+  const compareSlugs = parseCompareSlugs(body.compareSlugs);
+  const companySlug =
+    body.companySlug?.trim() ||
+    (compareSlugs.length === 1 ? compareSlugs[0] : null) ||
+    null;
   const sourcePage = normalizeQuoteSourcePage(body.sourcePage);
+  const compareSlugsJson = serializeCompareSlugs(compareSlugs);
 
   try {
     const db = await getDb();
     const result = await db
       .prepare(
-        `INSERT INTO leads (service, issue, zip, name, phone, email, timing, company_slug, source_page)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO leads (service, issue, zip, name, phone, email, timing, company_slug, source_page, compare_slugs)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         service,
@@ -69,6 +90,7 @@ export async function POST(request: Request) {
         timing,
         companySlug,
         sourcePage,
+        compareSlugsJson,
       )
       .run();
 
@@ -79,6 +101,14 @@ export async function POST(request: Request) {
       await bumpQuoteFunnel(db, "submit", sourcePage);
     } catch (funnelErr) {
       console.error("quote funnel submit bump failed", funnelErr);
+    }
+
+    if (sourcePage === "compare") {
+      try {
+        await bumpCompareFunnel(db, "submit");
+      } catch (funnelErr) {
+        console.error("compare funnel submit bump failed", funnelErr);
+      }
     }
 
     // Operator notify stays on every lead (additive company notify below).
@@ -94,6 +124,7 @@ export async function POST(request: Request) {
         timing,
         companySlug,
         sourcePage,
+        compareSlugs,
       }),
     );
 
@@ -105,6 +136,7 @@ export async function POST(request: Request) {
         const recipients = await resolveLeadRecipients(db, {
           zip,
           companySlug,
+          compareSlugs,
           service,
         });
         // Idempotent: one email + inbox row per lead per company, even on retries.

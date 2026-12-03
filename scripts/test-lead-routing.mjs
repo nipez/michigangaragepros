@@ -16,6 +16,7 @@ import {
   filterNewRecipients,
   isFeaturedLeadPriority,
   leadServiceMatchesCompany,
+  mergeShortlistPreferredRecipients,
   rankAreaRouteCandidates,
 } from "../src/lib/lead-routing.ts";
 
@@ -495,5 +496,48 @@ assert.deepEqual(
   ["fast-organic", "slow-organic", "no-signal"],
   "among organics: higher responsiveness before lower; no-signal last",
 );
+
+// --- Compare shortlist preferred merge ---
+const shortlistMerged = mergeShortlistPreferredRecipients({
+  preferred: [
+    {
+      companyId: 1,
+      companySlug: "shortlist-claimed",
+      companyName: "Shortlist",
+      email: "s@example.com",
+      reason: "direct",
+    },
+  ],
+  area: [
+    {
+      companyId: 2,
+      companySlug: "area-one",
+      companyName: "Area One",
+      email: "a1@example.com",
+      reason: "area",
+    },
+    {
+      companyId: 3,
+      companySlug: "shortlist-claimed",
+      companyName: "Dup",
+      email: "dup@example.com",
+      reason: "area",
+    },
+    {
+      companyId: 4,
+      companySlug: "area-two",
+      companyName: "Area Two",
+      email: "a2@example.com",
+      reason: "area",
+    },
+  ],
+  cap: AREA_ROUTE_CAP,
+});
+assert.deepEqual(
+  shortlistMerged.map((r) => r.companySlug),
+  ["shortlist-claimed", "area-one", "area-two"],
+);
+assert.equal(shortlistMerged[0].reason, "direct");
+assert.equal(shortlistMerged.length, AREA_ROUTE_CAP);
 
 console.log("test-lead-routing: ok");

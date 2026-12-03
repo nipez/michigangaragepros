@@ -13,6 +13,7 @@ import { recordListingEvent } from "@/lib/listing-stats-client";
 import { buildQuoteHref } from "@/lib/quote-links";
 import { absoluteUrl, breadcrumbJsonLd } from "@/lib/seo";
 import { websiteSnapshotUrl } from "@/lib/website-snapshot";
+import { CompareAddButton } from "./CompareAddButton";
 import { CompanyClaimBadge } from "./CompanyClaimBadge";
 import { CompanyResponseBadge } from "./CompanyResponseBadge";
 import { CompanyTrustBadges } from "./CompanyTrustBadges";
@@ -193,6 +194,11 @@ export function CompanyProfilePage({ company: seed }: { company: Company }) {
                   Call Company
                 </span>
               )}
+              <CompareAddButton
+                companySlug={company.slug}
+                companyName={company.name}
+                variant="profile"
+              />
               <Link
                 href={quoteHref}
                 className="btn-primary !rounded-[11px] !px-[22px] !py-[13px] !text-[15px] !font-extrabold"

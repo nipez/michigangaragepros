@@ -116,12 +116,14 @@ ${urls
 
   // Keep robots Disallow list aligned with private / thin surfaces.
   // /badge/ is the company embed-snippet UI (noindex + disallow).
+  // /compare/ is the homeowner shortlist tool (noindex + query-string state).
   const robots = `User-Agent: *
 Allow: /
 Disallow: /api/
 Disallow: /manage/
 Disallow: /review/
 Disallow: /badge/
+Disallow: /compare/
 Disallow: /admin/
 
 Host: ${SITE_URL}

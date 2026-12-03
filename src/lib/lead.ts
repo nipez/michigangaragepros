@@ -11,6 +11,8 @@ export type Lead = {
   companySlug?: string;
   /** Funnel source page type (city, company, cost, …) — no PII. */
   sourcePage?: string;
+  /** Optional compare shortlist (up to 3 company slugs). */
+  compareSlugs?: string[];
 };
 
 export type LeadState = {

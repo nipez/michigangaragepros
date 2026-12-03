@@ -67,6 +67,7 @@ type LeadRow = {
   timing: string;
   company_slug: string | null;
   source_page: string | null;
+  compare_slugs?: string | null;
   status: string;
   created_at: string;
   routed_at: string | null;
@@ -80,6 +81,28 @@ type LeadRow = {
   checkin_opt_out?: number;
   routings?: LeadRouting[];
 };
+
+function parseCompareSlugsField(raw: string | null | undefined): string[] {
+  const value = (raw ?? "").trim();
+  if (!value) return [];
+  if (value.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(value) as unknown;
+      if (Array.isArray(parsed)) {
+        return parsed
+          .filter((v): v is string => typeof v === "string")
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
+    } catch {
+      /* fall through */
+    }
+  }
+  return value
+    .split(/[,|]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
 
 export function AdminLeadsClient({
   initiallyAuthed,
@@ -535,6 +558,24 @@ export function AdminLeadsClient({
                     >
                       {lead.company_slug}
                     </Link>
+                  </div>
+                ) : null}
+                {parseCompareSlugsField(lead.compare_slugs).length > 0 ? (
+                  <div className="md:col-span-2">
+                    <span className="text-faint">Compare shortlist:</span>{" "}
+                    {parseCompareSlugsField(lead.compare_slugs).map(
+                      (slug, i, arr) => (
+                        <span key={slug}>
+                          <Link
+                            href={`/companies/${slug}/`}
+                            className="font-semibold text-michigan-blue"
+                          >
+                            {slug}
+                          </Link>
+                          {i < arr.length - 1 ? ", " : ""}
+                        </span>
+                      ),
+                    )}
                   </div>
                 ) : null}
                 <div className="md:col-span-2">

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Company } from "@/data/companies";
 import { trustHasAny } from "@/lib/company-trust";
 import type { ReviewSummary } from "@/lib/review";
+import { CompareAddButton } from "./CompareAddButton";
 import { CompanyTrustBadges } from "./CompanyTrustBadges";
 import { BoltIcon, Stars } from "./Icons";
 
@@ -132,6 +133,11 @@ export function CompanyCard({
         </Link>
         {quote}
       </div>
+      <CompareAddButton
+        companySlug={company.slug}
+        companyName={company.name}
+        variant="card"
+      />
     </div>
   );
 }
