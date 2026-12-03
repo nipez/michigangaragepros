@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
 import { loadBadgeStatsReport } from "@/lib/badge-stats";
 import { loadClaimFunnelReport } from "@/lib/claim-funnel";
+import { loadCompareFunnelReport } from "@/lib/compare-funnel";
 import { loadDiagnoseFunnelReport } from "@/lib/diagnose-funnel";
 import { getDb, getEnv } from "@/lib/db";
 import { loadQuoteFunnelReport } from "@/lib/quote-funnel";
@@ -23,26 +24,32 @@ export async function GET(request: Request) {
 
   try {
     const db = await getDb();
-    const [report, claimFunnel, diagnoseFunnel, badgeStats] = await Promise.all([
-      loadQuoteFunnelReport(db, windowDays),
-      loadClaimFunnelReport(db, windowDays).catch((err) => {
-        console.error("admin claim funnel load failed", err);
-        return null;
-      }),
-      loadDiagnoseFunnelReport(db, windowDays).catch((err) => {
-        console.error("admin diagnose funnel load failed", err);
-        return null;
-      }),
-      loadBadgeStatsReport(db, windowDays).catch((err) => {
-        console.error("admin badge stats load failed", err);
-        return null;
-      }),
-    ]);
+    const [report, claimFunnel, diagnoseFunnel, badgeStats, compareFunnel] =
+      await Promise.all([
+        loadQuoteFunnelReport(db, windowDays),
+        loadClaimFunnelReport(db, windowDays).catch((err) => {
+          console.error("admin claim funnel load failed", err);
+          return null;
+        }),
+        loadDiagnoseFunnelReport(db, windowDays).catch((err) => {
+          console.error("admin diagnose funnel load failed", err);
+          return null;
+        }),
+        loadBadgeStatsReport(db, windowDays).catch((err) => {
+          console.error("admin badge stats load failed", err);
+          return null;
+        }),
+        loadCompareFunnelReport(db, windowDays).catch((err) => {
+          console.error("admin compare funnel load failed", err);
+          return null;
+        }),
+      ]);
     return NextResponse.json({
       ...report,
       claimFunnel,
       diagnoseFunnel,
       badgeStats,
+      compareFunnel,
     });
   } catch (err) {
     console.error("admin funnel load failed", err);

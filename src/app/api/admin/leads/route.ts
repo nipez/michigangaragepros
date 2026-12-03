@@ -20,6 +20,7 @@ type LeadRow = {
   timing: string;
   company_slug: string | null;
   source_page: string | null;
+  compare_slugs: string | null;
   status: string;
   created_at: string;
   routed_at: string | null;
@@ -58,7 +59,7 @@ export async function GET() {
   const { results } = await db
     .prepare(
       `SELECT id, service, issue, zip, name, phone, email, timing, company_slug,
-              source_page, status, created_at, routed_at, routed_to,
+              source_page, compare_slugs, status, created_at, routed_at, routed_to,
               COALESCE(needs_admin_attention, 0) AS needs_admin_attention,
               fallback_exhausted_at,
               checkin_sent_at, checkin_response, checkin_responded_at,

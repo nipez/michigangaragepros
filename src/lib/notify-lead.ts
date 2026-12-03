@@ -30,7 +30,12 @@ export function formatLeadNotify(lead: {
   timing: string;
   companySlug?: string | null;
   sourcePage?: string | null;
+  compareSlugs?: readonly string[] | null;
 }) {
+  const compare =
+    lead.compareSlugs && lead.compareSlugs.length > 0
+      ? lead.compareSlugs.map((s) => s.trim()).filter(Boolean).join(", ")
+      : "";
   const lines = keepLines([
     "New homeowner lead",
     "",
@@ -43,6 +48,7 @@ export function formatLeadNotify(lead: {
     lead.email ? `Email: ${lead.email}` : null,
     `Urgency: ${lead.timing}`,
     lead.companySlug ? `Company slug: ${lead.companySlug}` : null,
+    compare ? `Compare shortlist: ${compare}` : null,
     lead.sourcePage ? `Source page: ${lead.sourcePage}` : null,
     "",
     "Review in /admin/leads/ or: npm run db:leads",

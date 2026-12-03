@@ -24,6 +24,15 @@ type LeadFormProps = {
   companyName?: string;
   /** Funnel source page type for first-party counters. */
   sourcePage?: QuoteSourcePage | string;
+  /**
+   * Compare shortlist slugs (up to 3). Sent with the lead so routing can
+   * prefer claimed shortlisted pros.
+   */
+  compareSlugs?: string[];
+  /** Override the step-5 consent sentence (e.g. compare shortlist). */
+  consentCopy?: string;
+  /** Override the final submit button label. */
+  submitLabel?: string;
 };
 
 export function LeadForm({
@@ -34,6 +43,9 @@ export function LeadForm({
   onExitHref = "/",
   companyName = "",
   sourcePage = "other",
+  compareSlugs,
+  consentCopy,
+  submitLabel,
 }: LeadFormProps) {
   const [step, setStep] = useState(initialStep);
   const [done, setDone] = useState(false);
@@ -62,6 +74,12 @@ export function LeadForm({
     setSubmitting(true);
     setSubmitError("");
     try {
+      const shortlist =
+        compareSlugs && compareSlugs.length > 0
+          ? compareSlugs
+          : lead.compareSlugs && lead.compareSlugs.length > 0
+            ? lead.compareSlugs
+            : undefined;
       const res = await fetch("/api/leads/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -69,6 +87,7 @@ export function LeadForm({
           ...lead,
           companySlug: lead.companySlug || undefined,
           sourcePage: lead.sourcePage || sourcePage || undefined,
+          compareSlugs: shortlist,
         }),
       });
       const data = (await res.json().catch(() => null)) as {
@@ -286,9 +305,11 @@ export function LeadForm({
           className="mt-5 mb-0 text-[12.5px] leading-[1.5] text-muted"
           style={{ marginTop: variant === "page" ? 22 : 18 }}
         >
-          {companyName.trim()
-            ? `By submitting, you agree we may share your request and contact info with ${companyName.trim()} so they can contact you with a quote. If they can't take it, other local claimed pros who serve your area may also be contacted.`
-            : "By submitting, you agree we may share your request and contact info with up to 3 local claimed garage door pros who serve your area so they can contact you with a quote."}
+          {consentCopy?.trim()
+            ? consentCopy.trim()
+            : companyName.trim()
+              ? `By submitting, you agree we may share your request and contact info with ${companyName.trim()} so they can contact you with a quote. If they can't take it, other local claimed pros who serve your area may also be contacted.`
+              : "By submitting, you agree we may share your request and contact info with up to 3 local claimed garage door pros who serve your area so they can contact you with a quote."}
         </p>
       ) : null}
 
@@ -326,7 +347,7 @@ export function LeadForm({
           {step === 5
             ? submitting
               ? "Submitting…"
-              : "Submit Request"
+              : submitLabel?.trim() || "Submit Request"
             : "Continue →"}
         </button>
       </div>

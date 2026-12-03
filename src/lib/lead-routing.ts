@@ -660,14 +660,89 @@ async function queryAreaCandidates(
   return filtered;
 }
 
+/**
+ * Prefer shortlisted claimed+eligible companies (homeowner compare tray),
+ * then fill remaining slots with area matches. Unclaimed / ineligible
+ * shortlist entries are skipped (still recorded on the lead separately).
+ *
+ * Pure merge helper — kept separate so tests can assert preference order
+ * without a D1 binding.
+ */
+export function mergeShortlistPreferredRecipients(input: {
+  preferred: LeadRouteRecipient[];
+  area: LeadRouteRecipient[];
+  cap?: number;
+}): LeadRouteRecipient[] {
+  const cap = input.cap ?? AREA_ROUTE_CAP;
+  const out: LeadRouteRecipient[] = [];
+  const seen = new Set<string>();
+  for (const r of input.preferred) {
+    const slug = r.companySlug.trim();
+    if (!slug || seen.has(slug)) continue;
+    seen.add(slug);
+    out.push(r);
+    if (out.length >= cap) return out;
+  }
+  for (const r of input.area) {
+    const slug = r.companySlug.trim();
+    if (!slug || seen.has(slug)) continue;
+    seen.add(slug);
+    out.push(r);
+    if (out.length >= cap) break;
+  }
+  return out;
+}
+
 export async function resolveLeadRecipients(
   db: D1Database,
   lead: {
     zip: string;
     companySlug?: string | null;
+    /** Homeowner compare shortlist (up to 3). Preferred when claimed+eligible. */
+    compareSlugs?: readonly string[] | null;
     service?: string | null;
   },
 ): Promise<LeadRouteRecipient[]> {
+  const compareSlugs = (lead.compareSlugs ?? [])
+    .map((s) => s.trim())
+    .filter(Boolean);
+  // Deduped shortlist, first-seen order, capped at area route size.
+  const uniqueCompare: string[] = [];
+  const seenCompare = new Set<string>();
+  for (const slug of compareSlugs) {
+    if (seenCompare.has(slug)) continue;
+    seenCompare.add(slug);
+    uniqueCompare.push(slug);
+    if (uniqueCompare.length >= AREA_ROUTE_CAP) break;
+  }
+
+  if (uniqueCompare.length > 0) {
+    const preferred: LeadRouteRecipient[] = [];
+    for (const slug of uniqueCompare) {
+      const direct = await findDirectRouteRecipient(db, slug, {
+        zip: lead.zip,
+        service: lead.service,
+      });
+      if (direct) preferred.push(direct);
+    }
+
+    if (preferred.length >= AREA_ROUTE_CAP) {
+      return preferred.slice(0, AREA_ROUTE_CAP);
+    }
+
+    const excludeSlugs = new Set(uniqueCompare);
+    const area = await findAreaRouteRecipients(db, lead.zip, {
+      cap: AREA_ROUTE_CAP,
+      excludeSlugs,
+      service: lead.service,
+    });
+    return mergeShortlistPreferredRecipients({
+      preferred,
+      area,
+      cap: AREA_ROUTE_CAP,
+    });
+  }
+
   const companySlug = lead.companySlug?.trim() || null;
 
   if (companySlug) {

@@ -63,6 +63,9 @@ assert.doesNotMatch(costHref, /city=/);
 
 assert.equal(isQuoteSourcePage("diagnose"), true);
 assert.equal(normalizeQuoteSourcePage("diagnose"), "diagnose");
+assert.equal(isQuoteSourcePage("compare"), true);
+assert.equal(normalizeQuoteSourcePage("compare"), "compare");
+assert.equal(normalizeQuoteSourcePage("COMPARE"), "compare");
 
 const diagnoseHref = buildQuoteHref({
   service: "Broken Spring",

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { BadgeStatsReport } from "@/lib/badge-stats";
 import type { ClaimFunnelReport } from "@/lib/claim-funnel";
+import type { CompareFunnelReport } from "@/lib/compare-funnel";
 import type { DiagnoseFunnelReport } from "@/lib/diagnose-funnel";
 import type { QuoteFunnelReport } from "@/lib/quote-funnel";
 
@@ -11,6 +12,7 @@ type FunnelPayload = QuoteFunnelReport & {
   claimFunnel?: ClaimFunnelReport | null;
   diagnoseFunnel?: DiagnoseFunnelReport | null;
   badgeStats?: BadgeStatsReport | null;
+  compareFunnel?: CompareFunnelReport | null;
 };
 
 function pct(rate: number | null): string {
@@ -36,6 +38,8 @@ function sourceLabel(source: string): string {
       return "Homepage";
     case "diagnose":
       return "Door diagnoser";
+    case "compare":
+      return "Compare pros";
     default:
       return source || "Other";
   }
@@ -173,6 +177,7 @@ export function AdminFunnelClient({
   const claim = report?.claimFunnel;
   const diagnose = report?.diagnoseFunnel;
   const badge = report?.badgeStats;
+  const compare = report?.compareFunnel;
 
   return (
     <div className="container-site py-10 pb-20">
@@ -186,7 +191,7 @@ export function AdminFunnelClient({
           </h1>
           <p className="mt-2 m-0 text-sm text-muted">
             Privacy-light first-party counters · quote + claim + diagnoser +
-            review badge
+            compare + review badge
             {report
               ? ` · ${report.startDay} → ${report.endDay} (${report.windowDays}d)`
               : ""}
@@ -292,6 +297,29 @@ export function AdminFunnelClient({
           ) : (
             <p className="mb-8 text-sm text-muted">
               Diagnoser funnel table not available yet — apply migration 0034.
+            </p>
+          )}
+
+          <h2 className="mb-3 text-lg font-extrabold text-navy">
+            Compare pros (/compare/)
+          </h2>
+          {compare ? (
+            <div className="mb-8 grid gap-3 sm:grid-cols-3">
+              <StatCard label="Adds" value={compare.totals.adds} />
+              <StatCard
+                label="Compare views"
+                value={compare.totals.views}
+                hint={pct(compare.addToViewRate)}
+              />
+              <StatCard
+                label="Quote submits"
+                value={compare.totals.submits}
+                hint={pct(compare.viewToSubmitRate)}
+              />
+            </div>
+          ) : (
+            <p className="mb-8 text-sm text-muted">
+              Compare funnel table not available yet — apply migration 0036.
             </p>
           )}
 
