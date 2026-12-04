@@ -234,6 +234,12 @@ export function AdminListingEditsClient({
         </div>
         <div className="flex flex-wrap gap-2.5">
           <Link
+            href="/admin/metrics/"
+            className="btn-outline !py-2.5 !px-4 inline-flex items-center"
+          >
+            Metrics
+          </Link>
+          <Link
             href="/admin/claims/"
             className="btn-outline !py-2.5 !px-4 inline-flex items-center"
           >
