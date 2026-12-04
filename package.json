@@ -26,6 +26,7 @@
     "test:diagnose-funnel": "npx tsx scripts/test-diagnose-funnel.mjs",
     "test:compare-shortlist": "npx tsx scripts/test-compare-shortlist.mjs",
     "test:compare-funnel": "npx tsx scripts/test-compare-funnel.mjs",
+    "test:admin-metrics": "npx tsx scripts/test-admin-metrics.mjs",
     "test:company-claim-search": "npx tsx scripts/test-company-claim-search.mjs",
     "test:notify-lead-urgency": "npx tsx scripts/test-notify-lead-urgency.mjs",
     "test:lead-review-request": "npx tsx scripts/test-lead-review-request.mjs",
