@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { bumpClaimFunnel } from "@/lib/claim-funnel";
 import { getDb } from "@/lib/db";
 import {
   clientIpFromClaimVerifyRequest,
@@ -6,7 +7,10 @@ import {
   loadListingVerifyContact,
   resolveClaimVerifyOption,
 } from "@/lib/claim-verify";
-import { sendClaimVerificationCode } from "@/lib/claim-verify-send";
+import {
+  claimVerifyManualFallbackResult,
+  sendClaimVerificationCode,
+} from "@/lib/claim-verify-send";
 import { getCompanyClaimStatus } from "@/lib/claimStatus";
 
 export const runtime = "nodejs";
@@ -109,7 +113,14 @@ export async function POST(request: Request) {
     });
 
     if (!sent.ok) {
-      return NextResponse.json({ error: sent.error }, { status: sent.status });
+      return NextResponse.json(
+        {
+          ok: false,
+          error: sent.error,
+          ...(sent.manualFallback ? { manualFallback: true } : {}),
+        },
+        { status: sent.status },
+      );
     }
 
     return NextResponse.json({
@@ -120,9 +131,25 @@ export async function POST(request: Request) {
     });
   } catch (err) {
     console.error("claim verify send failed", err);
+    // Unexpected failures still avoid a bare 500 for the claimant UX —
+    // keep the claim pending for admin review.
+    try {
+      const db = await getDb();
+      await bumpClaimFunnel(db, "verify_manual_fallback");
+    } catch (funnelErr) {
+      console.error(
+        "claim funnel verify_manual_fallback bump failed",
+        funnelErr,
+      );
+    }
+    const fallback = claimVerifyManualFallbackResult();
     return NextResponse.json(
-      { error: "Unable to send verification code right now" },
-      { status: 500 },
+      {
+        ok: false,
+        error: fallback.error,
+        manualFallback: true,
+      },
+      { status: fallback.status },
     );
   }
 }

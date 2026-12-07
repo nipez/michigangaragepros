@@ -225,7 +225,16 @@ export function ClaimForm({
                 const data = (await res.json().catch(() => ({}))) as {
                   error?: string;
                   maskedEmail?: string;
+                  manualFallback?: boolean;
                 };
+                if (data.manualFallback) {
+                  setVerification(null);
+                  setSubmittedEmail(verification.email);
+                  setCode("");
+                  setError(null);
+                  setResendMessage(null);
+                  return;
+                }
                 if (!res.ok) {
                   throw new Error(data.error || "Unable to resend code");
                 }

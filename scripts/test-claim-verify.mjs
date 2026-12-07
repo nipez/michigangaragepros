@@ -23,6 +23,11 @@ import {
   verificationMethodLabel,
   websiteHostname,
 } from "../src/lib/claim-verify.ts";
+import {
+  VERIFY_SEND_MANUAL_FALLBACK_MESSAGE,
+  VERIFY_SEND_MANUAL_FALLBACK_STATUS,
+  claimVerifyManualFallbackResult,
+} from "../src/lib/claim-verify-send.ts";
 
 assert.equal(CODE_LENGTH, 6);
 assert.equal(CODE_MAX_ATTEMPTS, 5);
@@ -132,5 +137,21 @@ const hashOtherClaim = await hashVerificationCode(99, code);
 assert.equal(hashA, hashB);
 assert.notEqual(hashA, hashOtherClaim);
 assert.equal(hashA.length, 64);
+
+// Delivery failure must not surface as HTTP 500 — clean 503 + manual fallback.
+assert.equal(VERIFY_SEND_MANUAL_FALLBACK_STATUS, 503);
+assert.notEqual(VERIFY_SEND_MANUAL_FALLBACK_STATUS, 500);
+assert.ok(
+  VERIFY_SEND_MANUAL_FALLBACK_MESSAGE.includes("We'll review manually"),
+);
+const fallback = claimVerifyManualFallbackResult();
+assert.deepEqual(fallback, {
+  ok: false,
+  error: VERIFY_SEND_MANUAL_FALLBACK_MESSAGE,
+  status: 503,
+  manualFallback: true,
+});
+assert.equal(fallback.status < 500 || fallback.status === 503, true);
+assert.ok(fallback.manualFallback);
 
 console.log("test-claim-verify: ok");

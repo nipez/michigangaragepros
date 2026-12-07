@@ -509,7 +509,7 @@ async function sendResendDigest(
 
   const from =
     env.NOTIFY_FROM_EMAIL?.trim() ||
-    "Michigan Garage Pros <onboarding@resend.dev>";
+    "Michigan Garage Pros <notifications@michigangaragepros.com>";
 
   try {
     const res = await fetch("https://api.resend.com/emails", {

@@ -32,7 +32,7 @@
   // Optional (Checkout redirect does not need it): NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
   "vars": {
     "NOTIFY_EMAIL": "nickperez@gmail.com",
-    "NOTIFY_FROM_EMAIL": "Michigan Garage Pros <onboarding@resend.dev>"
+    "NOTIFY_FROM_EMAIL": "Michigan Garage Pros <notifications@michigangaragepros.com>"
   },
   "d1_databases": [
     {
