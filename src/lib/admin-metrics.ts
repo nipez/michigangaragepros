@@ -720,20 +720,41 @@ async function loadClaimTotalsForRange(
   endDay: string,
 ): Promise<ClaimFunnelTotals | null> {
   try {
-    const { results } = await db
-      .prepare(
-        `SELECT views, searches, starts, submits
-         FROM claim_funnel_daily
-         WHERE day >= ? AND day <= ?`,
-      )
-      .bind(startDay, endDay)
-      .all<{
-        views: number;
-        searches: number;
-        starts: number;
-        submits: number;
-      }>();
-    return summarizeClaimFunnelRows(results ?? []);
+    try {
+      const { results } = await db
+        .prepare(
+          `SELECT views, searches, starts, submits,
+                  verify_code_sent, verify_code_verified, verify_manual_fallback
+           FROM claim_funnel_daily
+           WHERE day >= ? AND day <= ?`,
+        )
+        .bind(startDay, endDay)
+        .all<{
+          views: number;
+          searches: number;
+          starts: number;
+          submits: number;
+          verify_code_sent: number;
+          verify_code_verified: number;
+          verify_manual_fallback: number;
+        }>();
+      return summarizeClaimFunnelRows(results ?? []);
+    } catch {
+      const { results } = await db
+        .prepare(
+          `SELECT views, searches, starts, submits
+           FROM claim_funnel_daily
+           WHERE day >= ? AND day <= ?`,
+        )
+        .bind(startDay, endDay)
+        .all<{
+          views: number;
+          searches: number;
+          starts: number;
+          submits: number;
+        }>();
+      return summarizeClaimFunnelRows(results ?? []);
+    }
   } catch {
     return null;
   }

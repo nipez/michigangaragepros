@@ -3,6 +3,13 @@ import { bumpClaimFunnel } from "@/lib/claim-funnel";
 import { getDb } from "@/lib/db";
 import { validateClaim, type ClaimRequest } from "@/lib/claim";
 import { assertClaimAllowed, getCompanyClaimStatus } from "@/lib/claimStatus";
+import {
+  clientIpFromClaimVerifyRequest,
+  hashClaimVerifyIp,
+  loadListingVerifyContact,
+  resolveClaimVerifyOption,
+} from "@/lib/claim-verify";
+import { sendClaimVerificationCode } from "@/lib/claim-verify-send";
 import { formatClaimNotify, notifyOperator } from "@/lib/notify";
 
 export const runtime = "nodejs";
@@ -77,15 +84,92 @@ export async function POST(request: Request) {
       )
       .run();
 
-    const id = result.meta.last_row_id;
+    const id = Number(result.meta.last_row_id);
     try {
       await bumpClaimFunnel(db, "submit");
     } catch (funnelErr) {
       console.error("claim funnel submit bump failed", funnelErr);
     }
+
+    let verification: {
+      required: boolean;
+      method?: string;
+      maskedEmail?: string;
+      codeSent?: boolean;
+    } = { required: false };
+
+    // Instant self-serve only for slug-linked directory listings with proof.
+    if (id && claim.companySlug) {
+      try {
+        const listing = await loadListingVerifyContact(db, claim.companySlug);
+        const option = resolveClaimVerifyOption({
+          listing,
+          claimantEmail: claim.email,
+        });
+        if (option) {
+          const ip = clientIpFromClaimVerifyRequest(request);
+          const ipHash = await hashClaimVerifyIp(ip);
+          const sent = await sendClaimVerificationCode(db, {
+            claimId: id,
+            companySlug: claim.companySlug,
+            companyName: claim.companyName,
+            option,
+            ipHash,
+          });
+          if (sent.ok) {
+            verification = {
+              required: true,
+              method: sent.method,
+              maskedEmail: sent.maskedEmail,
+              codeSent: true,
+            };
+          } else {
+            // Delivery/rate-limit failure → keep manual review path.
+            try {
+              await bumpClaimFunnel(db, "verify_manual_fallback");
+            } catch (funnelErr) {
+              console.error(
+                "claim funnel verify_manual_fallback bump failed",
+                funnelErr,
+              );
+            }
+            verification = { required: false };
+          }
+        } else {
+          try {
+            await bumpClaimFunnel(db, "verify_manual_fallback");
+          } catch (funnelErr) {
+            console.error(
+              "claim funnel verify_manual_fallback bump failed",
+              funnelErr,
+            );
+          }
+        }
+      } catch (verifyErr) {
+        console.error("claim self-verify setup failed", verifyErr);
+        try {
+          await bumpClaimFunnel(db, "verify_manual_fallback");
+        } catch (funnelErr) {
+          console.error(
+            "claim funnel verify_manual_fallback bump failed",
+            funnelErr,
+          );
+        }
+      }
+    } else {
+      try {
+        await bumpClaimFunnel(db, "verify_manual_fallback");
+      } catch (funnelErr) {
+        console.error(
+          "claim funnel verify_manual_fallback bump failed",
+          funnelErr,
+        );
+      }
+    }
+
     await notifyOperator(
       formatClaimNotify({
-        id: id ?? "unknown",
+        id: id || "unknown",
         companyName: claim.companyName,
         city: claim.city,
         contactName: claim.contactName,
@@ -101,6 +185,7 @@ export async function POST(request: Request) {
       ok: true,
       id,
       status: "pending",
+      verification,
     });
   } catch (err) {
     console.error("claim insert failed", err);

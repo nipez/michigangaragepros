@@ -4,6 +4,7 @@ export type NotifyPayload = {
   kind:
     | "claim"
     | "claim-approved"
+    | "claim-verify"
     | "manage-recover"
     | "notify-email-changed"
     | "lead"
@@ -211,7 +212,8 @@ export function formatClaimNotify(claim: {
     claim.companySlug ? `Listing slug: ${claim.companySlug}` : null,
     claim.notes ? `Notes: ${claim.notes}` : null,
     "",
-    "Review with: npm run db:claims",
+    "Review with: npm run db:claims (or /admin/claims/).",
+    "Self-serve email verification may approve this automatically when proof is available.",
     claim.companySlug
       ? `Approve with: npm run db:approve-claim -- --slug=${claim.companySlug}`
       : null,
@@ -395,6 +397,42 @@ export function formatOwnerReplyNotify(reply: {
     kind: "owner-reply" as const,
     subject: `Owner reply pending: ${reply.companyName}`,
     text: lines.join("\n"),
+  };
+}
+
+/** One-time ownership verification code for instant self-serve claims. */
+export function formatClaimVerifyCodeNotify(input: {
+  companyName: string;
+  code: string;
+  ttlMinutes: number;
+}) {
+  const lines = keepLines([
+    `Hi ${input.companyName},`,
+    "",
+    "Use this code to verify ownership of your Michigan Garage Pros listing:",
+    "",
+    input.code,
+    "",
+    `This code expires in ${input.ttlMinutes} minutes and can only be used once.`,
+    "If you did not request this, you can ignore this email.",
+    "",
+    "— Michigan Garage Pros",
+    "https://michigangaragepros.com",
+  ]);
+
+  const html = [
+    `<p>Hi ${escapeHtml(input.companyName)},</p>`,
+    `<p>Use this code to verify ownership of your Michigan Garage Pros listing:</p>`,
+    `<p style="font-size:28px;font-weight:800;letter-spacing:4px">${escapeHtml(input.code)}</p>`,
+    `<p>This code expires in ${input.ttlMinutes} minutes and can only be used once. If you did not request this, you can ignore this email.</p>`,
+    `<p>— Michigan Garage Pros<br/><a href="https://michigangaragepros.com">https://michigangaragepros.com</a></p>`,
+  ].join("\n");
+
+  return {
+    kind: "claim-verify" as const,
+    subject: `Your verification code for ${input.companyName}`,
+    text: lines.join("\n"),
+    html,
   };
 }
 
