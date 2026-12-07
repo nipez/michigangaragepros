@@ -104,6 +104,7 @@ Email alerts already use Resend. Set secrets on the Worker:
 npx wrangler secret put RESEND_API_KEY
 # optional override (defaults in wrangler.jsonc vars):
 # npx wrangler secret put NOTIFY_EMAIL
+# Default from address: Michigan Garage Pros <notifications@michigangaragepros.com>
 # npx wrangler secret put NOTIFY_FROM_EMAIL
 # npx wrangler secret put NOTIFY_WEBHOOK_URL
 

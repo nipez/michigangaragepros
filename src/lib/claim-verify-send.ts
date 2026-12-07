@@ -17,14 +17,39 @@ import {
   notifyCompany,
 } from "@/lib/notify";
 
-export type SendVerifyCodeResult =
-  | {
-      ok: true;
-      method: ClaimVerifyOption["method"];
-      maskedEmail: string;
-      emailed: boolean;
-    }
-  | { ok: false; error: string; status: 429 | 500 };
+/** Friendly copy when Resend fails / is missing — keep claim on manual review. */
+export const VERIFY_SEND_MANUAL_FALLBACK_MESSAGE =
+  "Unable to send verification email right now. We'll review manually.";
+
+/** Non-500 status for delivery failures (rate limits stay 429). */
+export const VERIFY_SEND_MANUAL_FALLBACK_STATUS = 503 as const;
+
+export type SendVerifyCodeSuccess = {
+  ok: true;
+  method: ClaimVerifyOption["method"];
+  maskedEmail: string;
+  emailed: boolean;
+};
+
+export type SendVerifyCodeFailure = {
+  ok: false;
+  error: string;
+  status: 429 | typeof VERIFY_SEND_MANUAL_FALLBACK_STATUS;
+  /** Present when email delivery failed — caller should fall back to manual review. */
+  manualFallback?: true;
+};
+
+export type SendVerifyCodeResult = SendVerifyCodeSuccess | SendVerifyCodeFailure;
+
+/** Pure helper for tests + API responses when OTP email cannot be delivered. */
+export function claimVerifyManualFallbackResult(): SendVerifyCodeFailure {
+  return {
+    ok: false,
+    error: VERIFY_SEND_MANUAL_FALLBACK_MESSAGE,
+    status: VERIFY_SEND_MANUAL_FALLBACK_STATUS,
+    manualFallback: true,
+  };
+}
 
 export async function sendClaimVerificationCode(
   db: D1Database,
@@ -76,11 +101,12 @@ export async function sendClaimVerificationCode(
   );
 
   if (!emailed) {
-    return {
-      ok: false,
-      error: "Unable to send verification email right now. We'll review manually.",
-      status: 500,
-    };
+    try {
+      await bumpClaimFunnel(db, "verify_manual_fallback");
+    } catch (err) {
+      console.error("claim funnel verify_manual_fallback bump failed", err);
+    }
+    return claimVerifyManualFallbackResult();
   }
 
   try {

@@ -124,14 +124,17 @@ export async function POST(request: Request) {
               codeSent: true,
             };
           } else {
-            // Delivery/rate-limit failure → keep manual review path.
-            try {
-              await bumpClaimFunnel(db, "verify_manual_fallback");
-            } catch (funnelErr) {
-              console.error(
-                "claim funnel verify_manual_fallback bump failed",
-                funnelErr,
-              );
+            // Delivery failure already bumps inside sendClaimVerificationCode.
+            // Rate-limit / other failures still need the manual-fallback counter.
+            if (!sent.manualFallback) {
+              try {
+                await bumpClaimFunnel(db, "verify_manual_fallback");
+              } catch (funnelErr) {
+                console.error(
+                  "claim funnel verify_manual_fallback bump failed",
+                  funnelErr,
+                );
+              }
             }
             verification = { required: false };
           }
