@@ -259,24 +259,41 @@ export function AdminFunnelClient({
             Claim acquisition (/for-companies/)
           </h2>
           {claim ? (
-            <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <StatCard label="Page views" value={claim.totals.views} />
-              <StatCard
-                label="Searches"
-                value={claim.totals.searches}
-                hint={pct(claim.viewToSearchRate)}
-              />
-              <StatCard
-                label="Claim starts"
-                value={claim.totals.starts}
-                hint={pct(claim.viewToStartRate)}
-              />
-              <StatCard
-                label="Claim submits"
-                value={claim.totals.submits}
-                hint={pct(claim.startToSubmitRate)}
-              />
-            </div>
+            <>
+              <div className="mb-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <StatCard label="Page views" value={claim.totals.views} />
+                <StatCard
+                  label="Searches"
+                  value={claim.totals.searches}
+                  hint={pct(claim.viewToSearchRate)}
+                />
+                <StatCard
+                  label="Claim starts"
+                  value={claim.totals.starts}
+                  hint={pct(claim.viewToStartRate)}
+                />
+                <StatCard
+                  label="Claim submits"
+                  value={claim.totals.submits}
+                  hint={pct(claim.startToSubmitRate)}
+                />
+              </div>
+              <div className="mb-8 grid gap-3 sm:grid-cols-3">
+                <StatCard
+                  label="Verify codes sent"
+                  value={claim.totals.verifyCodeSent ?? 0}
+                />
+                <StatCard
+                  label="Verify codes verified"
+                  value={claim.totals.verifyCodeVerified ?? 0}
+                  hint={pct(claim.codeSentToVerifiedRate ?? null)}
+                />
+                <StatCard
+                  label="Manual review fallback"
+                  value={claim.totals.verifyManualFallback ?? 0}
+                />
+              </div>
+            </>
           ) : (
             <p className="mb-8 text-sm text-muted">
               Claim funnel table not available yet — apply migration 0033.

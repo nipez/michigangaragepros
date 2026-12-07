@@ -1,12 +1,16 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
 import {
+  approveClaimRequest,
+  revokeApprovedClaim,
+  verificationMethodLabel,
+} from "@/lib/claim-approve";
+import {
   companyTrustFromRow,
   formatTrustSummary,
   trustHasAny,
 } from "@/lib/company-trust";
 import { getDb, getEnv } from "@/lib/db";
-import { retainLeadsForClaimedCompany } from "@/lib/lead-retention";
 import {
   computeListingCompleteness,
   formatCompletenessAdminSummary,
@@ -18,15 +22,8 @@ import {
   getListingDemandForSlugs,
   type ListingDemand,
 } from "@/lib/listing-demand";
-import { ensureManageToken, manageUrl } from "@/lib/listing-manage";
-import {
-  formatClaimApprovedNotify,
-  notifyCompany,
-} from "@/lib/notify";
-import {
-  ensureReviewToken,
-  reviewRequestUrl,
-} from "@/lib/review-request";
+import { manageUrl } from "@/lib/listing-manage";
+import { reviewRequestUrl } from "@/lib/review-request";
 import {
   formatResponsivenessAdminSummary,
   loadResponsivenessBySlugs,
@@ -50,6 +47,7 @@ type ClaimRow = {
   created_at: string;
   reviewed_at: string | null;
   review_notes: string | null;
+  verification_method: string | null;
   manage_token: string | null;
   review_token: string | null;
   trust_licensed: number | null;
@@ -93,7 +91,8 @@ export async function GET() {
       .prepare(
         `SELECT cr.id, cr.company_name, cr.city, cr.contact_name, cr.email, cr.phone,
                 cr.website, cr.company_slug, cr.notes, cr.status, cr.created_at,
-                cr.reviewed_at, cr.review_notes, c.manage_token AS manage_token,
+                cr.reviewed_at, cr.review_notes, cr.verification_method,
+                c.manage_token AS manage_token,
                 c.review_token AS review_token,
                 c.trust_licensed AS trust_licensed,
                 c.trust_license_number AS trust_license_number,
@@ -110,8 +109,8 @@ export async function GET() {
       .all<ClaimRow>();
     rows = results ?? [];
   } catch (err) {
-    // Fallback if migration 0021 is not applied yet.
-    console.error("admin claims trust columns missing; falling back", err);
+    // Fallback if migration 0037 / 0021 columns are missing.
+    console.error("admin claims columns missing; falling back", err);
     const { results } = await db
       .prepare(
         `SELECT cr.id, cr.company_name, cr.city, cr.contact_name, cr.email, cr.phone,
@@ -124,7 +123,10 @@ export async function GET() {
          LIMIT 200`,
       )
       .all<ClaimRow>();
-    rows = results ?? [];
+    rows = (results ?? []).map((row) => ({
+      ...row,
+      verification_method: row.verification_method ?? null,
+    }));
   }
 
   const claimSlugs = rows
@@ -197,8 +199,11 @@ export async function GET() {
     const demand = slug ? demandBySlug.get(slug) : undefined;
     const trust = companyTrustFromRow(row);
     const trustSummary = trustHasAny(trust) ? formatTrustSummary(trust) : null;
+    const verificationMethod = row.verification_method ?? null;
     return {
       ...row,
+      verification_method: verificationMethod,
+      verification_method_label: verificationMethodLabel(verificationMethod),
       manage_url: row.manage_token ? manageUrl(row.manage_token) : null,
       review_url: row.review_token ? reviewRequestUrl(row.review_token) : null,
       demand: demand ? demandPayload(demand) : null,
@@ -224,12 +229,18 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  let body: { id?: number; status?: string; review_notes?: string | null };
+  let body: {
+    id?: number;
+    status?: string;
+    review_notes?: string | null;
+    revoke_ownership?: boolean;
+  };
   try {
     body = (await request.json()) as {
       id?: number;
       status?: string;
       review_notes?: string | null;
+      revoke_ownership?: boolean;
     };
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
@@ -237,7 +248,18 @@ export async function PATCH(request: Request) {
 
   const id = Number(body.id);
   const status = body.status?.trim();
-  if (!id || !status || !ALLOWED_STATUSES.has(status)) {
+  const revokeOwnership = Boolean(body.revoke_ownership);
+  if (!id || (!status && !revokeOwnership)) {
+    return NextResponse.json(
+      {
+        error:
+          "id and status (new|pending|approved|rejected) are required, or revoke_ownership",
+      },
+      { status: 400 },
+    );
+  }
+
+  if (status && !ALLOWED_STATUSES.has(status) && !revokeOwnership) {
     return NextResponse.json(
       {
         error:
@@ -257,7 +279,8 @@ export async function PATCH(request: Request) {
   const db = await getDb();
   const existing = await db
     .prepare(
-      `SELECT id, company_slug, email, status, company_name FROM claim_requests WHERE id = ? LIMIT 1`,
+      `SELECT id, company_slug, email, status, company_name, verification_method
+       FROM claim_requests WHERE id = ? LIMIT 1`,
     )
     .bind(id)
     .first<{
@@ -266,105 +289,115 @@ export async function PATCH(request: Request) {
       email: string | null;
       status: string;
       company_name: string;
+      verification_method: string | null;
     }>();
 
   if (!existing) {
     return NextResponse.json({ error: "Claim not found" }, { status: 404 });
   }
 
-  const setReviewed =
-    status === "approved" || status === "rejected";
   const slug = (existing.company_slug ?? "").trim();
   const claimEmail = (existing.email ?? "").trim();
 
-  const statements = [];
+  // Explicit revoke clears claimed ownership + manage token (auto or manual).
+  if (revokeOwnership) {
+    if (existing.status !== "approved") {
+      return NextResponse.json(
+        { error: "Only approved claims can be revoked" },
+        { status: 400 },
+      );
+    }
+    const revoked = await revokeApprovedClaim(db, {
+      claimId: id,
+      companySlug: slug || null,
+      reviewNotes:
+        reviewNotes ??
+        (existing.verification_method &&
+        existing.verification_method !== "manual"
+          ? `Revoked auto-approved claim (${existing.verification_method})`
+          : "Revoked claim ownership (admin)"),
+    });
+    return NextResponse.json({
+      ok: true,
+      id: revoked.id,
+      status: revoked.status,
+      company_slug: revoked.companySlug,
+      claimed_updated: false,
+      claimed_cleared: revoked.claimedCleared,
+      manage_token_revoked: revoked.manageTokenRevoked,
+      manage_token: null,
+      manage_url: null,
+      review_token: null,
+      review_url: null,
+      emailed_manage_link: false,
+      leads_retained: 0,
+      verification_method: existing.verification_method,
+    });
+  }
 
+  if (!status || !ALLOWED_STATUSES.has(status)) {
+    return NextResponse.json(
+      {
+        error:
+          "id and status (new|pending|approved|rejected) are required",
+      },
+      { status: 400 },
+    );
+  }
+
+  if (status === "approved") {
+    const approved = await approveClaimRequest(db, {
+      claimId: id,
+      companySlug: slug || null,
+      companyName: existing.company_name,
+      claimEmail: claimEmail || null,
+      verificationMethod: "manual",
+      reviewNotes: reviewNotes ?? undefined,
+    });
+
+    return NextResponse.json({
+      ok: true,
+      id: approved.id,
+      status: approved.status,
+      company_slug: approved.companySlug,
+      claimed_updated: approved.claimedUpdated,
+      manage_token: approved.manageToken,
+      manage_url: approved.manageUrl,
+      review_token: approved.reviewToken,
+      review_url: approved.reviewUrl,
+      emailed_manage_link: approved.emailedManageLink,
+      leads_retained: approved.leadsRetained,
+      verification_method: approved.verificationMethod,
+    });
+  }
+
+  const setReviewed = status === "rejected";
   if (reviewNotes !== undefined) {
-    statements.push(
-      db
-        .prepare(
-          setReviewed
-            ? `UPDATE claim_requests
-               SET status = ?, reviewed_at = datetime('now'), review_notes = ?
-               WHERE id = ?`
-            : `UPDATE claim_requests
-               SET status = ?, reviewed_at = NULL, review_notes = ?
-               WHERE id = ?`,
-        )
-        .bind(status, reviewNotes, id),
-    );
+    await db
+      .prepare(
+        setReviewed
+          ? `UPDATE claim_requests
+             SET status = ?, reviewed_at = datetime('now'), review_notes = ?
+             WHERE id = ?`
+          : `UPDATE claim_requests
+             SET status = ?, reviewed_at = NULL, review_notes = ?
+             WHERE id = ?`,
+      )
+      .bind(status, reviewNotes, id)
+      .run();
   } else {
-    statements.push(
-      db
-        .prepare(
-          setReviewed
-            ? `UPDATE claim_requests
-               SET status = ?, reviewed_at = datetime('now')
-               WHERE id = ?`
-            : `UPDATE claim_requests
-               SET status = ?, reviewed_at = NULL
-               WHERE id = ?`,
-        )
-        .bind(status, id),
-    );
-  }
-
-  // Same side effect as scripts/approve-claim.mjs: mark the company claimed
-  // and stash the claim contact as companies.notify_email for lead routing.
-  // Reject (and other statuses) must not flip companies.claimed.
-  if (status === "approved" && slug) {
-    if (claimEmail) {
-      statements.push(
-        db
-          .prepare(
-            `UPDATE companies
-             SET claimed = 1, notify_email = ?
-             WHERE slug = ?`,
-          )
-          .bind(claimEmail, slug),
-      );
-    } else {
-      statements.push(
-        db
-          .prepare(`UPDATE companies SET claimed = 1 WHERE slug = ?`)
-          .bind(slug),
-      );
-    }
-  }
-
-  await db.batch(statements);
-
-  // Issue (or reuse) unguessable manage + review-request links.
-  let manageToken: string | null = null;
-  let reviewToken: string | null = null;
-  let leadsRetained = 0;
-  if (status === "approved" && slug) {
-    manageToken = await ensureManageToken(db, slug);
-    reviewToken = await ensureReviewToken(db, slug);
-
-    // Surface historical leads that targeted this listing into the company
-    // inbox. Admin inbox + prior area routings are unchanged; no re-email.
-    try {
-      const retained = await retainLeadsForClaimedCompany(db, slug, {
-        email: claimEmail || null,
-      });
-      leadsRetained = retained.retained;
-    } catch (err) {
-      console.error("lead retention on claim approve failed", slug, err);
-    }
-  }
-
-  // Best-effort: email claim contact the manage link. Delivery is optional —
-  // feature works when Resend/from-address is not configured yet.
-  let emailedManageLink = false;
-  if (status === "approved" && claimEmail && manageToken) {
-    emailedManageLink = await notifyCompany(
-      claimEmail,
-      formatClaimApprovedNotify({
-        companyName: existing.company_name,
-        manageUrl: manageUrl(manageToken),
-      }),
-    );
+    await db
+      .prepare(
+        setReviewed
+          ? `UPDATE claim_requests
+             SET status = ?, reviewed_at = datetime('now')
+             WHERE id = ?`
+          : `UPDATE claim_requests
+             SET status = ?, reviewed_at = NULL
+             WHERE id = ?`,
+      )
+      .bind(status, id)
+      .run();
   }
 
   return NextResponse.json({
@@ -372,12 +405,13 @@ export async function PATCH(request: Request) {
     id,
     status,
     company_slug: slug || null,
-    claimed_updated: status === "approved" && Boolean(slug),
-    manage_token: manageToken,
-    manage_url: manageToken ? manageUrl(manageToken) : null,
-    review_token: reviewToken,
-    review_url: reviewToken ? reviewRequestUrl(reviewToken) : null,
-    emailed_manage_link: emailedManageLink,
-    leads_retained: leadsRetained,
+    claimed_updated: false,
+    manage_token: null,
+    manage_url: null,
+    review_token: null,
+    review_url: null,
+    emailed_manage_link: false,
+    leads_retained: 0,
+    verification_method: existing.verification_method,
   });
 }

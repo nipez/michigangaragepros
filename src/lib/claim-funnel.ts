@@ -6,6 +6,9 @@ export const CLAIM_FUNNEL_EVENTS = [
   "search",
   "start",
   "submit",
+  "verify_code_sent",
+  "verify_code_verified",
+  "verify_manual_fallback",
 ] as const;
 export type ClaimFunnelEvent = (typeof CLAIM_FUNNEL_EVENTS)[number];
 
@@ -14,6 +17,9 @@ export type ClaimFunnelTotals = {
   searches: number;
   starts: number;
   submits: number;
+  verifyCodeSent: number;
+  verifyCodeVerified: number;
+  verifyManualFallback: number;
 };
 
 export type ClaimFunnelReport = {
@@ -31,6 +37,8 @@ export type ClaimFunnelReport = {
   startToSubmitRate: number | null;
   /** submits / views when views > 0 */
   viewToSubmitRate: number | null;
+  /** verified / codes sent when codes sent > 0 */
+  codeSentToVerifiedRate: number | null;
 };
 
 const EMPTY: ClaimFunnelTotals = {
@@ -38,13 +46,19 @@ const EMPTY: ClaimFunnelTotals = {
   searches: 0,
   starts: 0,
   submits: 0,
+  verifyCodeSent: 0,
+  verifyCodeVerified: 0,
+  verifyManualFallback: 0,
 };
 
-const EVENT_COLUMN: Record<ClaimFunnelEvent, keyof ClaimFunnelTotals> = {
+const EVENT_COLUMN: Record<ClaimFunnelEvent, string> = {
   view: "views",
   search: "searches",
   start: "starts",
   submit: "submits",
+  verify_code_sent: "verify_code_sent",
+  verify_code_verified: "verify_code_verified",
+  verify_manual_fallback: "verify_manual_fallback",
 };
 
 export function isClaimFunnelEvent(value: string): value is ClaimFunnelEvent {
@@ -133,16 +147,23 @@ export function withClaimFunnelRates(
     searchToStartRate: rate(totals.starts, totals.searches),
     startToSubmitRate: rate(totals.submits, totals.starts),
     viewToSubmitRate: rate(totals.submits, totals.views),
+    codeSentToVerifiedRate: rate(totals.verifyCodeVerified, totals.verifyCodeSent),
   };
 }
 
 /** Merge daily rows into totals (pure; used by tests + admin). */
 export function summarizeClaimFunnelRows(
   rows: Array<{
-    views: number;
-    searches: number;
-    starts: number;
-    submits: number;
+    views?: number;
+    searches?: number;
+    starts?: number;
+    submits?: number;
+    verify_code_sent?: number;
+    verify_code_verified?: number;
+    verify_manual_fallback?: number;
+    verifyCodeSent?: number;
+    verifyCodeVerified?: number;
+    verifyManualFallback?: number;
   }>,
 ): ClaimFunnelTotals {
   const totals = emptyClaimFunnelTotals();
@@ -151,6 +172,12 @@ export function summarizeClaimFunnelRows(
     totals.searches += Number(row.searches) || 0;
     totals.starts += Number(row.starts) || 0;
     totals.submits += Number(row.submits) || 0;
+    totals.verifyCodeSent +=
+      Number(row.verify_code_sent ?? row.verifyCodeSent) || 0;
+    totals.verifyCodeVerified +=
+      Number(row.verify_code_verified ?? row.verifyCodeVerified) || 0;
+    totals.verifyManualFallback +=
+      Number(row.verify_manual_fallback ?? row.verifyManualFallback) || 0;
   }
   return totals;
 }
@@ -167,8 +194,11 @@ export async function bumpClaimFunnel(
 
   await db
     .prepare(
-      `INSERT INTO claim_funnel_daily (day, views, searches, starts, submits)
-       VALUES (?, ?, ?, ?, ?)
+      `INSERT INTO claim_funnel_daily (
+         day, views, searches, starts, submits,
+         verify_code_sent, verify_code_verified, verify_manual_fallback
+       )
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(day) DO UPDATE SET
          ${column} = ${column} + 1`,
     )
@@ -178,6 +208,9 @@ export async function bumpClaimFunnel(
       event === "search" ? 1 : 0,
       event === "start" ? 1 : 0,
       event === "submit" ? 1 : 0,
+      event === "verify_code_sent" ? 1 : 0,
+      event === "verify_code_verified" ? 1 : 0,
+      event === "verify_manual_fallback" ? 1 : 0,
     )
     .run();
 }
@@ -189,21 +222,54 @@ export async function loadClaimFunnelReport(
   const endDay = utcDay();
   const startDay = addUtcDays(endDay, -(Math.max(1, windowDays) - 1));
 
-  const { results } = await db
-    .prepare(
-      `SELECT views, searches, starts, submits
-       FROM claim_funnel_daily
-       WHERE day >= ? AND day <= ?`,
-    )
-    .bind(startDay, endDay)
-    .all<{
-      views: number;
-      searches: number;
-      starts: number;
-      submits: number;
-    }>();
+  let results: Array<{
+    views: number;
+    searches: number;
+    starts: number;
+    submits: number;
+    verify_code_sent?: number;
+    verify_code_verified?: number;
+    verify_manual_fallback?: number;
+  }> = [];
 
-  const totals = summarizeClaimFunnelRows(results ?? []);
+  try {
+    const full = await db
+      .prepare(
+        `SELECT views, searches, starts, submits,
+                verify_code_sent, verify_code_verified, verify_manual_fallback
+         FROM claim_funnel_daily
+         WHERE day >= ? AND day <= ?`,
+      )
+      .bind(startDay, endDay)
+      .all<{
+        views: number;
+        searches: number;
+        starts: number;
+        submits: number;
+        verify_code_sent: number;
+        verify_code_verified: number;
+        verify_manual_fallback: number;
+      }>();
+    results = full.results ?? [];
+  } catch {
+    // Pre-0037 schema fallback.
+    const legacy = await db
+      .prepare(
+        `SELECT views, searches, starts, submits
+         FROM claim_funnel_daily
+         WHERE day >= ? AND day <= ?`,
+      )
+      .bind(startDay, endDay)
+      .all<{
+        views: number;
+        searches: number;
+        starts: number;
+        submits: number;
+      }>();
+    results = legacy.results ?? [];
+  }
+
+  const totals = summarizeClaimFunnelRows(results);
   return {
     windowDays,
     startDay,

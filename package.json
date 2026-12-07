@@ -19,6 +19,7 @@
     "test:quote-links": "npx tsx scripts/test-quote-links.mjs",
     "test:quote-funnel": "npx tsx scripts/test-quote-funnel.mjs",
     "test:claim-funnel": "npx tsx scripts/test-claim-funnel.mjs",
+    "test:claim-verify": "npx tsx scripts/test-claim-verify.mjs",
     "test:review-badge": "npx tsx scripts/test-review-badge.mjs",
     "test:badge-stats": "npx tsx scripts/test-badge-stats.mjs",
     "test:middleware-cache": "npx tsx scripts/test-middleware-cache.mjs",

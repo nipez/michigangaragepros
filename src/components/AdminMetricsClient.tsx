@@ -394,34 +394,62 @@ export function AdminMetricsClient({
               Claim acquisition (/for-companies/)
             </h3>
             {funnels.current.claim ? (
-              <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <StatCard
-                  label="Views"
-                  value={funnels.current.claim.totals.views}
-                  hint={formatFunnelDelta(
-                    funnels.current.claim.totals.views,
-                    funnels.previous.claim?.views,
-                  )}
-                />
-                <StatCard
-                  label="Searches"
-                  value={funnels.current.claim.totals.searches}
-                  hint={pct(funnels.current.claim.viewToSearchRate)}
-                  hintSuffix="of views"
-                />
-                <StatCard
-                  label="Starts"
-                  value={funnels.current.claim.totals.starts}
-                  hint={pct(funnels.current.claim.viewToStartRate)}
-                  hintSuffix="of views"
-                />
-                <StatCard
-                  label="Submits"
-                  value={funnels.current.claim.totals.submits}
-                  hint={pct(funnels.current.claim.startToSubmitRate)}
-                  hintSuffix="of starts"
-                />
-              </div>
+              <>
+                <div className="mb-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <StatCard
+                    label="Views"
+                    value={funnels.current.claim.totals.views}
+                    hint={formatFunnelDelta(
+                      funnels.current.claim.totals.views,
+                      funnels.previous.claim?.views,
+                    )}
+                  />
+                  <StatCard
+                    label="Searches"
+                    value={funnels.current.claim.totals.searches}
+                    hint={pct(funnels.current.claim.viewToSearchRate)}
+                    hintSuffix="of views"
+                  />
+                  <StatCard
+                    label="Starts"
+                    value={funnels.current.claim.totals.starts}
+                    hint={pct(funnels.current.claim.viewToStartRate)}
+                    hintSuffix="of views"
+                  />
+                  <StatCard
+                    label="Submits"
+                    value={funnels.current.claim.totals.submits}
+                    hint={pct(funnels.current.claim.startToSubmitRate)}
+                    hintSuffix="of starts"
+                  />
+                </div>
+                <div className="mb-6 grid gap-3 sm:grid-cols-3">
+                  <StatCard
+                    label="Codes sent"
+                    value={funnels.current.claim.totals.verifyCodeSent ?? 0}
+                    hint={formatFunnelDelta(
+                      funnels.current.claim.totals.verifyCodeSent ?? 0,
+                      funnels.previous.claim?.verifyCodeSent,
+                    )}
+                  />
+                  <StatCard
+                    label="Codes verified"
+                    value={funnels.current.claim.totals.verifyCodeVerified ?? 0}
+                    hint={pct(funnels.current.claim.codeSentToVerifiedRate ?? null)}
+                    hintSuffix="of codes sent"
+                  />
+                  <StatCard
+                    label="Manual fallback"
+                    value={
+                      funnels.current.claim.totals.verifyManualFallback ?? 0
+                    }
+                    hint={formatFunnelDelta(
+                      funnels.current.claim.totals.verifyManualFallback ?? 0,
+                      funnels.previous.claim?.verifyManualFallback,
+                    )}
+                  />
+                </div>
+              </>
             ) : (
               <p className="mb-6 text-sm text-muted">
                 Claim funnel table not available.

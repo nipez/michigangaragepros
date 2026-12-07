@@ -26,6 +26,8 @@ type ClaimRow = {
   created_at: string;
   reviewed_at: string | null;
   review_notes: string | null;
+  verification_method: string | null;
+  verification_method_label: string | null;
   manage_token: string | null;
   manage_url: string | null;
   review_token: string | null;
@@ -94,6 +96,8 @@ export function AdminClaimsClient({
         (data.claims ?? []).map((c) => ({
           ...c,
           demand: c.demand ?? null,
+          verification_method: c.verification_method ?? null,
+          verification_method_label: c.verification_method_label ?? null,
           trust_summary: c.trust_summary ?? null,
           trust_updated_at: c.trust_updated_at ?? null,
           completeness: c.completeness ?? null,
@@ -127,6 +131,12 @@ export function AdminClaimsClient({
           (data.claims ?? []).map((c) => ({
             ...c,
             demand: c.demand ?? null,
+            verification_method: c.verification_method ?? null,
+            verification_method_label: c.verification_method_label ?? null,
+            trust_summary: c.trust_summary ?? null,
+            trust_updated_at: c.trust_updated_at ?? null,
+            completeness: c.completeness ?? null,
+            responsiveness: c.responsiveness ?? null,
           })),
         );
         setAuthed(true);
@@ -174,28 +184,40 @@ export function AdminClaimsClient({
     setClaims([]);
   };
 
-  const setStatus = async (id: number, status: string) => {
+  const setStatus = async (
+    id: number,
+    status: string,
+    opts?: { revokeOwnership?: boolean },
+  ) => {
     setError("");
     setBusyId(id);
     try {
       const res = await fetch("/api/admin/claims", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, status }),
+        body: JSON.stringify({
+          id,
+          status: opts?.revokeOwnership ? "rejected" : status,
+          revoke_ownership: opts?.revokeOwnership ? true : undefined,
+        }),
       });
       const data = (await res.json().catch(() => null)) as {
         error?: string;
+        status?: string;
         manage_token?: string | null;
         manage_url?: string | null;
         review_token?: string | null;
         review_url?: string | null;
+        verification_method?: string | null;
+        claimed_cleared?: boolean;
       } | null;
       if (!res.ok) {
         setError(data?.error || "Unable to update claim status");
         return;
       }
+      const nextStatus = data?.status || status;
       const reviewedAt =
-        status === "approved" || status === "rejected"
+        nextStatus === "approved" || nextStatus === "rejected"
           ? new Date().toISOString().slice(0, 19).replace("T", " ")
           : null;
       setClaims((prev) =>
@@ -203,10 +225,12 @@ export function AdminClaimsClient({
           if (claim.id !== id) return claim;
           const next: ClaimRow = {
             ...claim,
-            status,
+            status: nextStatus,
             reviewed_at: reviewedAt,
+            verification_method:
+              data?.verification_method ?? claim.verification_method,
           };
-          if (status === "approved") {
+          if (nextStatus === "approved") {
             if (data?.manage_url) {
               next.manage_token = data.manage_token ?? null;
               next.manage_url = data.manage_url;
@@ -215,6 +239,23 @@ export function AdminClaimsClient({
               next.review_token = data.review_token ?? null;
               next.review_url = data.review_url;
             }
+            if (data?.verification_method) {
+              next.verification_method = data.verification_method;
+              next.verification_method_label =
+                data.verification_method === "manual"
+                  ? "Manual review"
+                  : data.verification_method === "domain-match"
+                    ? "Domain match"
+                    : data.verification_method === "auto-email-code"
+                      ? "Auto email code"
+                      : data.verification_method;
+            }
+          }
+          if (opts?.revokeOwnership || data?.claimed_cleared) {
+            next.manage_token = null;
+            next.manage_url = null;
+            next.review_token = null;
+            next.review_url = null;
           }
           return next;
         }),
@@ -490,7 +531,15 @@ export function AdminClaimsClient({
                     <DemandLine demand={claim.demand} />
                   ) : null}
                 </div>
-                <StatusPill status={claim.status} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusPill status={claim.status} />
+                  {claim.verification_method_label &&
+                  claim.verification_method_label !== "—" ? (
+                    <span className="rounded-full bg-tag-bg px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.4px] text-muted">
+                      {claim.verification_method_label}
+                    </span>
+                  ) : null}
+                </div>
               </div>
               <div className="mb-4 grid gap-1.5 text-sm text-body-secondary md:grid-cols-2">
                 <div>
@@ -769,6 +818,20 @@ export function AdminClaimsClient({
                     >
                       Mark rejected
                     </button>
+                    {claim.status === "approved" ? (
+                      <button
+                        type="button"
+                        disabled={busyId === claim.id}
+                        onClick={() =>
+                          void setStatus(claim.id, "rejected", {
+                            revokeOwnership: true,
+                          })
+                        }
+                        className="rounded-[10px] border border-[#F0C2C2] bg-[#FFF5F5] px-3 py-2 text-xs font-bold text-[#B42318] disabled:opacity-40"
+                      >
+                        Revoke ownership
+                      </button>
+                    ) : null}
                     <button
                       type="button"
                       disabled={busyId === claim.id}
