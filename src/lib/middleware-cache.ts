@@ -17,5 +17,17 @@ export function shouldStampDocumentCacheControl(
   const path = pathname.startsWith("/") ? pathname : `/${pathname}`;
   // API routes own Cache-Control (beacons, media, badge SVG, /go/ redirects).
   if (path === "/api" || path.startsWith("/api/")) return false;
+  // Private homeowner tracker — page/API set private, no-store.
+  if (path === "/request" || path.startsWith("/request/")) return false;
   return true;
+}
+
+/** Private tracker HTML should get private no-store + noindex from middleware. */
+export function shouldStampPrivateNoStore(
+  pathname: string,
+  method: string,
+): boolean {
+  if (method !== "GET" && method !== "HEAD") return false;
+  const path = pathname.startsWith("/") ? pathname : `/${pathname}`;
+  return path === "/request" || path.startsWith("/request/");
 }

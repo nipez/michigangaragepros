@@ -3,6 +3,7 @@ Allow: /
 Disallow: /api/
 Disallow: /manage/
 Disallow: /review/
+Disallow: /request/
 Disallow: /badge/
 Disallow: /compare/
 Disallow: /admin/

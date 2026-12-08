@@ -36,6 +36,7 @@ import {
   type QuoteFunnelReport,
   type QuoteFunnelTotals,
 } from "@/lib/quote-funnel";
+import { loadRequestTrackerStats } from "@/lib/request-tracker";
 import { normalizeQuoteSourcePage } from "@/lib/quote-links";
 
 export const METRICS_WINDOW_OPTIONS = [7, 30, 90] as const;
@@ -66,6 +67,14 @@ export type LeadRoutingOutcome = {
   needsAdmin: number;
 };
 
+/** Homeowner request-tracker views + actions (reuses check-in fields). */
+export type RequestTrackerMetrics = {
+  viewed: number;
+  hired: number;
+  stillNeedHelp: number;
+  closed: number;
+};
+
 export type DailyLeadTotal = {
   day: string;
   count: number;
@@ -83,6 +92,7 @@ export type LeadMetrics = {
   byService: NamedCount[];
   byCity: NamedCount[];
   routing: LeadRoutingOutcome;
+  tracker: RequestTrackerMetrics;
   dailyTotals: DailyLeadTotal[];
   dailyBySource: DailyLeadBySource[];
 };
@@ -485,6 +495,20 @@ async function loadDailyLeadBySource(
   }));
 }
 
+async function loadRequestTrackerMetrics(
+  db: D1Database,
+  startDay: string,
+  endDay: string,
+): Promise<RequestTrackerMetrics> {
+  try {
+    return await loadRequestTrackerStats(db, startDay, endDay);
+  } catch (err) {
+    // Column missing until migration 0038 is applied.
+    console.error("admin metrics request tracker failed", err);
+    return { viewed: 0, hired: 0, stillNeedHelp: 0, closed: 0 };
+  }
+}
+
 async function loadLeadMetrics(
   db: D1Database,
   startDay: string,
@@ -500,6 +524,7 @@ async function loadLeadMetrics(
     byService,
     zipCounts,
     routing,
+    tracker,
     dailyRaw,
     dailyBySource,
   ] = await Promise.all([
@@ -510,6 +535,7 @@ async function loadLeadMetrics(
     loadLeadServiceCounts(db, startDay, endDay),
     loadLeadZipCounts(db, startDay, endDay),
     loadLeadRoutingOutcome(db, startDay, endDay),
+    loadRequestTrackerMetrics(db, startDay, endDay),
     loadDailyLeadTotals(db, startDay, endDay),
     loadDailyLeadBySource(db, startDay, endDay),
   ]);
@@ -541,6 +567,7 @@ async function loadLeadMetrics(
     byService,
     byCity: summarizeLeadCities(zipCounts),
     routing,
+    tracker,
     dailyTotals: fillDailyLeadTotals(startDay, endDay, dailyRaw),
     dailyBySource,
   };

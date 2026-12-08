@@ -382,14 +382,17 @@ const notify = formatHomeownerCheckinNotify({
   yesUrl: "https://michigangaragepros.com/check-in/?t=yes-token",
   notYetUrl: "https://michigangaragepros.com/check-in/?t=not-token",
   unsubUrl: "https://michigangaragepros.com/check-in/?t=unsub-token",
+  trackUrl: `https://michigangaragepros.com/request/${"ab".repeat(32)}/`,
 });
 assert.equal(notify.kind, "homeowner-checkin");
 assert.match(notify.subject, /Did a garage door pro get in touch/i);
 assert.match(notify.text, /Yes, I'm set/);
 assert.match(notify.text, /Not yet/);
 assert.match(notify.text, /unsub-token/);
+assert.match(notify.text, /Track your request/);
 assert.match(notify.html, /Yes, I'm set/);
 assert.match(notify.html, /Not yet/);
+assert.match(notify.html, /Track your request/);
 
 assert.match(
   checkinActionUrl("abc.def"),

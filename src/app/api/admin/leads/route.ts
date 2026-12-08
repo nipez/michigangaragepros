@@ -32,6 +32,8 @@ type LeadRow = {
   checkin_responded_at: string | null;
   checkin_helped_company_slug: string | null;
   checkin_opt_out: number;
+  tracking_token: string | null;
+  tracker_last_viewed_at: string | null;
 };
 
 type RoutingRow = {
@@ -64,7 +66,8 @@ export async function GET() {
               fallback_exhausted_at,
               checkin_sent_at, checkin_response, checkin_responded_at,
               checkin_helped_company_slug,
-              COALESCE(checkin_opt_out, 0) AS checkin_opt_out
+              COALESCE(checkin_opt_out, 0) AS checkin_opt_out,
+              tracking_token, tracker_last_viewed_at
        FROM leads
        ORDER BY
          CASE WHEN COALESCE(needs_admin_attention, 0) = 1 AND status = 'new' THEN 0 ELSE 1 END,
