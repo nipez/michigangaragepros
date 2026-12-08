@@ -76,6 +76,8 @@ export type CheckinLeadRow = {
   checkin_responded_at: string | null;
   checkin_helped_company_slug: string | null;
   checkin_opt_out: number;
+  /** Private homeowner tracker token (migration 0038); may be null on legacy rows. */
+  tracking_token?: string | null;
 };
 
 export type CheckinRoutedCompany = {
@@ -273,9 +275,12 @@ export function formatHomeownerCheckinNotify(input: {
   yesUrl: string;
   notYetUrl: string;
   unsubUrl: string;
+  /** Optional private tracker link for self-serve status. */
+  trackUrl?: string | null;
 }) {
   const firstName =
     input.homeownerName.trim().split(/\s+/)[0] || "there";
+  const trackUrl = input.trackUrl?.trim() || "";
 
   const lines = [
     `Hi ${firstName},`,
@@ -287,6 +292,9 @@ export function formatHomeownerCheckinNotify(input: {
     `Not yet: ${input.notYetUrl}`,
     "",
     "One click is enough. If nobody reached out, we'll try the next local pro.",
+    ...(trackUrl
+      ? ["", `Track your request any time: ${trackUrl}`]
+      : []),
     "",
     "— Michigan Garage Pros",
     SITE_URL,
@@ -302,6 +310,11 @@ export function formatHomeownerCheckinNotify(input: {
     `<a href="${escapeHtml(input.notYetUrl)}" style="display:inline-block;background:#F2F4F7;color:#102A43;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:10px">Not yet</a>`,
     `</p>`,
     `<p>One click is enough. If nobody reached out, we'll try the next local pro.</p>`,
+    ...(trackUrl
+      ? [
+          `<p style="margin:1rem 0"><a href="${escapeHtml(trackUrl)}" style="display:inline-block;background:#F2F4F7;color:#102A43;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px">Track your request</a></p>`,
+        ]
+      : []),
     `<p>— Michigan Garage Pros<br/><a href="${escapeHtml(SITE_URL)}">${escapeHtml(SITE_URL)}</a></p>`,
     `<p style="color:#667085;font-size:13px">Prefer not to get these follow-ups? <a href="${escapeHtml(input.unsubUrl)}">Unsubscribe</a>.</p>`,
   ].join("\n");
@@ -418,7 +431,8 @@ export async function listHomeownerCheckinCandidates(
               company_slug, source_page, status, created_at,
               checkin_sent_at, checkin_response, checkin_responded_at,
               checkin_helped_company_slug,
-              COALESCE(checkin_opt_out, 0) AS checkin_opt_out
+              COALESCE(checkin_opt_out, 0) AS checkin_opt_out,
+              tracking_token
        FROM leads
        WHERE checkin_sent_at IS NULL
          AND checkin_response IS NULL
@@ -559,11 +573,16 @@ export async function processHomeownerCheckinLead(
       return { leadId: lead.id, outcome: "skipped-already-sent" };
     }
 
+    const trackToken = (lead.tracking_token ?? "").trim();
+    const trackUrl = trackToken
+      ? `${SITE_URL}/request/${trackToken}/`
+      : null;
     const payload = formatHomeownerCheckinNotify({
       homeownerName: lead.name,
       yesUrl: urls.yesUrl,
       notYetUrl: urls.notYetUrl,
       unsubUrl: urls.unsubUrl,
+      trackUrl,
     });
     const emailed = await sendHomeownerEmail(
       env,
@@ -671,7 +690,8 @@ export async function loadLeadForCheckin(
                 company_slug, source_page, status, created_at,
                 checkin_sent_at, checkin_response, checkin_responded_at,
                 checkin_helped_company_slug,
-                COALESCE(checkin_opt_out, 0) AS checkin_opt_out
+                COALESCE(checkin_opt_out, 0) AS checkin_opt_out,
+                tracking_token
          FROM leads WHERE id = ? LIMIT 1`,
       )
       .bind(leadId)

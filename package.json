@@ -15,6 +15,7 @@
     "test:lead-preferences": "npx tsx scripts/test-lead-preferences.mjs",
     "test:lead-fallback": "npx tsx scripts/test-lead-fallback.mjs",
     "test:homeowner-checkin": "npx tsx scripts/test-homeowner-checkin.mjs",
+    "test:request-tracker": "npx tsx scripts/test-request-tracker.mjs",
     "test:responsiveness": "npx tsx scripts/test-responsiveness.mjs",
     "test:quote-links": "npx tsx scripts/test-quote-links.mjs",
     "test:quote-funnel": "npx tsx scripts/test-quote-funnel.mjs",

@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import {
   DOCUMENT_CACHE_CONTROL,
   shouldStampDocumentCacheControl,
+  shouldStampPrivateNoStore,
 } from "@/lib/middleware-cache";
 
 const APEX_HOST = "michigangaragepros.com";
@@ -76,6 +77,11 @@ export function middleware(request: NextRequest) {
     "max-age=31536000; includeSubDomains; preload",
   );
   if (
+    shouldStampPrivateNoStore(request.nextUrl.pathname, request.method)
+  ) {
+    response.headers.set("Cache-Control", "private, no-store");
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  } else if (
     shouldStampDocumentCacheControl(
       request.nextUrl.pathname,
       request.method,

@@ -79,6 +79,8 @@ type LeadRow = {
   checkin_responded_at?: string | null;
   checkin_helped_company_slug?: string | null;
   checkin_opt_out?: number;
+  tracking_token?: string | null;
+  tracker_last_viewed_at?: string | null;
   routings?: LeadRouting[];
 };
 
@@ -588,6 +590,28 @@ export function AdminLeadsClient({
                   <span className="text-faint">Company notify:</span>{" "}
                   <RoutingSummary lead={lead} />
                 </div>
+                {lead.tracking_token ? (
+                  <div className="md:col-span-2">
+                    <span className="text-faint">Tracker:</span>{" "}
+                    <Link
+                      href={`/request/${lead.tracking_token}/`}
+                      className="font-semibold text-michigan-blue"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      /request/{lead.tracking_token.slice(0, 8)}…/
+                    </Link>
+                    {lead.tracker_last_viewed_at ? (
+                      <span className="text-faint">
+                        {" "}
+                        · viewed {lead.tracker_last_viewed_at}
+                      </span>
+                    ) : (
+                      <span className="text-faint"> · not viewed</span>
+                    )}
+                    <HomeownerActionSummary lead={lead} />
+                  </div>
+                ) : null}
               </div>
               <div className="flex flex-wrap gap-2">
                 {(["new", "contacted", "closed"] as const).map((status) => (
@@ -665,6 +689,28 @@ function RoutingSummary({ lead }: { lead: LeadRow }) {
   }
 
   return <span className="text-muted">Not routed</span>;
+}
+
+function HomeownerActionSummary({ lead }: { lead: LeadRow }) {
+  const parts: string[] = [];
+  const response = (lead.checkin_response ?? "").trim().toLowerCase();
+  if (response === "yes") {
+    parts.push(
+      lead.checkin_helped_company_slug
+        ? `hired ${lead.checkin_helped_company_slug}`
+        : "hired",
+    );
+  } else if (response === "not_yet") {
+    parts.push("still need help");
+  }
+  if (
+    (lead.status ?? "").trim().toLowerCase() === "closed" &&
+    lead.checkin_opt_out
+  ) {
+    parts.push("closed by homeowner");
+  }
+  if (parts.length === 0) return null;
+  return <span className="text-faint"> · actions: {parts.join(", ")}</span>;
 }
 
 function CheckinPill({ lead }: { lead: LeadRow }) {

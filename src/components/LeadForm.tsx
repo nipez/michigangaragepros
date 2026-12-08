@@ -50,6 +50,7 @@ export function LeadForm({
   const [step, setStep] = useState(initialStep);
   const [done, setDone] = useState(false);
   const [routedCount, setRoutedCount] = useState<number | null>(null);
+  const [trackingPath, setTrackingPath] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [lead, setLead] = useState<Lead>({ ...emptyLead(), ...initialLead });
@@ -93,6 +94,8 @@ export function LeadForm({
       const data = (await res.json().catch(() => null)) as {
         error?: string;
         routedCount?: number;
+        trackingPath?: string;
+        trackingToken?: string;
       } | null;
       if (!res.ok) {
         throw new Error(data?.error || "Unable to submit request");
@@ -102,6 +105,13 @@ export function LeadForm({
           ? data.routedCount
           : null;
       setRoutedCount(count);
+      const path =
+        typeof data?.trackingPath === "string" && data.trackingPath.trim()
+          ? data.trackingPath.trim()
+          : typeof data?.trackingToken === "string" && data.trackingToken.trim()
+            ? `/request/${data.trackingToken.trim()}/`
+            : null;
+      setTrackingPath(path);
       markStarted();
       trackGrowth("quote_submitted", {
         service: lead.service,
@@ -158,18 +168,36 @@ export function LeadForm({
             ? `We shared your request with ${routedCount} local claimed pro${routedCount === 1 ? "" : "s"} serving your area. Expect to hear from them soon.`
             : "We\u2019ll match your request with garage-door professionals serving your area. Expect to hear from local pros soon."}
         </p>
-        {variant === "modal" && onDoneClose ? (
-          <button type="button" onClick={onDoneClose} className="btn-navy !py-3 !px-6 !text-[15px] !font-bold">
-            Done
-          </button>
-        ) : (
-          <Link
-            href={onExitHref}
-            className="btn-navy inline-block !rounded-[11px] !px-[26px] !py-[13px] !text-[15px] !font-bold"
-          >
-            Back to Home
-          </Link>
-        )}
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          {trackingPath ? (
+            <Link
+              href={trackingPath}
+              className="btn-navy inline-block !rounded-[11px] !px-[26px] !py-[13px] !text-[15px] !font-bold"
+            >
+              Track your request
+            </Link>
+          ) : null}
+          {variant === "modal" && onDoneClose ? (
+            <button
+              type="button"
+              onClick={onDoneClose}
+              className="inline-block rounded-[11px] border border-border bg-white px-[26px] py-[13px] text-[15px] font-bold text-navy"
+            >
+              Done
+            </button>
+          ) : (
+            <Link
+              href={onExitHref}
+              className={
+                trackingPath
+                  ? "inline-block rounded-[11px] border border-border bg-white px-[26px] py-[13px] text-[15px] font-bold text-navy"
+                  : "btn-navy inline-block !rounded-[11px] !px-[26px] !py-[13px] !text-[15px] !font-bold"
+              }
+            >
+              Back to Home
+            </Link>
+          )}
+        </div>
       </div>
     );
   }

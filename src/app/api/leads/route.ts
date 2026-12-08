@@ -4,7 +4,7 @@ import {
   normalizeCompareSlugs,
   serializeCompareSlugs,
 } from "@/lib/compare-shortlist";
-import { getDb } from "@/lib/db";
+import { getDb, getEnv } from "@/lib/db";
 import { isStepValid, type Lead } from "@/lib/lead";
 import {
   filterNewRecipients,
@@ -20,6 +20,13 @@ import {
 } from "@/lib/notify";
 import { normalizeQuoteSourcePage } from "@/lib/quote-links";
 import { bumpQuoteFunnel } from "@/lib/quote-funnel";
+import {
+  formatHomeownerLeadConfirmation,
+  generateTrackingToken,
+  requestTrackerPath,
+  requestTrackerUrl,
+  sendHomeownerLeadConfirmation,
+} from "@/lib/request-tracker";
 
 export const runtime = "nodejs";
 
@@ -75,10 +82,11 @@ export async function POST(request: Request) {
 
   try {
     const db = await getDb();
+    const trackingToken = generateTrackingToken();
     const result = await db
       .prepare(
-        `INSERT INTO leads (service, issue, zip, name, phone, email, timing, company_slug, source_page, compare_slugs)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO leads (service, issue, zip, name, phone, email, timing, company_slug, source_page, compare_slugs, tracking_token)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         service,
@@ -91,10 +99,13 @@ export async function POST(request: Request) {
         companySlug,
         sourcePage,
         compareSlugsJson,
+        trackingToken,
       )
       .run();
 
     const id = result.meta.last_row_id;
+    const trackingPath = requestTrackerPath(trackingToken);
+    const trackingUrl = requestTrackerUrl(trackingToken);
 
     // Server-side submit counter (complements client beacon; bot-tolerant client may miss).
     try {
@@ -169,12 +180,40 @@ export async function POST(request: Request) {
       } catch (routeErr) {
         console.error("lead routing failed", routeErr);
       }
+
+      // Soft-fail homeowner confirmation with tracker link (Resend optional).
+      if (email) {
+        try {
+          const env = await getEnv();
+          const payload = formatHomeownerLeadConfirmation({
+            homeownerName: name,
+            service,
+            zip,
+            trackUrl: trackingUrl,
+            routedCount,
+          });
+          await sendHomeownerLeadConfirmation(
+            {
+              DB: db,
+              RESEND_API_KEY: env.RESEND_API_KEY,
+              NOTIFY_FROM_EMAIL: env.NOTIFY_FROM_EMAIL,
+            },
+            email,
+            payload,
+          );
+        } catch (confirmErr) {
+          console.error("homeowner confirmation email failed", confirmErr);
+        }
+      }
     }
 
     return NextResponse.json({
       ok: true,
       id,
       routedCount,
+      trackingToken,
+      trackingPath,
+      trackingUrl,
     });
   } catch (err) {
     console.error("lead insert failed", err);

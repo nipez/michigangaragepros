@@ -319,6 +319,25 @@ export function AdminMetricsClient({
               />
             </div>
 
+            <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <StatCard
+                label="Tracker views"
+                value={leads.tracker?.viewed ?? 0}
+              />
+              <StatCard
+                label="Tracker hired"
+                value={leads.tracker?.hired ?? 0}
+              />
+              <StatCard
+                label="Still need help"
+                value={leads.tracker?.stillNeedHelp ?? 0}
+              />
+              <StatCard
+                label="Homeowner closed"
+                value={leads.tracker?.closed ?? 0}
+              />
+            </div>
+
             <div className="mb-6 overflow-x-auto rounded-2xl border border-border bg-white p-5">
               <div className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.5px] text-faint">
                 Leads per day
