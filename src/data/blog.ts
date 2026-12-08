@@ -2119,6 +2119,170 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: "replace-garage-door-and-opener-together-michigan",
+    title:
+      "Replacing Your Garage Door and Opener Together in Michigan: When It Makes Sense, What It Costs, What to Expect",
+    description:
+      "Michigan guide to replacing a garage door and opener together — when a combined install beats separate jobs, planning costs from our shared tables, winter scheduling, safety sensors, warranties, and what install day looks like.",
+    date: "2026-12-08",
+    readMinutes: 13,
+    category: "Guides",
+    relatedServiceSlugs: [
+      "garage-door-installation",
+      "garage-door-openers",
+      "broken-springs",
+      "garage-door-repair",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "Search terms like “garage door and opener replacement,” “garage door & opener installation,” and “automatic” or “electric garage door installation” usually mean the same homeowner question: should the door and the motor get swapped in one coordinated job? In Michigan, that decision is rarely just about curb appeal — a heavier insulated door, tired springs, short rails, and winter outages often push door and opener work onto the same invoice.",
+          "This guide is specifically about the combined door-plus-opener project. It is not a repeat of [repair vs replace a garage door](/blog/repair-vs-replace-garage-door-michigan/) (keep or swap the door), [chain vs belt vs wall-mount openers](/blog/chain-vs-belt-vs-wall-mount-garage-door-opener-michigan/) (which drive type to buy), [opener installation in Grand Rapids](/blog/garage-door-opener-installation-grand-rapids/) (opener-only walk-through), or the insulation and materials deep dives. Use those when you only need one half of the decision; use this page when both halves are aging at once.",
+          "Michigan Garage Pros is a directory of local companies — not a contractor. We help you compare [new door installation](/garage-door-installation/) and [opener](/garage-door-openers/) listings, then [request a free quote](/get-a-quote/).",
+        ],
+      },
+      {
+        heading: "When replacing both together makes sense",
+        paragraphs: [
+          "A combined project usually wins when the door and the opener are both near end-of-life: rusted or poorly insulated panels plus a noisy, slow, or obsolete motor; repeated spring and opener invoices on a door that still drafts all winter; or a remodel / listing timeline where you want one disruption, one disposal run, and one set of warranties dated together.",
+          "It also makes sense when the new door will be meaningfully heavier than the old one. Michigan homeowners often step from a thin single-layer door to a foam-core [insulated garage door](/blog/insulated-garage-doors-michigan/). That extra weight needs correctly sized springs and an opener rated for the new door — not last decade’s light-duty head hanging on a short rail. Forcing an old opener onto a heavier door is a common way to burn gears or tear the top section within a season.",
+          "Storm, vehicle, or salt damage that takes out panels and leaves the opener fighting a racked or unbalanced door is another combined-job signal. Ask for a written door-plus-opener scope with photos before anything is removed — the same discipline as [repair vs replace](/blog/repair-vs-replace-garage-door-michigan/), just with both line items on the table.",
+        ],
+      },
+      {
+        heading: "When you can keep (or reuse) the existing opener",
+        paragraphs: [
+          "Keeping the opener can be reasonable when it is relatively modern, quiet enough for rooms above the garage, already has a path to battery backup, and the new door’s weight and height still fit the motor and rail. Some crews will rehang a healthy opener after the new door and springs are balanced — but only after a balance test, not as a default “save money” assumption.",
+          "Reuse is a poor bet when the unit is decades old, parts are scarce, the rail is too short for the new door’s travel, the head lacks modern safety features, or the motor already strains on the old door. In those cases a door-only “bargain” becomes a second service call weeks later. Drive-type tradeoffs if you are shopping a new unit live in the [opener buyer guide](/blog/chain-vs-belt-vs-wall-mount-garage-door-opener-michigan/); opener-only install detail for West Michigan is in the [Grand Rapids opener install guide](/blog/garage-door-opener-installation-grand-rapids/).",
+          "If you keep the opener, still budget for new photo eyes if the old sensors are brittle or miswired, and confirm the opener bracket and top-section strut on the new door are reinforced for the arm pull. A new door with a weak top attachment fails the same way older unreinforced panels do.",
+        ],
+      },
+      {
+        heading: "Michigan winters change the combined math",
+        paragraphs: [
+          "Cold, snow, and road salt raise the bar for both halves of the system. Heavier insulated doors seal better against polar-vortex mornings but ask more of springs and the opener every cycle. Ice bonding at the bottom seal makes any under-sized motor look “broken” — free the seal before you condemn hardware, then size the new package so winter binding is not a weekly emergency.",
+          "Power outages after ice storms and summer thunderstorms are why battery backup belongs in many Michigan combined quotes. Backup only helps when the door itself is balanced and safe to move; details live in [opener battery backup for Michigan outages](/blog/garage-door-opener-battery-backup-michigan/). Pair that with weather seals and insulation expectations from the [insulated doors](/blog/insulated-garage-doors-michigan/) guide rather than treating backup as a fix for a drafty door skin.",
+          "Winter scheduling matters. Mid-January same-week door-plus-opener packages can be harder to book than shoulder-season installs, and frozen slabs complicate seal and track work. If you can choose timing, late summer through early fall is often smoother for a full swap — still get written lead times for door color and specialty glass before you promise a date to a realtor or HOA.",
+        ],
+      },
+      {
+        heading: "What usually gets replaced with a new door (springs, tracks, hardware)",
+        paragraphs: [
+          "A proper residential door replacement is rarely “panels only.” New torsion (or extension) springs matched to the door’s weight, rollers, cables, and often track adjustments or new track are part of making the door balance so the opener only nudges it. Heavy / insulated spring packages plan higher than standard pairs on the [/cost/broken-springs/](/cost/broken-springs/) guide — commonly framed around the mid-hundreds for heavy doors versus a lower mid-hundreds band for standard torsion pairs.",
+          "Ask whether the bid includes removal of the old door, haul-away, new perimeter weatherstripping, and a bottom seal suited to your slab. Material choices (steel, wood, composite, and others) affect weight, maintenance, and opener sizing — compare families in [steel vs wood vs composite garage doors](/blog/steel-vs-wood-vs-composite-garage-doors-michigan/) without treating that page as a combined-install checklist.",
+          "Skip any quote that leaves “reuse existing springs and opener” vague on a clearly heavier insulated upgrade. Undersized springs make the nicest new opener fail early.",
+        ],
+      },
+      {
+        heading: "One crew vs two trades: coordination and scheduling",
+        paragraphs: [
+          "One experienced garage-door company that installs both doors and openers is usually the cleanest path: one visit window, one warranty conversation, and one crew responsible for balance, travel limits, and safety reverse when the job is done. That is the default for most residential combined packages on this directory.",
+          "Two-trade coordination shows up when a general remodeler hangs the door and a separate opener tech arrives later — or when an electrician must add or move an outlet for a wall-mount unit. Those sequences work only when someone owns the handoff: the door must be balanced and the top bracket ready before the opener tech arrives, and photo-eye wiring must match the final opener model. Gaps between trades leave the home unsecured or the car trapped.",
+          "Ask who is on site for final safety testing. UL 325–style entrapment protection and photo-eye function are not optional paperwork — they are the last step that proves door and opener were commissioned as a system.",
+        ],
+      },
+      {
+        heading: "Permits, HOA rules, and neighborhood constraints",
+        paragraphs: [
+          "Many Michigan cities treat a like-for-like residential garage door swap as a building project that may or may not need a permit depending on local rules, structural changes, and electrical work for a new opener circuit. Confirm with your city or township before install day — Metro Detroit suburbs, West Michigan townships, and northern communities do not all use the same checklist.",
+          "HOAs and historic districts often care about door style, windows, color, and sometimes exterior keypad placement more than horsepower. Bring brochure pages or exact model numbers to architectural review; “steel insulated door” without a picture is how approvals stall. Use [questions to ask a garage door dealer](/blog/questions-to-ask-garage-door-dealer-michigan/) so the bid lists the same model the HOA stamped.",
+          "Alley-loaded garages, shared driveways, and winter parking bans can also constrain truck access and old-door haul-away — mention those constraints when you request quotes so the crew plans one trip correctly.",
+        ],
+      },
+      {
+        heading: "Safety sensors, smart features, and battery backup",
+        paragraphs: [
+          "Modern residential openers rely on photo-eye sensors near the floor and force/travel settings that reverse the door on obstruction. A combined install should include aligned sensors, a demonstrated safety reverse, and a wall control the household knows how to use. Do not let anyone disable sensors “so the door closes in winter” — clear ice and fix binding instead.",
+          "Smart / Wi-Fi control is useful for package deliveries and remote status checks, but it is a bonus on top of a balanced door and a correctly rated drive — not a substitute. Battery backup is the Michigan-specific feature worth pricing on many combined quotes; see the [battery backup guide](/blog/garage-door-opener-battery-backup-michigan/) for outage limits and pre-storm checks.",
+          "If bedrooms sit above the garage, quiet belt-drive or wall-mount options often matter as much as smartphone apps. Match drive type to the house using the [chain vs belt vs wall-mount](/blog/chain-vs-belt-vs-wall-mount-garage-door-opener-michigan/) guide once you know the door weight and ceiling constraints.",
+        ],
+      },
+      {
+        heading: "Warranties, disposal, and what “installed” should include",
+        paragraphs: [
+          "Door manufacturer warranties (sections, finish, hardware) and opener manufacturer warranties are separate from the installer’s labor warranty. On a combined job, get all three in writing: door materials, opener parts, and labor for the install. Ask who handles warranty callbacks locally if a spring settles after the first freeze-thaw month or a logic board fails in year two.",
+          "Haul-away of the old door and opener should be an explicit line item — not a surprise dumpster fee. Confirm whether springs are disposed of safely as part of the crew’s process and whether the old opener’s battery (if any) is handled as required. Leaving a broken door and rail in the driveway overnight is a security and HOA problem; schedule disposal for the same day whenever possible.",
+          "“Installed” should mean the door balances by hand, the opener lifts without strain, photo eyes are aligned, remotes and keypads work, travel limits stop the door flush without slamming, and you have been shown the emergency release. If any of that is “we will come back later,” treat the job as incomplete.",
+        ],
+      },
+      {
+        heading: "What a combined project typically costs (planning only)",
+        paragraphs: [
+          "Use this directory’s shared cost tables as planning language — not invoices. On the [garage door installation cost guide](/cost/garage-door-installation/), a residential door + opener package commonly plans roughly in a $2,200–$5,500 band depending on opener model, while insulated single-car doors alone often plan around $1,200–$2,500, double-car insulated around $1,800–$4,000, and premium / carriage-style projects around $3,000–$7,000.",
+          "If you price the opener separately, the [garage door opener cost guide](/cost/garage-door-openers/) frames a new chain- or belt-drive opener installed around $350–$700, and wall-mount or premium units with battery backup around $600–$1,100. Combined packages on the installation guide already bake in opener variability — ask every bid to itemize door, opener model, springs/hardware, labor, disposal, and backup so you can see where the totals diverge.",
+          "Heavy insulated spring work, specialty glass, nonstandard openings, travel to Northern Michigan or the Upper Peninsula, and winter emergency timing all move the invoice. Statewide framing lives on the [/cost/](/cost/) hub. Get at least two written local estimates with the same scope before you lock a date.",
+        ],
+      },
+      {
+        heading: "Install day: typical timeline and what to expect",
+        paragraphs: [
+          "A straightforward residential combined swap often fits a single crew day: protect the floor and opening, remove the old door and opener, install track and the new sectional door with matched springs, hang and wire the opener (or wall-mount), set limits, program remotes, test safety reverse, haul away the old materials, and walk you through the release and wall control. Complex carriage doors, electrical upgrades, or low-headroom conversions can run longer or need a return visit.",
+          "Clear the garage so the crew can stage panels and work the torsion area. Move cars out before arrival — once the old door is down, you may not be able to secure the opening quickly. Plan for a stretch of the day without garage access, and keep pets and kids away from the work zone while springs are under tension.",
+          "Before you sign off, watch a full open and close from inside, confirm the door feels balanced with the opener disconnected (tech-supervised), test the safety reverse with a soft object under the door, and keep the model numbers and warranty packets. Photograph the finished opener label and spring setup for your records.",
+        ],
+      },
+      {
+        heading: "Questions to ask for a combined door + opener quote",
+        paragraphs: [
+          "1) Exact door model, insulation rating, color, and window layout — not a brand logo alone. 2) Exact opener model, drive type, horsepower/rating for this door weight, and whether battery backup is built-in or optional. 3) Are new springs, rollers, cables, tracks, weather seals, photo eyes, and haul-away included? 4) Will one crew finish door and opener the same day, and who tests safety reverse?",
+          "5) What labor warranty covers the install, and how do manufacturer warranties work locally? 6) Lead time for the door color and any HOA paperwork you need from the dealer. 7) What changes the price after a site visit — low headroom, rotten jambs, missing outlet for a wall-mount, or a door that is out of square?",
+          "Bring the same list to every company. Pair it with the [dealer questions checklist](/blog/questions-to-ask-garage-door-dealer-michigan/) and [how to choose a garage door company](/blog/how-to-choose-garage-door-company-michigan/). Decline “today only” combined pricing without a written scope that separates door, opener, and disposal.",
+        ],
+      },
+      {
+        heading: "Compare Michigan installers near you",
+        paragraphs: [
+          "Shortlist [garage door installation](/garage-door-installation/) and [opener](/garage-door-openers/) companies that regularly serve your ZIP — including [Detroit installation](/cities/detroit/garage-door-installation/), [Grand Rapids openers](/cities/grand-rapids/garage-door-openers/), [Ann Arbor installation](/cities/ann-arbor/garage-door-installation/), [Lansing openers](/cities/lansing/garage-door-openers/), and [Traverse City installation](/cities/traverse-city/garage-door-installation/). City hubs such as [Detroit](/cities/detroit/), [Grand Rapids](/cities/grand-rapids/), [Warren](/cities/warren/), and [Ann Arbor](/cities/ann-arbor/) help you browse pros before you filter by service.",
+          "Use the [installation cost guide](/cost/garage-door-installation/) and [opener cost guide](/cost/garage-door-openers/) for planning bands, then compare written scopes. Or [request a free quote](/get-a-quote/) with your ZIP, door width and height, photos of the opening and existing opener, whether bedrooms sit above the garage, HOA constraints, and whether you want door-only, opener-only, or a combined package with battery backup.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "Should I replace my garage door and opener at the same time in Michigan?",
+        answer:
+          "Often yes when both are aging, when you are upgrading to a heavier insulated door, or when you want one install day, one disposal run, and matched warranties. A healthy modern opener can sometimes be reused on a new door after a balance check — but undersized motors and short rails should be replaced with the door.",
+      },
+      {
+        question:
+          "How much does a garage door and opener replacement cost in Michigan?",
+        answer:
+          "On this site’s shared installation cost guide, a residential door + opener package commonly plans around $2,200–$5,500 depending on opener model. Separate opener-only bands on the opener cost guide often run roughly $350–$700 for many chain or belt units installed, or about $600–$1,100 for wall-mount or premium backup-equipped units. Get itemized local quotes.",
+      },
+      {
+        question:
+          "Can I keep my old opener when I install a new insulated garage door?",
+        answer:
+          "Sometimes, if the opener is modern, correctly rated for the new door’s weight and height, and passes a balance and safety test after install. Reusing a weak or obsolete opener on a heavier Michigan-insulated door is a common cause of early gear failure — ask the installer to say keep vs replace in writing.",
+      },
+      {
+        question:
+          "Does a combined door and opener install include new springs and tracks?",
+        answer:
+          "A proper door replacement should include springs matched to the new door’s weight, plus the rollers, cables, and track work needed for safe balance. Confirm those line items — and haul-away — on every combined quote so the opener is not lifting against leftover hardware.",
+      },
+      {
+        question:
+          "How long does replacing a garage door and opener take?",
+        answer:
+          "Many straightforward residential combined jobs finish in a single crew day, including removal, door and spring set, opener hang and wiring, safety testing, and haul-away. Specialty doors, electrical upgrades, or low-headroom conversions can take longer or need a follow-up visit.",
+      },
+      {
+        question:
+          "Should my new Michigan opener include battery backup and smart control?",
+        answer:
+          "Battery backup is worth pricing for ice-storm and thunderstorm outages when the door is balanced and safe to move. Smart / Wi-Fi features are convenient extras — prioritize correct drive type, rating for door weight, photo-eye safety, and backup before app features.",
+      },
+      {
+        question:
+          "What should I ask before approving a combined garage door and opener quote?",
+        answer:
+          "Ask for exact door and opener model numbers, whether springs, seals, sensors, and haul-away are included, same-day commissioning and safety-reverse testing, labor vs manufacturer warranties, lead times, and what site conditions would change the price — then compare at least two written scopes.",
+      },
+    ],
+  },
 ];
 
 
