@@ -102,16 +102,26 @@ export function formatClaimDemandCopy(demand: ListingDemand): ClaimDemandCopy {
     );
   }
 
+  const specialsLine =
+    " Claimed pros can also post limited-time specials on their page.";
+
   let body: string;
   if (parts.length === 0) {
     body =
-      "Homeowners are finding this page. Claim it free to update your info and receive quote requests in your inbox.";
+      "Homeowners are finding this page. Claim it free to update your info and receive quote requests in your inbox." +
+      specialsLine;
   } else if (parts.length === 1) {
-    body = `This listing was ${parts[0]}. Claim it free to respond and manage your page.`;
+    body =
+      `This listing was ${parts[0]}. Claim it free to respond and manage your page.` +
+      specialsLine;
   } else if (parts.length === 2) {
-    body = `This listing was ${parts[0]}, and ${parts[1]}. Claim it free to respond and manage your page.`;
+    body =
+      `This listing was ${parts[0]}, and ${parts[1]}. Claim it free to respond and manage your page.` +
+      specialsLine;
   } else {
-    body = `This listing was ${parts[0]}, ${parts[1]}, and ${parts[2]}. Claim it free to respond and manage your page.`;
+    body =
+      `This listing was ${parts[0]}, ${parts[1]}, and ${parts[2]}. Claim it free to respond and manage your page.` +
+      specialsLine;
   }
 
   // Fix awkward "was X homeowners requested" grammar when views are omitted.
@@ -128,9 +138,10 @@ export function formatClaimDemandCopy(demand: ListingDemand): ClaimDemandCopy {
       );
     }
     body =
-      interest.length === 1
+      (interest.length === 1
         ? `In the last ${LISTING_DEMAND_WINDOW_DAYS} days, ${interest[0]} on this listing. Claim it free to respond and manage your page.`
-        : `In the last ${LISTING_DEMAND_WINDOW_DAYS} days, ${interest[0]} and ${interest[1]} on this listing. Claim it free to respond and manage your page.`;
+        : `In the last ${LISTING_DEMAND_WINDOW_DAYS} days, ${interest[0]} and ${interest[1]} on this listing. Claim it free to respond and manage your page.`) +
+      specialsLine;
   }
 
   let adminSummary: string | null = null;

@@ -15,6 +15,7 @@ export function QuoteFlow({
   initialCityName = "",
   initialTiming = "",
   sourcePage = "other",
+  initialOfferId,
 }: {
   initialService?: string;
   initialIssue?: string;
@@ -24,6 +25,7 @@ export function QuoteFlow({
   initialCityName?: string;
   initialTiming?: string;
   sourcePage?: QuoteSourcePage;
+  initialOfferId?: number;
 }) {
   // Prefer skipping completed steps when deep-linked / diagnoser-prefilled.
   const step = initialService && initialIssue ? 3 : initialService ? 2 : 1;
@@ -72,6 +74,7 @@ export function QuoteFlow({
               timing: initialTiming,
               companySlug: initialCompanySlug || undefined,
               sourcePage,
+              offerId: initialOfferId,
             }}
           />
         </div>

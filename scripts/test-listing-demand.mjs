@@ -45,6 +45,7 @@ const soft = formatClaimDemandCopy(empty);
 assert.equal(soft.hasSignal, false);
 assert.equal(soft.adminSummary, null);
 assert.match(soft.body, /Homeowners are finding this page/i);
+assert.match(soft.body, /limited-time specials/i);
 assert.doesNotMatch(soft.body, /\b0\b/);
 assert.doesNotMatch(soft.body, /viewed 0/i);
 

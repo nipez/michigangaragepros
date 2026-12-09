@@ -31,11 +31,16 @@ export function formatLeadNotify(lead: {
   companySlug?: string | null;
   sourcePage?: string | null;
   compareSlugs?: readonly string[] | null;
+  offerId?: number | null;
+  offerTitle?: string | null;
 }) {
   const compare =
     lead.compareSlugs && lead.compareSlugs.length > 0
       ? lead.compareSlugs.map((s) => s.trim()).filter(Boolean).join(", ")
       : "";
+  const offerLabel =
+    lead.offerTitle?.trim() ||
+    (lead.offerId != null ? `Offer #${lead.offerId}` : "");
   const lines = keepLines([
     "New homeowner lead",
     "",
@@ -50,6 +55,7 @@ export function formatLeadNotify(lead: {
     lead.companySlug ? `Company slug: ${lead.companySlug}` : null,
     compare ? `Compare shortlist: ${compare}` : null,
     lead.sourcePage ? `Source page: ${lead.sourcePage}` : null,
+    offerLabel ? `Shown offer: ${offerLabel}` : null,
     "",
     "Review in /admin/leads/ or: npm run db:leads",
   ]);
@@ -73,6 +79,7 @@ export function formatCompanyLeadNotify(lead: {
   timing: string;
   reason: "direct" | "area" | "retained" | "fallback";
   sourcePage?: string | null;
+  offerTitle?: string | null;
 }) {
   const why =
     lead.reason === "direct" || lead.reason === "retained"
@@ -87,6 +94,11 @@ export function formatCompanyLeadNotify(lead: {
       ? "Please reach out promptly — this lead was waiting without a response."
       : "Please reach out promptly — homeowners often request multiple quotes.";
 
+  const offerTitle = lead.offerTitle?.trim() || "";
+  const offerNote = offerTitle
+    ? `They saw your special offer: "${offerTitle}". Please honor it when you follow up.`
+    : null;
+
   const lines = keepLines([
     `Hi ${lead.companyName},`,
     "",
@@ -96,12 +108,14 @@ export function formatCompanyLeadNotify(lead: {
     `Issue: ${lead.issue}`,
     `ZIP: ${lead.zip}`,
     `Urgency: ${lead.timing}`,
+    offerTitle ? `Shown offer: ${offerTitle}` : null,
     "",
     "Homeowner contact:",
     `  Name: ${lead.name}`,
     lead.phone ? `  Phone: ${lead.phone}` : null,
     lead.email ? `  Email: ${lead.email}` : null,
     "",
+    offerNote,
     urgencyNote,
     "",
     "— Michigan Garage Pros",
@@ -120,8 +134,13 @@ export function formatCompanyLeadNotify(lead: {
     `<p><strong>Service:</strong> ${escapeHtml(lead.service)}<br/>`,
     `<strong>Issue:</strong> ${escapeHtml(lead.issue)}<br/>`,
     `<strong>ZIP:</strong> ${escapeHtml(lead.zip)}<br/>`,
-    `<strong>Urgency:</strong> ${escapeHtml(lead.timing)}</p>`,
+    `<strong>Urgency:</strong> ${escapeHtml(lead.timing)}`,
+    offerTitle
+      ? `<br/><strong>Shown offer:</strong> ${escapeHtml(offerTitle)}`
+      : "",
+    `</p>`,
     `<p><strong>Homeowner contact:</strong><br/>${contactRows.join("<br/>")}</p>`,
+    offerNote ? `<p>${escapeHtml(offerNote)}</p>` : "",
     `<p>${escapeHtml(urgencyNote)}</p>`,
     `<p>— Michigan Garage Pros<br/><a href="https://michigangaragepros.com">https://michigangaragepros.com</a></p>`,
   ].join("\n");

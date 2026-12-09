@@ -15,7 +15,7 @@ type DemandPayload = {
 };
 
 const DEFAULT_UNCLAIMED_BODY =
-  "Update your info, services, and photos so homeowners see an accurate listing — free to claim.";
+  "Update your info, services, and photos so homeowners see an accurate listing — free to claim. Claimed pros can also post limited-time specials on their page.";
 
 /**
  * Owner claim CTA on company profiles.

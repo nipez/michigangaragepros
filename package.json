@@ -40,6 +40,7 @@
     "test:weekly-digest": "npx tsx scripts/test-weekly-digest.mjs",
     "test:featured-billing": "npx tsx scripts/test-featured-billing.mjs",
     "test:listing-completeness": "npx tsx scripts/test-listing-completeness.mjs",
+    "test:company-offers": "npx tsx scripts/test-company-offers.mjs",
     "test:indexnow": "node scripts/test-indexnow.mjs",
     "test:city-service-links": "npx tsx scripts/test-city-service-links.mjs",
     "test:strong-city-hubs": "npx tsx scripts/test-strong-city-hubs.mjs",
@@ -59,6 +60,7 @@
     "db:featured": "wrangler d1 execute michigangaragepros --remote --command \"SELECT id, company_name, city, plan, contact_name, email, phone, company_slug, status, stripe_session_id, paid_at, created_at FROM featured_requests ORDER BY created_at DESC LIMIT 50\"",
     "db:reviews": "wrangler d1 execute michigangaragepros --remote --command \"SELECT id, company_slug, author_name, rating, status, created_at, moderated_at, owner_reply_status, owner_reply_at FROM company_reviews ORDER BY created_at DESC LIMIT 50\"",
     "db:listing-edits": "wrangler d1 execute michigangaragepros --remote --command \"SELECT id, company_slug, status, created_at, reviewed_at FROM listing_edit_requests ORDER BY created_at DESC LIMIT 50\"",
+    "db:offers": "wrangler d1 execute michigangaragepros --remote --command \"SELECT id, company_slug, title, ends_on, status, created_at, reviewed_at FROM company_offers ORDER BY created_at DESC LIMIT 50\"",
     "db:approve-claim": "node scripts/approve-claim.mjs"
   },
   "dependencies": {

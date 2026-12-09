@@ -2,6 +2,7 @@
 
 import type { Company } from "@/data/companies";
 import { useCompanyMedia } from "@/hooks/useCompanyMedia";
+import { useCompanyOffers } from "@/hooks/useCompanyOffers";
 import { useCompanyReviewSummaries } from "@/hooks/useCompanyReviewSummaries";
 import { useCompanyTrust } from "@/hooks/useCompanyTrust";
 import { BeFeaturedCard, CompanyCard } from "./CompanyCard";
@@ -33,6 +34,7 @@ export function CompanyCardGrid({
   const summaries = useCompanyReviewSummaries(slugs);
   const media = useCompanyMedia(slugs);
   const trust = useCompanyTrust(slugs);
+  const offers = useCompanyOffers(slugs);
   const hasPaidFeatured = companies.some((c) => c.featured);
 
   return (
@@ -52,12 +54,14 @@ export function CompanyCardGrid({
                 trust: t || c.trust,
               }
             : c;
+        const liveOffers = offers[c.slug] ?? [];
         return (
           <CompanyCard
             key={c.slug}
             company={company}
             compact={compact}
             reviewSummary={summaries[c.slug] ?? null}
+            hasSpecialOffer={liveOffers.length > 0}
             onQuoteClick={onQuoteClick ? () => onQuoteClick(c) : undefined}
             quoteHref={
               typeof quoteHref === "function" ? quoteHref(c) : quoteHref

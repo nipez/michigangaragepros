@@ -19,6 +19,7 @@ import { CompanyResponseBadge } from "./CompanyResponseBadge";
 import { CompanyTrustBadges } from "./CompanyTrustBadges";
 import { CompanyClaimCard } from "./CompanyClaimCard";
 import { CompanyReviewsSection } from "./CompanyReviewsSection";
+import { CompanySpecialOffers } from "./CompanySpecialOffers";
 import { CompactFooter } from "./Footer";
 import { Header } from "./Header";
 import { BoltIcon, LogoMark } from "./Icons";
@@ -338,6 +339,12 @@ export function CompanyProfilePage({ company: seed }: { company: Company }) {
               </span>
             </div>
           </div>
+
+          <CompanySpecialOffers
+            companySlug={company.slug}
+            citySlug={company.citySlug}
+            cityName={cityLabel}
+          />
 
           <CompanyClaimCard
             companyName={company.name}

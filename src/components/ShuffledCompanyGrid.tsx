@@ -9,6 +9,7 @@ import {
   type QuoteSourcePage,
 } from "@/lib/quote-links";
 import { useCompanyMedia } from "@/hooks/useCompanyMedia";
+import { useCompanyOffers } from "@/hooks/useCompanyOffers";
 import { useCompanyReviewSummaries } from "@/hooks/useCompanyReviewSummaries";
 import { useCompanyTrust } from "@/hooks/useCompanyTrust";
 import { BeFeaturedCard, CompanyCard } from "./CompanyCard";
@@ -65,6 +66,7 @@ export function ShuffledCompanyGrid({
   const summaries = useCompanyReviewSummaries(slugs);
   const media = useCompanyMedia(slugs);
   const trust = useCompanyTrust(slugs);
+  const offers = useCompanyOffers(slugs);
 
   useEffect(() => {
     // Intentional: randomize after hydration so SSR HTML matches the first paint.
@@ -89,12 +91,23 @@ export function ShuffledCompanyGrid({
                 trust: t || c.trust,
               }
             : c;
+        const liveOffers = offers[c.slug] ?? [];
+        const baseQuoteHref = hrefForCompany(c, quoteContext, quoteHref);
+        const offerAwareHref =
+          liveOffers[0] && quoteContext
+            ? buildQuoteHref({
+                ...quoteContext,
+                company: c.slug,
+                offer: liveOffers[0].id,
+              })
+            : baseQuoteHref;
         return (
           <CompanyCard
             key={c.slug}
             company={company}
             reviewSummary={summaries[c.slug] ?? null}
-            quoteHref={hrefForCompany(c, quoteContext, quoteHref)}
+            hasSpecialOffer={liveOffers.length > 0}
+            quoteHref={offerAwareHref}
           />
         );
       })}
