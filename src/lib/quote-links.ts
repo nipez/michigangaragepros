@@ -40,6 +40,8 @@ export type QuoteLinkParams = {
   issue?: string;
   /** Funnel source page type. */
   source?: QuoteSourcePage;
+  /** Approved offer id shown on the company page / card when quoting. */
+  offer?: number | string;
 };
 
 const SERVICE_ALIASES: Record<string, (typeof SERVICE_OPTIONS)[number]> = {
@@ -113,6 +115,25 @@ export function buildQuoteHref(params: QuoteLinkParams = {}): string {
 
   if (params.source) qs.set("src", params.source);
 
+  const offerRaw =
+    typeof params.offer === "number"
+      ? params.offer
+      : typeof params.offer === "string"
+        ? Number(params.offer.trim())
+        : NaN;
+  if (Number.isFinite(offerRaw) && offerRaw > 0) {
+    qs.set("offer", String(Math.floor(offerRaw)));
+  }
+
   const query = qs.toString();
   return query ? `/get-a-quote/?${query}` : "/get-a-quote/";
+}
+
+/** Parse a positive integer offer id from a query param. */
+export function parseOfferIdParam(
+  value: string | undefined | null,
+): number | undefined {
+  const n = Number((value ?? "").trim());
+  if (!Number.isFinite(n) || n <= 0) return undefined;
+  return Math.floor(n);
 }

@@ -39,6 +39,7 @@ import { CompanyReviewReplies } from "./CompanyReviewReplies";
 import { CompactFooter } from "./Footer";
 import { Header } from "./Header";
 import { ListingPerformancePanel } from "./ListingPerformancePanel";
+import { ManageOffersPanel } from "./ManageOffersPanel";
 import { ResponsivenessPanel } from "./ResponsivenessPanel";
 import { ReviewBadgePanel } from "./ReviewBadgePanel";
 
@@ -1155,6 +1156,8 @@ export function ManageListingClient({
               </p>
             ) : null}
           </div>
+
+          <ManageOffersPanel token={token} />
 
           <div
             id="trust"

@@ -89,6 +89,10 @@ export function LeadForm({
           companySlug: lead.companySlug || undefined,
           sourcePage: lead.sourcePage || sourcePage || undefined,
           compareSlugs: shortlist,
+          offerId:
+            typeof lead.offerId === "number" && lead.offerId > 0
+              ? lead.offerId
+              : undefined,
         }),
       });
       const data = (await res.json().catch(() => null)) as {

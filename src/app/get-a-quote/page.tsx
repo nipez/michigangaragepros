@@ -6,6 +6,7 @@ import { normalizeQuoteIssue } from "@/lib/diagnose";
 import {
   normalizeQuoteService,
   normalizeQuoteSourcePage,
+  parseOfferIdParam,
 } from "@/lib/quote-links";
 import { buildPageMetadata } from "@/lib/seo";
 import { QuoteFlow } from "@/components/QuoteFlow";
@@ -29,11 +30,13 @@ export default async function GetAQuotePage({
     timing?: string;
     issue?: string;
     src?: string;
+    offer?: string;
   }>;
 }) {
   const params = await searchParams;
   const companySlug = params.company?.trim() || "";
   const company = companySlug ? getCompanyBySlug(companySlug) : undefined;
+  const offerId = parseOfferIdParam(params.offer);
 
   const citySlug = params.city?.trim().toLowerCase() || "";
   const city = citySlug ? getCityBySlug(citySlug) : undefined;
@@ -61,6 +64,7 @@ export default async function GetAQuotePage({
       initialCityName={cityName}
       initialTiming={params.timing?.trim() || ""}
       sourcePage={normalizeQuoteSourcePage(params.src)}
+      initialOfferId={offerId}
     />
   );
 }

@@ -4,6 +4,7 @@ import {
   normalizeCompareSlugs,
   serializeCompareSlugs,
 } from "@/lib/compare-shortlist";
+import { resolveShownOfferForLead } from "@/lib/company-offers";
 import { getDb, getEnv } from "@/lib/db";
 import { isStepValid, type Lead } from "@/lib/lead";
 import {
@@ -34,6 +35,7 @@ type LeadBody = Lead & {
   companySlug?: string;
   sourcePage?: string;
   compareSlugs?: unknown;
+  offerId?: unknown;
 };
 
 function parseCompareSlugs(raw: unknown): string[] {
@@ -79,14 +81,27 @@ export async function POST(request: Request) {
     null;
   const sourcePage = normalizeQuoteSourcePage(body.sourcePage);
   const compareSlugsJson = serializeCompareSlugs(compareSlugs);
+  const rawOfferId = Number(
+    body.offerId ?? (body as { offer_id?: unknown }).offer_id,
+  );
+  const requestedOfferId =
+    Number.isFinite(rawOfferId) && rawOfferId > 0
+      ? Math.floor(rawOfferId)
+      : null;
 
   try {
     const db = await getDb();
+    const shownOffer = await resolveShownOfferForLead(
+      db,
+      requestedOfferId,
+      companySlug,
+      compareSlugs,
+    ).catch(() => null);
     const trackingToken = generateTrackingToken();
     const result = await db
       .prepare(
-        `INSERT INTO leads (service, issue, zip, name, phone, email, timing, company_slug, source_page, compare_slugs, tracking_token)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO leads (service, issue, zip, name, phone, email, timing, company_slug, source_page, compare_slugs, tracking_token, offer_id, offer_title)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         service,
@@ -100,6 +115,8 @@ export async function POST(request: Request) {
         sourcePage,
         compareSlugsJson,
         trackingToken,
+        shownOffer?.id ?? null,
+        shownOffer?.title ?? null,
       )
       .run();
 
@@ -136,6 +153,8 @@ export async function POST(request: Request) {
         companySlug,
         sourcePage,
         compareSlugs,
+        offerId: shownOffer?.id ?? null,
+        offerTitle: shownOffer?.title ?? null,
       }),
     );
 
@@ -170,6 +189,12 @@ export async function POST(request: Request) {
               timing,
               reason: recipient.reason,
               sourcePage,
+              // Only the company that authored the shown offer gets the honor note.
+              offerTitle:
+                shownOffer &&
+                shownOffer.companySlug === recipient.companySlug
+                  ? shownOffer.title
+                  : null,
             }),
           );
           routed.push({ ...recipient, emailed });

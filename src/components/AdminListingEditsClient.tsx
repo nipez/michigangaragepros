@@ -240,6 +240,12 @@ export function AdminListingEditsClient({
             Metrics
           </Link>
           <Link
+            href="/admin/offers/"
+            className="btn-outline !py-2.5 !px-4 inline-flex items-center"
+          >
+            Offers
+          </Link>
+          <Link
             href="/admin/claims/"
             className="btn-outline !py-2.5 !px-4 inline-flex items-center"
           >

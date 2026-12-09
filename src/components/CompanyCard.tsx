@@ -13,6 +13,8 @@ type CompanyCardProps = {
   compact?: boolean;
   /** Live D1 aggregate — never use companies.rating/reviews seed fields. */
   reviewSummary?: ReviewSummary | null;
+  /** True when the company has an approved, unexpired special. */
+  hasSpecialOffer?: boolean;
 };
 
 function CompactLiveRating({ summary }: { summary: ReviewSummary }) {
@@ -34,6 +36,7 @@ export function CompanyCard({
   quoteHref,
   compact = false,
   reviewSummary = null,
+  hasSpecialOffer = false,
 }: CompanyCardProps) {
   const resolvedQuoteHref =
     quoteHref ??
@@ -67,10 +70,19 @@ export function CompanyCard({
 
   return (
     <div className={`company-card h-full ${company.featured ? "is-featured" : ""}`}>
-      {company.featured ? (
-        <div className="mb-3.5 flex items-center gap-2">
-          <span className="featured-badge">Featured Pro</span>
-          <span className="text-[11px] font-semibold text-faint">Sponsored</span>
+      {company.featured || hasSpecialOffer ? (
+        <div className="mb-3.5 flex flex-wrap items-center gap-2">
+          {company.featured ? (
+            <>
+              <span className="featured-badge">Featured Pro</span>
+              <span className="text-[11px] font-semibold text-faint">Sponsored</span>
+            </>
+          ) : null}
+          {hasSpecialOffer ? (
+            <span className="rounded-md bg-[#FFF3D1] px-2 py-1 text-[11px] font-extrabold uppercase tracking-[0.5px] text-[#9A6B00]">
+              Special offer
+            </span>
+          ) : null}
         </div>
       ) : null}
       <div className="mb-1.5 flex items-center gap-3">

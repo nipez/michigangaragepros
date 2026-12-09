@@ -13,6 +13,8 @@ export type Lead = {
   sourcePage?: string;
   /** Optional compare shortlist (up to 3 company slugs). */
   compareSlugs?: string[];
+  /** Optional approved offer id shown when the quote was started. */
+  offerId?: number;
 };
 
 export type LeadState = {

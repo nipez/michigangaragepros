@@ -659,6 +659,36 @@ export function AdminMetricsClient({
                 Badge stats table not available.
               </p>
             )}
+
+            <h3 className="mb-2 mt-6 text-[15px] font-extrabold text-navy">
+              Specials &amp; offers
+            </h3>
+            {funnels.current.offers ? (
+              <div className="mb-2 grid gap-3 sm:grid-cols-3">
+                <StatCard
+                  label="Offer views"
+                  value={funnels.current.offers.totals.offer_views}
+                  hint={formatFunnelDelta(
+                    funnels.current.offers.totals.offer_views,
+                    funnels.previous.offers?.offer_views,
+                  )}
+                />
+                <StatCard
+                  label="Offer quote clicks"
+                  value={funnels.current.offers.totals.quote_clicks}
+                  hint={pct(funnels.current.offers.viewToQuoteClickRate)}
+                  hintSuffix="of views"
+                />
+                <StatCard
+                  label="Companies with traffic"
+                  value={funnels.current.offers.topCompanies.length}
+                />
+              </div>
+            ) : (
+              <p className="mb-2 text-sm text-muted">
+                Offer stats table not available.
+              </p>
+            )}
           </section>
 
           <section className="mb-8">

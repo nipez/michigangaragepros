@@ -31,6 +31,12 @@ import {
 } from "@/lib/diagnose-funnel";
 import { addUtcDays, utcDay } from "@/lib/listing-stats";
 import {
+  loadOfferStatsReport,
+  loadOfferTotalsForRange,
+  type OfferStatTotals,
+  type OfferStatsReport,
+} from "@/lib/offer-stats";
+import {
   loadQuoteFunnelReport,
   summarizeQuoteFunnelRows,
   type QuoteFunnelReport,
@@ -121,6 +127,7 @@ export type FunnelPeriodTotals = {
   diagnose: DiagnoseFunnelTotals | null;
   compare: CompareFunnelTotals | null;
   badge: { impressions: number; clicks: number } | null;
+  offers: OfferStatTotals | null;
 };
 
 export type AdminMetricsReport = {
@@ -137,6 +144,7 @@ export type AdminMetricsReport = {
       diagnose: DiagnoseFunnelReport | null;
       compare: CompareFunnelReport | null;
       badge: BadgeStatsReport | null;
+      offers: OfferStatsReport | null;
     };
     previous: FunnelPeriodTotals;
   };
@@ -859,7 +867,7 @@ export async function loadAdminMetricsReport(
   const days = normalizeMetricsWindowDays(windowDays);
   const bounds = metricsWindowBounds(days, endDay);
 
-  const [leads, supply, quote, claim, diagnose, compare, badge, previous] =
+  const [leads, supply, quote, claim, diagnose, compare, badge, offers, previous] =
     await Promise.all([
       loadLeadMetrics(
         db,
@@ -895,6 +903,10 @@ export async function loadAdminMetricsReport(
         console.error("admin metrics badge stats failed", err);
         return null;
       }),
+      loadOfferStatsReport(db, days).catch((err) => {
+        console.error("admin metrics offer stats failed", err);
+        return null;
+      }),
       Promise.all([
         loadQuoteTotalsForRange(
           db,
@@ -921,11 +933,22 @@ export async function loadAdminMetricsReport(
           bounds.previousStartDay,
           bounds.previousEndDay,
         ),
+        loadOfferTotalsForRange(
+          db,
+          bounds.previousStartDay,
+          bounds.previousEndDay,
+        ),
       ]),
     ]);
 
-  const [prevQuote, prevClaim, prevDiagnose, prevCompare, prevBadge] =
-    previous;
+  const [
+    prevQuote,
+    prevClaim,
+    prevDiagnose,
+    prevCompare,
+    prevBadge,
+    prevOffers,
+  ] = previous;
 
   const quoteReport: QuoteFunnelReport =
     quote ??
@@ -944,6 +967,7 @@ export async function loadAdminMetricsReport(
   if (!diagnose) unavailable.push("diagnose_funnel_daily");
   if (!compare) unavailable.push("compare_funnel_daily");
   if (!badge) unavailable.push("badge_stats_daily");
+  if (!offers) unavailable.push("offer_stats_daily");
 
   return {
     windowDays: days,
@@ -959,6 +983,7 @@ export async function loadAdminMetricsReport(
         diagnose,
         compare,
         badge,
+        offers,
       },
       previous: {
         quote: prevQuote,
@@ -966,6 +991,7 @@ export async function loadAdminMetricsReport(
         diagnose: prevDiagnose,
         compare: prevCompare,
         badge: prevBadge,
+        offers: prevOffers,
       },
     },
     supply,
