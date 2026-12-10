@@ -22,6 +22,11 @@ import {
 import { normalizeQuoteSourcePage } from "@/lib/quote-links";
 import { bumpQuoteFunnel } from "@/lib/quote-funnel";
 import {
+  attachLeadPhotosByUploadTokens,
+  parseLeadPhotoTokens,
+  type LeadPhotoView,
+} from "@/lib/lead-photos";
+import {
   formatHomeownerLeadConfirmation,
   generateTrackingToken,
   requestTrackerPath,
@@ -36,6 +41,7 @@ type LeadBody = Lead & {
   sourcePage?: string;
   compareSlugs?: unknown;
   offerId?: unknown;
+  photoTokens?: unknown;
 };
 
 function parseCompareSlugs(raw: unknown): string[] {
@@ -89,6 +95,15 @@ export async function POST(request: Request) {
       ? Math.floor(rawOfferId)
       : null;
 
+  const photoTokensParsed = parseLeadPhotoTokens(body.photoTokens);
+  if ("error" in photoTokensParsed) {
+    return NextResponse.json(
+      { error: photoTokensParsed.error },
+      { status: 400 },
+    );
+  }
+  const photoTokens = photoTokensParsed;
+
   try {
     const db = await getDb();
     const shownOffer = await resolveShownOfferForLead(
@@ -124,6 +139,21 @@ export async function POST(request: Request) {
     const trackingPath = requestTrackerPath(trackingToken);
     const trackingUrl = requestTrackerUrl(trackingToken);
 
+    let attachedPhotos: LeadPhotoView[] = [];
+    if (id != null && photoTokens.length > 0) {
+      try {
+        attachedPhotos = await attachLeadPhotosByUploadTokens(
+          db,
+          Number(id),
+          photoTokens,
+        );
+      } catch (photoErr) {
+        // Soft-fail: lead is saved; photos are optional.
+        console.error("lead photo attach failed", photoErr);
+      }
+    }
+    const photoUrls = attachedPhotos.map((p) => p.url);
+
     // Server-side submit counter (complements client beacon; bot-tolerant client may miss).
     try {
       await bumpQuoteFunnel(db, "submit", sourcePage);
@@ -155,6 +185,7 @@ export async function POST(request: Request) {
         compareSlugs,
         offerId: shownOffer?.id ?? null,
         offerTitle: shownOffer?.title ?? null,
+        photoUrls,
       }),
     );
 
@@ -195,6 +226,7 @@ export async function POST(request: Request) {
                 shownOffer.companySlug === recipient.companySlug
                   ? shownOffer.title
                   : null,
+              photoUrls,
             }),
           );
           routed.push({ ...recipient, emailed });
@@ -239,6 +271,7 @@ export async function POST(request: Request) {
       trackingToken,
       trackingPath,
       trackingUrl,
+      photoCount: attachedPhotos.length,
     });
   } catch (err) {
     console.error("lead insert failed", err);

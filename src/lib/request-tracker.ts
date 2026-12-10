@@ -15,6 +15,10 @@ import {
   type CheckinLeadRow,
 } from "@/lib/homeowner-checkin";
 import { isValidHomeownerEmail } from "@/lib/lead-review-request";
+import {
+  listLeadPhotos,
+  type LeadPhotoView,
+} from "@/lib/lead-photos";
 import { generateManageToken } from "@/lib/listing-manage";
 
 export const REQUEST_TRACKER_TOKEN_BYTES = 32;
@@ -78,6 +82,8 @@ export type TrackerPageModel = {
   helpedCompanySlug: string | null;
   companies: TrackerCompany[];
   timeline: TrackerTimelineEvent[];
+  /** Homeowner-uploaded problem photos (gated by tracking token). */
+  photos: LeadPhotoView[];
   actions: {
     canHire: boolean;
     canStillNeedHelp: boolean;
@@ -437,6 +443,13 @@ export async function buildTrackerPageModel(
   const timelineResponse =
     response === "skipped" ? null : lead.checkin_response;
 
+  let photos: LeadPhotoView[] = [];
+  try {
+    photos = await listLeadPhotos(db, lead.id);
+  } catch (err) {
+    console.error("tracker photos load failed", err);
+  }
+
   return {
     token: (lead.tracking_token ?? "").trim(),
     leadId: lead.id,
@@ -462,6 +475,7 @@ export async function buildTrackerPageModel(
       needsAdminAttention: lead.needs_admin_attention,
       fallbackExhaustedAt: lead.fallback_exhausted_at,
     }),
+    photos,
     actions,
   };
 }

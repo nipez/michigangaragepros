@@ -59,4 +59,33 @@ const flexible = formatCompanyLeadNotify({
 assert.match(flexible.text, /Urgency: Flexible/);
 assert.doesNotMatch(flexible.text, /marked the job as urgent/);
 
+const withPhotos = formatCompanyLeadNotify({
+  id: 44,
+  companyName: "Acme Doors",
+  service: "Repair",
+  issue: "Door damaged",
+  zip: "48201",
+  name: "Lee",
+  phone: "555-0199",
+  timing: "This week",
+  reason: "direct",
+  photoUrls: [
+    "https://michigangaragepros.com/api/leads/photos/1/?t=abc",
+    "https://michigangaragepros.com/api/leads/photos/2/?t=def",
+  ],
+});
+assert.match(withPhotos.text, /Photos from the homeowner \(2\)/);
+assert.match(withPhotos.html ?? "", /Photo 1/);
+assert.match(withPhotos.html ?? "", /Photo 2/);
+
+const noPhotos = formatLeadNotify({
+  id: 45,
+  service: "Repair",
+  issue: "Noise",
+  zip: "48201",
+  name: "Lee",
+  timing: "Flexible",
+});
+assert.doesNotMatch(noPhotos.text, /Photos/);
+
 console.log("test-notify-lead-urgency: ok");

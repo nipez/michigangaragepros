@@ -9,6 +9,7 @@ import {
   STEP_TITLES,
   TIMING_OPTIONS,
 } from "@/data/site";
+import { LeadPhotoAttach } from "@/components/LeadPhotoAttach";
 import { emptyLead, isStepValid, type Lead } from "@/lib/lead";
 import { trackGrowth } from "@/lib/analytics";
 import { recordQuoteFunnelEvent } from "@/lib/quote-funnel-client";
@@ -54,6 +55,7 @@ export function LeadForm({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [lead, setLead] = useState<Lead>({ ...emptyLead(), ...initialLead });
+  const [photoTokens, setPhotoTokens] = useState<string[]>([]);
   const startedRef = useRef(false);
 
   const valid = isStepValid(step, lead);
@@ -93,6 +95,8 @@ export function LeadForm({
             typeof lead.offerId === "number" && lead.offerId > 0
               ? lead.offerId
               : undefined,
+          // Optional — form still works with zero photos / without this field.
+          photoTokens: photoTokens.length > 0 ? photoTokens : undefined,
         }),
       });
       const data = (await res.json().catch(() => null)) as {
@@ -317,18 +321,29 @@ export function LeadForm({
       )}
 
       {step === 5 && (
-        <div className="flex flex-wrap gap-[9px]">
-          {TIMING_OPTIONS.map((opt) => (
-            <button
-              key={opt}
-              type="button"
-              className={`chip ${lead.timing === opt ? "is-selected" : ""}`}
-              style={variant === "page" ? { padding: "11px 18px", fontSize: 14.5 } : undefined}
-              onClick={() => setField("timing", opt)}
-            >
-              {opt}
-            </button>
-          ))}
+        <div>
+          <div className="flex flex-wrap gap-[9px]">
+            {TIMING_OPTIONS.map((opt) => (
+              <button
+                key={opt}
+                type="button"
+                className={`chip ${lead.timing === opt ? "is-selected" : ""}`}
+                style={
+                  variant === "page"
+                    ? { padding: "11px 18px", fontSize: 14.5 }
+                    : undefined
+                }
+                onClick={() => setField("timing", opt)}
+              >
+                {opt}
+              </button>
+            ))}
+          </div>
+          <LeadPhotoAttach
+            onTokensChange={setPhotoTokens}
+            disabled={submitting}
+            compact={variant === "modal"}
+          />
         </div>
       )}
 

@@ -33,6 +33,8 @@ export function formatLeadNotify(lead: {
   compareSlugs?: readonly string[] | null;
   offerId?: number | null;
   offerTitle?: string | null;
+  /** Token-gated absolute photo URLs (optional). */
+  photoUrls?: readonly string[] | null;
 }) {
   const compare =
     lead.compareSlugs && lead.compareSlugs.length > 0
@@ -41,6 +43,7 @@ export function formatLeadNotify(lead: {
   const offerLabel =
     lead.offerTitle?.trim() ||
     (lead.offerId != null ? `Offer #${lead.offerId}` : "");
+  const photos = (lead.photoUrls ?? []).map((u) => u.trim()).filter(Boolean);
   const lines = keepLines([
     "New homeowner lead",
     "",
@@ -56,6 +59,8 @@ export function formatLeadNotify(lead: {
     compare ? `Compare shortlist: ${compare}` : null,
     lead.sourcePage ? `Source page: ${lead.sourcePage}` : null,
     offerLabel ? `Shown offer: ${offerLabel}` : null,
+    photos.length > 0 ? `Photos (${photos.length}):` : null,
+    ...photos.map((url, i) => `  ${i + 1}. ${url}`),
     "",
     "Review in /admin/leads/ or: npm run db:leads",
   ]);
@@ -80,6 +85,8 @@ export function formatCompanyLeadNotify(lead: {
   reason: "direct" | "area" | "retained" | "fallback";
   sourcePage?: string | null;
   offerTitle?: string | null;
+  /** Token-gated absolute photo URLs (optional). */
+  photoUrls?: readonly string[] | null;
 }) {
   const why =
     lead.reason === "direct" || lead.reason === "retained"
@@ -99,6 +106,16 @@ export function formatCompanyLeadNotify(lead: {
     ? `They saw your special offer: "${offerTitle}". Please honor it when you follow up.`
     : null;
 
+  const photos = (lead.photoUrls ?? []).map((u) => u.trim()).filter(Boolean);
+  const photoTextLines =
+    photos.length > 0
+      ? [
+          "",
+          `Photos from the homeowner (${photos.length}):`,
+          ...photos.map((url, i) => `  ${i + 1}. ${url}`),
+        ]
+      : [];
+
   const lines = keepLines([
     `Hi ${lead.companyName},`,
     "",
@@ -114,6 +131,7 @@ export function formatCompanyLeadNotify(lead: {
     `  Name: ${lead.name}`,
     lead.phone ? `  Phone: ${lead.phone}` : null,
     lead.email ? `  Email: ${lead.email}` : null,
+    ...photoTextLines,
     "",
     offerNote,
     urgencyNote,
@@ -128,6 +146,16 @@ export function formatCompanyLeadNotify(lead: {
     lead.email ? `<strong>Email:</strong> ${escapeHtml(lead.email)}` : null,
   ]);
 
+  const photoHtml =
+    photos.length > 0
+      ? `<p><strong>Photos from the homeowner:</strong><br/>${photos
+          .map(
+            (url, i) =>
+              `<a href="${escapeHtml(url)}">Photo ${i + 1}</a>`,
+          )
+          .join(" · ")}</p>`
+      : "";
+
   const html = [
     `<p>Hi ${escapeHtml(lead.companyName)},</p>`,
     `<p>${escapeHtml(why)}</p>`,
@@ -140,6 +168,7 @@ export function formatCompanyLeadNotify(lead: {
       : "",
     `</p>`,
     `<p><strong>Homeowner contact:</strong><br/>${contactRows.join("<br/>")}</p>`,
+    photoHtml,
     offerNote ? `<p>${escapeHtml(offerNote)}</p>` : "",
     `<p>${escapeHtml(urgencyNote)}</p>`,
     `<p>— Michigan Garage Pros<br/><a href="https://michigangaragepros.com">https://michigangaragepros.com</a></p>`,

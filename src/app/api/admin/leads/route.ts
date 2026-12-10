@@ -4,6 +4,10 @@ import { getDb, getEnv } from "@/lib/db";
 import { loadHomeownerCheckinStats } from "@/lib/homeowner-checkin";
 import { loadLeadFallbackStats } from "@/lib/lead-fallback";
 import { loadLeadPreferenceStats } from "@/lib/lead-preferences";
+import {
+  listLeadPhotosByLeadIds,
+  type LeadPhotoView,
+} from "@/lib/lead-photos";
 
 export const runtime = "nodejs";
 
@@ -124,10 +128,18 @@ export async function GET() {
     console.error("admin leads preference stats failed", err);
   }
 
+  let photosByLead = new Map<number, LeadPhotoView[]>();
+  try {
+    photosByLead = await listLeadPhotosByLeadIds(db, leadIds);
+  } catch (err) {
+    console.error("admin leads photos failed", err);
+  }
+
   return NextResponse.json({
     leads: leads.map((lead) => ({
       ...lead,
       routings: routingsByLead.get(lead.id) ?? [],
+      photos: photosByLead.get(lead.id) ?? [],
     })),
     fallbackStats,
     checkinStats,

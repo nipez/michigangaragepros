@@ -42,6 +42,10 @@ import {
   type QuoteFunnelReport,
   type QuoteFunnelTotals,
 } from "@/lib/quote-funnel";
+import {
+  loadLeadPhotoMetrics,
+  type LeadPhotoMetrics,
+} from "@/lib/lead-photos";
 import { loadRequestTrackerStats } from "@/lib/request-tracker";
 import { normalizeQuoteSourcePage } from "@/lib/quote-links";
 
@@ -99,6 +103,8 @@ export type LeadMetrics = {
   byCity: NamedCount[];
   routing: LeadRoutingOutcome;
   tracker: RequestTrackerMetrics;
+  /** Photo attach rate + response comparison (null fields when no data). */
+  photos: LeadPhotoMetrics;
   dailyTotals: DailyLeadTotal[];
   dailyBySource: DailyLeadBySource[];
 };
@@ -533,6 +539,7 @@ async function loadLeadMetrics(
     zipCounts,
     routing,
     tracker,
+    photos,
     dailyRaw,
     dailyBySource,
   ] = await Promise.all([
@@ -544,6 +551,7 @@ async function loadLeadMetrics(
     loadLeadZipCounts(db, startDay, endDay),
     loadLeadRoutingOutcome(db, startDay, endDay),
     loadRequestTrackerMetrics(db, startDay, endDay),
+    loadLeadPhotoMetrics(db, startDay, endDay),
     loadDailyLeadTotals(db, startDay, endDay),
     loadDailyLeadBySource(db, startDay, endDay),
   ]);
@@ -576,6 +584,7 @@ async function loadLeadMetrics(
     byCity: summarizeLeadCities(zipCounts),
     routing,
     tracker,
+    photos,
     dailyTotals: fillDailyLeadTotals(startDay, endDay, dailyRaw),
     dailyBySource,
   };
