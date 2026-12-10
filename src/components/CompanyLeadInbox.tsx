@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { LeadPhotoThumbs } from "@/components/LeadPhotoThumbs";
 import {
   COMPANY_LEAD_STATUSES,
   COMPANY_LEAD_STATUS_LABELS,
@@ -277,6 +278,17 @@ export function CompanyLeadInbox({
                   )}
                 </div>
               </div>
+
+              {lead.photos && lead.photos.length > 0 ? (
+                <LeadPhotoThumbs
+                  className="mb-2.5"
+                  photos={lead.photos.map((p) => ({
+                    id: p.id,
+                    src: `${p.path}?manage=${encodeURIComponent(token)}`,
+                    alt: `Photo from ${lead.name}`,
+                  }))}
+                />
+              ) : null}
 
               <div className="flex flex-wrap gap-1.5">
                 {COMPANY_LEAD_STATUSES.map((status) => (

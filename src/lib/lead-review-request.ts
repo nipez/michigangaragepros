@@ -11,6 +11,7 @@ import {
   type CompanyLead,
   type CompanyLeadStatus,
 } from "@/lib/company-leads";
+import { listLeadPhotos } from "@/lib/lead-photos";
 import { reviewRequestUrl } from "@/lib/review-request";
 
 /** Soft cap: outbound review-request emails per company per UTC day. */
@@ -129,6 +130,7 @@ type RoutingLeadRow = {
 function mapLeadRow(
   row: RoutingLeadRow,
   city: string | null,
+  photos: CompanyLead["photos"] = [],
 ): CompanyLead {
   const statusRaw = (row.company_status ?? "new").trim().toLowerCase();
   const companyStatus: CompanyLeadStatus = isCompanyLeadStatus(statusRaw)
@@ -153,6 +155,7 @@ function mapLeadRow(
     createdAt: row.created_at,
     emailed: Boolean(row.emailed),
     reviewRequestedAt: row.review_requested_at,
+    photos,
   };
 }
 
@@ -262,7 +265,13 @@ export async function sendLeadReviewRequest(
     return { ok: false, error: "Not found", status: 404 };
   }
 
-  const lead = mapLeadRow(row, cityForZip(row.zip));
+  let photos: CompanyLead["photos"] = [];
+  try {
+    photos = await listLeadPhotos(db, row.lead_id);
+  } catch {
+    /* migration may be pending */
+  }
+  const lead = mapLeadRow(row, cityForZip(row.zip), photos);
   const reviewUrl = reviewRequestUrlForLead(reviewToken, lead.routingId);
 
   if (lead.reviewRequestedAt) {
@@ -315,7 +324,7 @@ export async function sendLeadReviewRequest(
 
   const refreshed = await loadOwnedRouting(db, companySlug, routingId);
   const updatedLead = refreshed
-    ? mapLeadRow(refreshed, cityForZip(refreshed.zip))
+    ? mapLeadRow(refreshed, cityForZip(refreshed.zip), photos)
     : { ...lead, reviewRequestedAt: new Date().toISOString() };
 
   return {

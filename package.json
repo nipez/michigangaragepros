@@ -35,6 +35,7 @@
     "test:review-replies": "npx tsx scripts/test-review-replies.mjs",
     "test:manage-recover": "npx tsx scripts/test-manage-recover.mjs",
     "test:company-media": "npx tsx scripts/test-company-media.mjs",
+    "test:lead-photos": "npx tsx scripts/test-lead-photos.mjs",
     "test:company-trust": "npx tsx scripts/test-company-trust.mjs",
     "test:notify-email": "npx tsx scripts/test-notify-email.mjs",
     "test:weekly-digest": "npx tsx scripts/test-weekly-digest.mjs",

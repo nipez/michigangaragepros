@@ -17,6 +17,7 @@ import {
   persistLeadRouting,
   type LeadRouteRecipient,
 } from "@/lib/lead-routing";
+import { listLeadPhotos } from "@/lib/lead-photos";
 import {
   formatCompanyLeadNotify,
   formatCompanyLeadNudge,
@@ -520,6 +521,13 @@ export async function processUnansweredLead(
       };
     }
 
+    let photoUrls: string[] = [];
+    try {
+      photoUrls = (await listLeadPhotos(env.DB, lead.id)).map((p) => p.url);
+    } catch (err) {
+      console.error("lead-fallback photo list failed", err);
+    }
+
     const routed: Array<LeadRouteRecipient & { emailed: boolean }> = [];
     for (const recipient of next) {
       const payload = formatCompanyLeadNotify({
@@ -534,6 +542,7 @@ export async function processUnansweredLead(
         timing: lead.timing,
         reason: "fallback",
         sourcePage: lead.source_page,
+        photoUrls,
       });
       const emailed = await sendCompanyEmail(env, recipient.email, payload);
       routed.push({ ...recipient, reason: "fallback", emailed });

@@ -70,7 +70,7 @@ npm run db:migrate:remote
 
 Confirm **Bindings** shows `DB` → D1 `michigangaragepros` and `MEDIA` → R2 `michigangaragepros-media`.
 
-### R2 media bucket (company logos + profile photos)
+### R2 media bucket (company logos + profile photos + lead photos)
 
 One-time setup (Nick):
 
@@ -78,15 +78,17 @@ One-time setup (Nick):
 npx wrangler r2 bucket create michigangaragepros-media
 ```
 
-The bucket stays **private**. The Worker binding `MEDIA` is already in `wrangler.jsonc`. Public reads go through `GET /api/media/<key>` (no R2.dev / custom domain required). After creating the bucket, redeploy so the binding attaches.
+The bucket stays **private**. The Worker binding `MEDIA` is already in `wrangler.jsonc`. Company media reads go through `GET /api/media/<key>`; homeowner lead photos use the same bucket under a `leads/` prefix and are served only via token-gated `GET /api/leads/photos/<id>/` (manage / admin / tracker / per-photo access token). After creating the bucket, redeploy so the binding attaches.
 
-Company image columns use migration `0020_company_media.sql` (`companies.logo_key`, `companies.photo_key`). After deploy:
+Company image columns use migration `0020_company_media.sql` (`companies.logo_key`, `companies.photo_key`). Lead photo metadata uses migration `0040_lead_photos.sql`. After deploy:
 
 ```bash
 npm run db:migrate:remote
 ```
 
-Uploads apply **live** for claimed companies (no `listing_edit_requests` queue for binaries). Validation: JPEG/PNG/WebP only; logo ≤512KB (roughly square); photo ≤1.5MB.
+Company uploads apply **live** for claimed companies (no `listing_edit_requests` queue for binaries). Validation: JPEG/PNG/WebP only; logo ≤512KB (roughly square); photo ≤1.5MB.
+
+Lead photos are optional on quote forms (up to 3, ≤2MB after client compression). Retention: **180 days** (hourly cron + `POST /api/admin/lead-photos/cleanup/`). Staging uploads that never attach expire after 24 hours.
 
 ### Trust credentials (self-reported)
 

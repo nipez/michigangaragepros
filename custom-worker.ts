@@ -20,6 +20,11 @@ import {
   runUnansweredLeadFallback,
 } from "./src/lib/lead-fallback";
 import {
+  cleanupExpiredLeadPhotos,
+  LEAD_PHOTO_CLEANUP_CRON,
+  LEAD_PHOTO_RETENTION_DAYS,
+} from "./src/lib/lead-photos";
+import {
   WEEKLY_DIGEST_CRON,
   runWeeklyDigests,
 } from "./src/lib/weekly-digest";
@@ -48,13 +53,32 @@ export default {
             return;
           }
 
-          // Hourly trigger shared by unanswered-fallback + homeowner check-in.
+          // Hourly trigger shared by unanswered-fallback + homeowner check-in
+          // + lead photo retention cleanup (180-day window).
           if (
             cron === UNANSWERED_LEAD_FALLBACK_CRON ||
-            cron === HOMEOWNER_CHECKIN_CRON
+            cron === HOMEOWNER_CHECKIN_CRON ||
+            cron === LEAD_PHOTO_CLEANUP_CRON
           ) {
             await runUnansweredLeadFallback(env);
             await runHomeownerCheckins(env);
+            if (env.MEDIA) {
+              try {
+                const result = await cleanupExpiredLeadPhotos({
+                  DB: env.DB,
+                  MEDIA: env.MEDIA,
+                });
+                if (result.deletedRows > 0 || result.errors > 0) {
+                  console.log(
+                    "lead photo cleanup",
+                    `retention=${LEAD_PHOTO_RETENTION_DAYS}d`,
+                    result,
+                  );
+                }
+              } catch (photoErr) {
+                console.error("lead photo cleanup failed", photoErr);
+              }
+            }
             return;
           }
 

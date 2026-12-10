@@ -18,8 +18,9 @@
   },
   // Monday 14:00 UTC ≈ 9:00 AM Eastern Standard / 10:00 AM Eastern Daylight —
   // weekly performance digests (src/lib/weekly-digest.ts).
-  // Hourly — unanswered lead fallback (src/lib/lead-fallback.ts; ~24h silence)
-  // and homeowner check-in emails (src/lib/homeowner-checkin.ts; ~60h / 2.5d).
+  // Hourly — unanswered lead fallback (src/lib/lead-fallback.ts; ~24h silence),
+  // homeowner check-in emails (src/lib/homeowner-checkin.ts; ~60h / 2.5d),
+  // and lead photo retention cleanup (src/lib/lead-photos.ts; 180 days).
   "triggers": {
     "crons": ["0 14 * * 1", "0 * * * *"]
   },
@@ -42,9 +43,11 @@
       "migrations_dir": "migrations"
     }
   ],
-  // Company logos + profile photos. One-time create:
+  // Company logos + profile photos + private lead photos (leads/ prefix).
+  // One-time create:
   //   npx wrangler r2 bucket create michigangaragepros-media
-  // Bucket stays private; Worker serves via GET /api/media/<key>.
+  // Bucket stays private; company media via GET /api/media/<key>,
+  // lead photos via token-gated GET /api/leads/photos/<id>/.
   "r2_buckets": [
     {
       "binding": "MEDIA",

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { LeadPhotoThumbs } from "@/components/LeadPhotoThumbs";
 import type { TrackerPageModel } from "@/lib/request-tracker";
 
 type Props = {
@@ -171,6 +172,17 @@ export function RequestTrackerClient({ initial }: Props) {
             <dd className="m-0 font-semibold text-navy">{model.timing}</dd>
           </div>
         </dl>
+        {model.photos && model.photos.length > 0 ? (
+          <LeadPhotoThumbs
+            className="mt-4"
+            label="Your photos"
+            photos={model.photos.map((p) => ({
+              id: p.id,
+              src: `${p.path}?tracker=${encodeURIComponent(model.token)}`,
+              alt: "Photo you attached",
+            }))}
+          />
+        ) : null}
       </section>
 
       <section className="mb-8">

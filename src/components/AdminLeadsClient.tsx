@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { LeadPhotoThumbs } from "@/components/LeadPhotoThumbs";
 
 type LeadRouting = {
   id: number;
@@ -82,6 +83,11 @@ type LeadRow = {
   tracking_token?: string | null;
   tracker_last_viewed_at?: string | null;
   routings?: LeadRouting[];
+  photos?: Array<{
+    id: number;
+    path: string;
+    url: string;
+  }>;
 };
 
 function parseCompareSlugsField(raw: string | null | undefined): string[] {
@@ -557,6 +563,18 @@ export function AdminLeadsClient({
                     "—"
                   )}
                 </div>
+                {lead.photos && lead.photos.length > 0 ? (
+                  <div className="md:col-span-2">
+                    <LeadPhotoThumbs
+                      photos={lead.photos.map((p) => ({
+                        id: p.id,
+                        // Admin session cookie authorizes same-origin GETs.
+                        src: p.path,
+                        alt: `Lead #${lead.id} photo`,
+                      }))}
+                    />
+                  </div>
+                ) : null}
                 {lead.company_slug ? (
                   <div className="md:col-span-2">
                     <span className="text-faint">Requested company:</span>{" "}

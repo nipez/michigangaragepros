@@ -338,6 +338,52 @@ export function AdminMetricsClient({
               />
             </div>
 
+            <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <StatCard
+                label="Leads with photos"
+                value={leads.photos?.leadsWithPhotos ?? 0}
+                hint={
+                  leads.photos?.attachRate != null
+                    ? `${pct(leads.photos.attachRate)} attach rate`
+                    : undefined
+                }
+              />
+              <StatCard
+                label="Photo attach rate"
+                value={
+                  leads.photos?.attachRate != null
+                    ? pct(leads.photos.attachRate)
+                    : "—"
+                }
+              />
+              <StatCard
+                label="Response w/ photos"
+                value={
+                  leads.photos?.responseRateWithPhotos != null
+                    ? pct(leads.photos.responseRateWithPhotos)
+                    : "—"
+                }
+                hint={
+                  leads.photos
+                    ? `${leads.photos.withPhotosResponded}/${leads.photos.withPhotosTotal} acted`
+                    : undefined
+                }
+              />
+              <StatCard
+                label="Response w/o photos"
+                value={
+                  leads.photos?.responseRateWithoutPhotos != null
+                    ? pct(leads.photos.responseRateWithoutPhotos)
+                    : "—"
+                }
+                hint={
+                  leads.photos
+                    ? `${leads.photos.withoutPhotosResponded}/${leads.photos.withoutPhotosTotal} acted`
+                    : undefined
+                }
+              />
+            </div>
+
             <div className="mb-6 overflow-x-auto rounded-2xl border border-border bg-white p-5">
               <div className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.5px] text-faint">
                 Leads per day
@@ -808,7 +854,7 @@ function StatCard({
   hintClassName,
 }: {
   label: string;
-  value: number;
+  value: number | string;
   hint?: string;
   hintSuffix?: string;
   hintClassName?: string;

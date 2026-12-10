@@ -1,6 +1,10 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { getCityBySlug } from "@/data/cities";
 import { citySlugForZip, normalizeZip } from "@/data/zipCodes";
+import {
+  listLeadPhotosByLeadIds,
+  type LeadPhotoView,
+} from "@/lib/lead-photos";
 
 /**
  * Per-company pipeline status on a lead_routings row.
@@ -47,6 +51,8 @@ export type CompanyLead = {
   emailed: boolean;
   /** When the owner emailed a review request for this routing; null if never. */
   reviewRequestedAt: string | null;
+  /** Private lead photos (URLs use access_token; manage UI adds ?manage=). */
+  photos: LeadPhotoView[];
 };
 
 export type CompanyLeadTotals = {
@@ -164,7 +170,10 @@ function normalizeStatus(raw: string | null | undefined): CompanyLeadStatus {
   return isCompanyLeadStatus(v) ? v : "new";
 }
 
-function mapRow(row: LeadRoutingRow): CompanyLead {
+function mapRow(
+  row: LeadRoutingRow,
+  photos: LeadPhotoView[] = [],
+): CompanyLead {
   return {
     routingId: row.routing_id,
     leadId: row.lead_id,
@@ -184,6 +193,7 @@ function mapRow(row: LeadRoutingRow): CompanyLead {
     createdAt: row.created_at,
     emailed: Boolean(row.emailed),
     reviewRequestedAt: row.review_requested_at,
+    photos,
   };
 }
 
@@ -263,7 +273,19 @@ export async function listCompanyLeads(
     .bind(slug, limit)
     .all<LeadRoutingRow>();
 
-  return (results ?? []).map(mapRow);
+  const rows = results ?? [];
+  let photosByLead = new Map<number, LeadPhotoView[]>();
+  try {
+    photosByLead = await listLeadPhotosByLeadIds(
+      db,
+      rows.map((r) => r.lead_id),
+    );
+  } catch (err) {
+    // Migration 0040 may not be applied yet.
+    console.error("listCompanyLeads photos failed", err);
+  }
+
+  return rows.map((row) => mapRow(row, photosByLead.get(row.lead_id) ?? []));
 }
 
 /**
@@ -311,5 +333,13 @@ export async function updateCompanyLeadStatus(
     .bind(routingId, slug)
     .first<LeadRoutingRow>();
 
-  return row ? mapRow(row) : null;
+  if (!row) return null;
+  let photos: LeadPhotoView[] = [];
+  try {
+    const map = await listLeadPhotosByLeadIds(db, [row.lead_id]);
+    photos = map.get(row.lead_id) ?? [];
+  } catch {
+    /* ignore */
+  }
+  return mapRow(row, photos);
 }

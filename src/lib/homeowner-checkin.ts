@@ -23,6 +23,7 @@ import {
   selectFallbackRecipients,
 } from "@/lib/lead-fallback";
 import { isValidHomeownerEmail } from "@/lib/lead-review-request";
+import { listLeadPhotos } from "@/lib/lead-photos";
 import { formatCompanyLeadNotify } from "@/lib/notify-lead";
 import { ensureReviewToken, reviewRequestUrl } from "@/lib/review-request";
 import {
@@ -1040,6 +1041,13 @@ export async function triggerHomeownerFallbackReroute(
     return { routedSlug: next[0]!.companySlug, flaggedAdmin: false };
   }
 
+  let photoUrls: string[] = [];
+  try {
+    photoUrls = (await listLeadPhotos(env.DB, lead.id)).map((p) => p.url);
+  } catch (err) {
+    console.error("homeowner-checkin photo list failed", err);
+  }
+
   const routed: Array<LeadRouteRecipient & { emailed: boolean }> = [];
   for (const recipient of next) {
     const payload = formatCompanyLeadNotify({
@@ -1054,6 +1062,7 @@ export async function triggerHomeownerFallbackReroute(
       timing: lead.timing,
       reason: "fallback",
       sourcePage: lead.source_page,
+      photoUrls,
     });
     const emailed = await sendHomeownerEmail(env, recipient.email, {
       kind: payload.kind,

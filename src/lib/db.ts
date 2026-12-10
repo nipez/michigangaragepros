@@ -31,7 +31,7 @@ export async function getDb() {
   return env.DB;
 }
 
-/** R2 bucket for company logos + profile photos. */
+/** R2 bucket for company logos, profile photos, and private lead photos. */
 export async function getMediaBucket() {
   const env = await getEnv();
   if (!env.MEDIA) {
