@@ -5,6 +5,11 @@ import {
   listLeadPhotosByLeadIds,
   type LeadPhotoView,
 } from "@/lib/lead-photos";
+import {
+  isLeadLockedForResponses,
+  listResponsesByRoutingIds,
+  type LeadQuoteResponse,
+} from "@/lib/lead-quote-responses";
 
 /**
  * Per-company pipeline status on a lead_routings row.
@@ -53,6 +58,10 @@ export type CompanyLead = {
   reviewRequestedAt: string | null;
   /** Private lead photos (URLs use access_token; manage UI adds ?manage=). */
   photos: LeadPhotoView[];
+  /** Structured quote/decline response, if any. */
+  quoteResponse: LeadQuoteResponse | null;
+  /** True when the homeowner already hired / still-needs-help / closed. */
+  responseLocked: boolean;
 };
 
 export type CompanyLeadTotals = {
@@ -78,6 +87,9 @@ type LeadRoutingRow = {
   issue: string;
   timing: string;
   created_at: string;
+  lead_status: string | null;
+  checkin_response: string | null;
+  checkin_opt_out: number | null;
 };
 
 export function isCompanyLeadStatus(value: string): value is CompanyLeadStatus {
@@ -173,6 +185,7 @@ function normalizeStatus(raw: string | null | undefined): CompanyLeadStatus {
 function mapRow(
   row: LeadRoutingRow,
   photos: LeadPhotoView[] = [],
+  quoteResponse: LeadQuoteResponse | null = null,
 ): CompanyLead {
   return {
     routingId: row.routing_id,
@@ -194,6 +207,12 @@ function mapRow(
     emailed: Boolean(row.emailed),
     reviewRequestedAt: row.review_requested_at,
     photos,
+    quoteResponse,
+    responseLocked: isLeadLockedForResponses({
+      status: row.lead_status,
+      checkin_response: row.checkin_response,
+      checkin_opt_out: row.checkin_opt_out,
+    }),
   };
 }
 
@@ -213,7 +232,10 @@ const LEAD_SELECT_SQL = `SELECT lr.id AS routing_id,
               l.service AS service,
               l.issue AS issue,
               l.timing AS timing,
-              l.created_at AS created_at
+              l.created_at AS created_at,
+              l.status AS lead_status,
+              l.checkin_response AS checkin_response,
+              COALESCE(l.checkin_opt_out, 0) AS checkin_opt_out
        FROM lead_routings lr
        INNER JOIN leads l ON l.id = lr.lead_id`;
 
@@ -285,7 +307,24 @@ export async function listCompanyLeads(
     console.error("listCompanyLeads photos failed", err);
   }
 
-  return rows.map((row) => mapRow(row, photosByLead.get(row.lead_id) ?? []));
+  let responsesByRouting = new Map<number, LeadQuoteResponse>();
+  try {
+    responsesByRouting = await listResponsesByRoutingIds(
+      db,
+      rows.map((r) => r.routing_id),
+    );
+  } catch (err) {
+    // Migration 0041 may not be applied yet.
+    console.error("listCompanyLeads quote responses failed", err);
+  }
+
+  return rows.map((row) =>
+    mapRow(
+      row,
+      photosByLead.get(row.lead_id) ?? [],
+      responsesByRouting.get(row.routing_id) ?? null,
+    ),
+  );
 }
 
 /**
@@ -341,5 +380,12 @@ export async function updateCompanyLeadStatus(
   } catch {
     /* ignore */
   }
-  return mapRow(row, photos);
+  let quoteResponse: LeadQuoteResponse | null = null;
+  try {
+    const responses = await listResponsesByRoutingIds(db, [routingId]);
+    quoteResponse = responses.get(routingId) ?? null;
+  } catch {
+    /* ignore */
+  }
+  return mapRow(row, photos, quoteResponse);
 }

@@ -8,6 +8,10 @@ import {
   listLeadPhotosByLeadIds,
   type LeadPhotoView,
 } from "@/lib/lead-photos";
+import {
+  listResponsesForLeads,
+  type LeadQuoteResponse,
+} from "@/lib/lead-quote-responses";
 
 export const runtime = "nodejs";
 
@@ -135,11 +139,19 @@ export async function GET() {
     console.error("admin leads photos failed", err);
   }
 
+  let responsesByLead = new Map<number, LeadQuoteResponse[]>();
+  try {
+    responsesByLead = await listResponsesForLeads(db, leadIds);
+  } catch (err) {
+    console.error("admin leads quote responses failed", err);
+  }
+
   return NextResponse.json({
     leads: leads.map((lead) => ({
       ...lead,
       routings: routingsByLead.get(lead.id) ?? [],
       photos: photosByLead.get(lead.id) ?? [],
+      quoteResponses: responsesByLead.get(lead.id) ?? [],
     })),
     fallbackStats,
     checkinStats,

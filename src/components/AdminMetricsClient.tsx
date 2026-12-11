@@ -340,6 +340,52 @@ export function AdminMetricsClient({
 
             <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <StatCard
+                label="Pro response rate"
+                value={
+                  leads.quoteResponses?.responseRate != null
+                    ? pct(leads.quoteResponses.responseRate)
+                    : "—"
+                }
+                hint={
+                  leads.quoteResponses
+                    ? `${leads.quoteResponses.responses} of ${leads.quoteResponses.routings} routings`
+                    : undefined
+                }
+              />
+              <StatCard
+                label="Median time to response"
+                value={
+                  leads.quoteResponses?.medianHoursToResponse != null
+                    ? `${Math.round(leads.quoteResponses.medianHoursToResponse * 10) / 10}h`
+                    : "—"
+                }
+                hint={
+                  leads.quoteResponses
+                    ? `${leads.quoteResponses.quotes} quotes · ${leads.quoteResponses.declines} declines`
+                    : undefined
+                }
+              />
+              <StatCard
+                label="Choose rate"
+                value={
+                  leads.quoteResponses?.chooseRate != null
+                    ? pct(leads.quoteResponses.chooseRate)
+                    : "—"
+                }
+                hint={
+                  leads.quoteResponses
+                    ? `${leads.quoteResponses.chosen} chosen of ${leads.quoteResponses.quotes} quotes`
+                    : undefined
+                }
+              />
+              <StatCard
+                label="Quote responses"
+                value={leads.quoteResponses?.responses ?? 0}
+              />
+            </div>
+
+            <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <StatCard
                 label="Leads with photos"
                 value={leads.photos?.leadsWithPhotos ?? 0}
                 hint={

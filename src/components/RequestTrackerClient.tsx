@@ -205,6 +205,77 @@ export function RequestTrackerClient({ initial }: Props) {
         </ol>
       </section>
 
+      {model.responses && model.responses.length > 0 ? (
+        <section className="mb-8">
+          <h2 className="mb-3 text-base font-extrabold text-navy">
+            Responses from pros
+          </h2>
+          <ul className="m-0 grid list-none gap-3 p-0">
+            {model.responses.map((response) => (
+              <li
+                key={response.id}
+                className="rounded-2xl border border-border bg-white px-5 py-4"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <Link
+                      href={response.profilePath}
+                      className="text-[16px] font-extrabold text-navy hover:underline"
+                    >
+                      {response.companyName}
+                    </Link>
+                    <div className="mt-0.5 text-[12.5px] text-muted">
+                      Responded {formatDisplayDate(response.respondedAt)}
+                      {response.responseHours != null
+                        ? ` · ${formatResponseHours(response.responseHours)}`
+                        : ""}
+                      {response.chosen ? " · Chosen" : ""}
+                    </div>
+                  </div>
+                </div>
+                <p className="mt-3 mb-0 text-[14.5px] leading-relaxed text-body-secondary">
+                  {response.message}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] text-body-secondary">
+                  {response.estimateLabel ? (
+                    <span>
+                      <span className="text-faint">Estimate:</span>{" "}
+                      <strong className="text-navy">
+                        {response.estimateLabel}
+                      </strong>
+                    </span>
+                  ) : null}
+                  {response.availabilityLabel ? (
+                    <span>
+                      <span className="text-faint">Available:</span>{" "}
+                      <strong className="text-navy">
+                        {response.availabilityLabel}
+                      </strong>
+                    </span>
+                  ) : null}
+                </div>
+                {model.actions.canChoosePro && !response.chosen ? (
+                  <div className="mt-4">
+                    <button
+                      type="button"
+                      className="btn-primary !py-2.5"
+                      disabled={busy !== null}
+                      onClick={() =>
+                        void postAction("hired", response.companySlug)
+                      }
+                    >
+                      {busy === "hired"
+                        ? "Saving…"
+                        : `Choose ${response.companyName}`}
+                    </button>
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <section className="mb-8">
         <h2 className="mb-3 text-base font-extrabold text-navy">
           Matched pros
@@ -459,4 +530,12 @@ function formatDisplayDate(raw: string): string {
     minute: "2-digit",
     timeZone: "America/Detroit",
   }).format(ms);
+}
+
+function formatResponseHours(hours: number): string {
+  if (!Number.isFinite(hours) || hours < 0) return "";
+  if (hours < 1) return "under 1h";
+  if (hours < 24) return `${Math.round(hours)}h response`;
+  const days = Math.round(hours / 24);
+  return `${days}d response`;
 }

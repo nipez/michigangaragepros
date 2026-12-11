@@ -11,6 +11,14 @@ import {
   type CompanyLeadStatus,
   type CompanyLeadTotals,
 } from "@/lib/company-leads";
+import {
+  formatAvailabilityLabel,
+  formatEstimateLabel,
+  MAX_RESPONSE_MESSAGE_LEN,
+  type AvailabilityKind,
+  type EstimateKind,
+  type LeadQuoteResponse,
+} from "@/lib/lead-quote-responses";
 import { formatReviewRequestedLabel } from "@/lib/lead-review-request";
 
 type Props = {
@@ -54,6 +62,8 @@ export function CompanyLeadInbox({
   const [leads, setLeads] = useState(initialLeads);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [reviewBusyId, setReviewBusyId] = useState<number | null>(null);
+  const [responseBusyId, setResponseBusyId] = useState<number | null>(null);
+  const [editingRoutingId, setEditingRoutingId] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [copied, setCopied] = useState(false);
@@ -106,6 +116,62 @@ export function CompanyLeadInbox({
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setError("Unable to copy review link — copy it from the section below.");
+    }
+  };
+
+  const saveQuoteResponse = async (
+    routingId: number,
+    payload: Record<string, unknown>,
+  ) => {
+    setError("");
+    setInfo("");
+    setResponseBusyId(routingId);
+    try {
+      const res = await fetch(`/api/manage/${token}/leads/response/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ routingId, ...payload }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        error?: string;
+        response?: LeadQuoteResponse;
+        created?: boolean;
+        reroutedSlug?: string | null;
+      } | null;
+      if (!res.ok || !data?.response) {
+        setError(data?.error || "Unable to save response");
+        return;
+      }
+      setLeads((prev) =>
+        prev.map((lead) =>
+          lead.routingId === routingId
+            ? {
+                ...lead,
+                quoteResponse: data.response!,
+                companyStatus:
+                  data.response!.kind === "decline"
+                    ? "lost"
+                    : lead.companyStatus === "new" ||
+                        lead.companyStatus === "contacted"
+                      ? "quoted"
+                      : lead.companyStatus,
+                firstActedAt: lead.firstActedAt || data.response!.createdAt,
+              }
+            : lead,
+        ),
+      );
+      setEditingRoutingId(null);
+      setInfo(
+        data.response.kind === "decline"
+          ? data.reroutedSlug
+            ? "Marked as not a fit — we notified another local pro."
+            : "Marked as not a fit."
+          : data.created
+            ? "Response sent to the homeowner."
+            : "Response updated.",
+      );
+    } finally {
+      setResponseBusyId(null);
     }
   };
 
@@ -307,6 +373,17 @@ export function CompanyLeadInbox({
                 ))}
               </div>
 
+              <LeadResponsePanel
+                lead={lead}
+                editing={editingRoutingId === lead.routingId}
+                busy={responseBusyId === lead.routingId}
+                onEdit={() => setEditingRoutingId(lead.routingId)}
+                onCancel={() => setEditingRoutingId(null)}
+                onSave={(payload) =>
+                  void saveQuoteResponse(lead.routingId, payload)
+                }
+              />
+
               {lead.companyStatus === "won" ? (
                 <div className="mt-3 rounded-[10px] border border-[#B6D4FE] bg-[#EEF5FF] px-3 py-2.5">
                   <div className="text-[13px] font-extrabold text-navy">
@@ -399,6 +476,313 @@ export function CompanyLeadInbox({
           </p>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+function LeadResponsePanel({
+  lead,
+  editing,
+  busy,
+  onEdit,
+  onCancel,
+  onSave,
+}: {
+  lead: CompanyLead;
+  editing: boolean;
+  busy: boolean;
+  onEdit: () => void;
+  onCancel: () => void;
+  onSave: (payload: Record<string, unknown>) => void;
+}) {
+  const existing = lead.quoteResponse;
+
+  if (lead.responseLocked && !existing) {
+    return (
+      <p className="mt-3 mb-0 text-[12.5px] text-muted">
+        Homeowner already acted — responses are locked for this request.
+      </p>
+    );
+  }
+
+  if (!editing && existing) {
+    const estimate = formatEstimateLabel(existing);
+    const availability = formatAvailabilityLabel(existing);
+    return (
+      <div className="mt-3 rounded-[10px] border border-[#B6D4FE] bg-[#F7FAFF] px-3 py-2.5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div className="text-[13px] font-extrabold text-navy">
+            {existing.kind === "decline" ? "Declined" : "Your response"}
+          </div>
+          {!lead.responseLocked ? (
+            <button
+              type="button"
+              className="text-[12px] font-bold text-michigan-blue hover:underline"
+              onClick={onEdit}
+            >
+              Edit
+            </button>
+          ) : (
+            <span className="text-[11px] font-bold uppercase tracking-[0.4px] text-muted">
+              Locked
+            </span>
+          )}
+        </div>
+        {existing.message ? (
+          <p className="mt-1 mb-0 text-[13px] leading-[1.5] text-body-secondary">
+            {existing.message}
+          </p>
+        ) : null}
+        {existing.kind === "quote" ? (
+          <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] text-muted">
+            {estimate ? <span>Estimate: {estimate}</span> : null}
+            {availability ? <span>Available: {availability}</span> : null}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  if (!editing) {
+    return (
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button
+          type="button"
+          className="btn-primary !px-3 !py-1.5 !text-[12.5px]"
+          disabled={lead.responseLocked}
+          onClick={onEdit}
+        >
+          Respond to homeowner
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <LeadResponseForm
+      key={`${lead.routingId}-${existing?.id ?? "new"}-${editing}`}
+      existing={existing}
+      busy={busy}
+      onCancel={onCancel}
+      onSave={onSave}
+    />
+  );
+}
+
+function LeadResponseForm({
+  existing,
+  busy,
+  onCancel,
+  onSave,
+}: {
+  existing: LeadQuoteResponse | null;
+  busy: boolean;
+  onCancel: () => void;
+  onSave: (payload: Record<string, unknown>) => void;
+}) {
+  const [kind, setKind] = useState<"quote" | "decline">(
+    existing?.kind === "decline" ? "decline" : "quote",
+  );
+  const [message, setMessage] = useState(existing?.message ?? "");
+  const [estimateKind, setEstimateKind] = useState<EstimateKind>(
+    existing?.estimateKind ?? "inspect",
+  );
+  const [estimateAmount, setEstimateAmount] = useState(
+    existing?.estimateAmount != null ? String(existing.estimateAmount) : "",
+  );
+  const [estimateLow, setEstimateLow] = useState(
+    existing?.estimateLow != null ? String(existing.estimateLow) : "",
+  );
+  const [estimateHigh, setEstimateHigh] = useState(
+    existing?.estimateHigh != null ? String(existing.estimateHigh) : "",
+  );
+  const [availabilityKind, setAvailabilityKind] = useState<
+    AvailabilityKind | ""
+  >(existing?.availabilityKind ?? "");
+  const [availabilityDate, setAvailabilityDate] = useState(
+    existing?.availabilityDate ?? "",
+  );
+
+  return (
+    <div className="mt-3 rounded-[10px] border border-border bg-white px-3 py-3">
+      <div className="mb-2 text-[13px] font-extrabold text-navy">
+        {existing ? "Edit response" : "Respond to homeowner"}
+      </div>
+      <div className="mb-2 flex flex-wrap gap-2">
+        <button
+          type="button"
+          className={`rounded-[8px] border px-2.5 py-1 text-[12px] font-bold ${
+            kind === "quote"
+              ? "border-michigan-blue bg-[#EEF5FF] text-michigan-blue"
+              : "border-border bg-bg text-navy"
+          }`}
+          onClick={() => setKind("quote")}
+        >
+          Send quote
+        </button>
+        <button
+          type="button"
+          className={`rounded-[8px] border px-2.5 py-1 text-[12px] font-bold ${
+            kind === "decline"
+              ? "border-michigan-blue bg-[#EEF5FF] text-michigan-blue"
+              : "border-border bg-bg text-navy"
+          }`}
+          onClick={() => setKind("decline")}
+        >
+          Not a fit
+        </button>
+      </div>
+
+      <label className="mb-2 block text-[12px] font-bold text-navy">
+        Message
+        <textarea
+          className="mt-1 w-full rounded-[8px] border border-border bg-bg px-2.5 py-2 text-[13px] font-normal text-navy"
+          rows={3}
+          maxLength={MAX_RESPONSE_MESSAGE_LEN}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder={
+            kind === "decline"
+              ? "Optional note"
+              : "Short note for the homeowner"
+          }
+        />
+      </label>
+
+      {kind === "quote" ? (
+        <>
+          <div className="mb-2">
+            <div className="mb-1 text-[12px] font-bold text-navy">Estimate</div>
+            <div className="mb-2 flex flex-wrap gap-1.5">
+              {(
+                [
+                  ["single", "Single price"],
+                  ["range", "Low–high range"],
+                  ["inspect", "Need to see it first"],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`rounded-[8px] border px-2.5 py-1 text-[11.5px] font-bold ${
+                    estimateKind === value
+                      ? "border-michigan-blue bg-[#EEF5FF] text-michigan-blue"
+                      : "border-border bg-bg text-navy"
+                  }`}
+                  onClick={() => setEstimateKind(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {estimateKind === "single" ? (
+              <input
+                type="text"
+                inputMode="decimal"
+                className="w-full max-w-[180px] rounded-[8px] border border-border bg-bg px-2.5 py-2 text-[13px] text-navy"
+                placeholder="Amount ($)"
+                value={estimateAmount}
+                onChange={(e) => setEstimateAmount(e.target.value)}
+              />
+            ) : null}
+            {estimateKind === "range" ? (
+              <div className="flex flex-wrap gap-2">
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  className="w-full max-w-[140px] rounded-[8px] border border-border bg-bg px-2.5 py-2 text-[13px] text-navy"
+                  placeholder="Low ($)"
+                  value={estimateLow}
+                  onChange={(e) => setEstimateLow(e.target.value)}
+                />
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  className="w-full max-w-[140px] rounded-[8px] border border-border bg-bg px-2.5 py-2 text-[13px] text-navy"
+                  placeholder="High ($)"
+                  value={estimateHigh}
+                  onChange={(e) => setEstimateHigh(e.target.value)}
+                />
+              </div>
+            ) : null}
+          </div>
+
+          <div className="mb-2">
+            <div className="mb-1 text-[12px] font-bold text-navy">
+              Earliest availability{" "}
+              <span className="font-normal text-muted">(optional)</span>
+            </div>
+            <div className="mb-2 flex flex-wrap gap-1.5">
+              {(
+                [
+                  ["", "Skip"],
+                  ["today", "Today"],
+                  ["this_week", "This week"],
+                  ["date", "Specific date"],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value || "skip"}
+                  type="button"
+                  className={`rounded-[8px] border px-2.5 py-1 text-[11.5px] font-bold ${
+                    availabilityKind === value
+                      ? "border-michigan-blue bg-[#EEF5FF] text-michigan-blue"
+                      : "border-border bg-bg text-navy"
+                  }`}
+                  onClick={() =>
+                    setAvailabilityKind(value as AvailabilityKind | "")
+                  }
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {availabilityKind === "date" ? (
+              <input
+                type="date"
+                className="rounded-[8px] border border-border bg-bg px-2.5 py-2 text-[13px] text-navy"
+                value={availabilityDate}
+                onChange={(e) => setAvailabilityDate(e.target.value)}
+              />
+            ) : null}
+          </div>
+        </>
+      ) : null}
+
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button
+          type="button"
+          className="btn-primary !px-3 !py-1.5 !text-[12.5px]"
+          disabled={busy}
+          onClick={() => {
+            if (kind === "decline") {
+              onSave({ kind: "decline", message });
+              return;
+            }
+            onSave({
+              kind: "quote",
+              message,
+              estimateKind,
+              estimateAmount,
+              estimateLow,
+              estimateHigh,
+              availabilityKind: availabilityKind || undefined,
+              availabilityDate:
+                availabilityKind === "date" ? availabilityDate : undefined,
+            });
+          }}
+        >
+          {busy ? "Saving…" : existing ? "Save changes" : "Send response"}
+        </button>
+        <button
+          type="button"
+          className="rounded-[8px] border border-border bg-bg px-3 py-1.5 text-[12.5px] font-bold text-navy"
+          disabled={busy}
+          onClick={onCancel}
+        >
+          Cancel
+        </button>
+      </div>
     </div>
   );
 }

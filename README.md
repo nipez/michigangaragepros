@@ -222,6 +222,16 @@ After deploy:
 npm run db:migrate:remote
 ```
 
+### Pro quote responses
+
+Claimed companies can send one structured response per lead from `/manage/<token>/` (message + optional estimate + optional earliest availability, or decline “not a fit”). Responses stamp `first_acted_at` (responsiveness + unanswered-fallback), notify the homeowner on first quote (soft-fail Resend), and appear on the private `/request/<token>/` tracker with **Choose this pro** (reuses the hired → review-invite path and emails the chosen / other quoting pros). Editable until the homeowner acts. Schema: migration `0041_lead_quote_responses.sql`. No new secrets.
+
+After deploy:
+
+```bash
+npm run db:migrate:remote
+```
+
 ### Public URL
 
 Worker → **Settings → Domains & Routes**: enable **workers.dev**, and optionally add `michigangaragepros.com`.
@@ -264,6 +274,8 @@ npm run preview
 | `GET/PUT /api/manage/<token>/trust` | Claimed company self-reported trust credentials (live) |
 | `GET/PUT /api/manage/<token>/digest` | Weekly digest opt-out (`?action=unsubscribe` HTML link) |
 | `GET/PUT /api/manage/<token>/lead-preferences` | Claimed company lead city/service filters + pause |
+| `GET/POST /api/manage/<token>/leads/response` | Pro quote/decline response for a routed lead |
+| `/request/<token>/` | Private homeowner request tracker (`noIndex`) + pro responses |
 | `GET/POST /api/admin/weekly-digest` | Admin preview / dry-run (or single live send with slug) |
 | `GET/POST /api/admin/lead-fallback` | Unanswered-lead fallback stats / dry-run (or live cron pass) |
 | `GET /api/media/<key>` | Public read proxy for company media objects in private R2 |

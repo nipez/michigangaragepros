@@ -88,6 +88,21 @@ type LeadRow = {
     path: string;
     url: string;
   }>;
+  quoteResponses?: Array<{
+    id: number;
+    companySlug: string;
+    companyName: string | null;
+    kind: string;
+    message: string;
+    estimateKind: string | null;
+    estimateAmount: number | null;
+    estimateLow: number | null;
+    estimateHigh: number | null;
+    availabilityKind: string | null;
+    availabilityDate: string | null;
+    createdAt: string;
+    chosenAt: string | null;
+  }>;
 };
 
 function parseCompareSlugsField(raw: string | null | undefined): string[] {
@@ -608,6 +623,12 @@ export function AdminLeadsClient({
                   <span className="text-faint">Company notify:</span>{" "}
                   <RoutingSummary lead={lead} />
                 </div>
+                {lead.quoteResponses && lead.quoteResponses.length > 0 ? (
+                  <div className="md:col-span-2">
+                    <span className="text-faint">Pro responses:</span>{" "}
+                    <QuoteResponseSummary responses={lead.quoteResponses} />
+                  </div>
+                ) : null}
                 {lead.tracking_token ? (
                   <div className="md:col-span-2">
                     <span className="text-faint">Tracker:</span>{" "}
@@ -649,6 +670,59 @@ export function AdminLeadsClient({
         </div>
       )}
     </div>
+  );
+}
+
+function QuoteResponseSummary({
+  responses,
+}: {
+  responses: NonNullable<LeadRow["quoteResponses"]>;
+}) {
+  return (
+    <span className="text-body-secondary">
+      {responses.map((r, i) => {
+        const estimate =
+          r.estimateKind === "inspect"
+            ? "need to see it"
+            : r.estimateKind === "single" && r.estimateAmount != null
+              ? `$${r.estimateAmount}`
+              : r.estimateKind === "range" &&
+                  r.estimateLow != null &&
+                  r.estimateHigh != null
+                ? `$${r.estimateLow}–$${r.estimateHigh}`
+                : null;
+        const availability =
+          r.availabilityKind === "today"
+            ? "today"
+            : r.availabilityKind === "this_week"
+              ? "this week"
+              : r.availabilityKind === "date" && r.availabilityDate
+                ? r.availabilityDate
+                : null;
+        return (
+          <span key={r.id}>
+            {i > 0 ? "; " : null}
+            <Link
+              href={`/companies/${r.companySlug}/`}
+              className="font-semibold text-michigan-blue"
+            >
+              {r.companyName || r.companySlug}
+            </Link>
+            <span className="text-faint">
+              {" "}
+              ({r.kind}
+              {estimate ? ` · ${estimate}` : ""}
+              {availability ? ` · ${availability}` : ""}
+              {r.chosenAt ? " · chosen" : ""}
+              {r.message
+                ? ` · “${r.message.length > 60 ? `${r.message.slice(0, 57)}…` : r.message}”`
+                : ""}
+              )
+            </span>
+          </span>
+        );
+      })}
+    </span>
   );
 }
 
