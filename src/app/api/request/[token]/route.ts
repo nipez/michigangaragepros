@@ -112,10 +112,16 @@ export async function POST(request: Request, { params }: RouteParams) {
     }
 
     if (action === "hired") {
+      const env = await getEnv();
       const result = await recordTrackerHired(
         db,
         lead.id,
         companySlug || null,
+        {
+          DB: db,
+          RESEND_API_KEY: env.RESEND_API_KEY,
+          NOTIFY_FROM_EMAIL: env.NOTIFY_FROM_EMAIL,
+        },
       );
       if (!result.ok) {
         return NextResponse.json(

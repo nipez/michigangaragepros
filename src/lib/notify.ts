@@ -16,7 +16,9 @@ export type NotifyPayload = {
     | "owner-reply"
     | "listing-edit"
     | "offer"
-    | "weekly-digest";
+    | "weekly-digest"
+    | "pro-chosen"
+    | "pro-not-chosen";
   subject: string;
   text: string;
   html?: string;

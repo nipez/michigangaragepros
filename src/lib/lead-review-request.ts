@@ -156,6 +156,8 @@ function mapLeadRow(
     emailed: Boolean(row.emailed),
     reviewRequestedAt: row.review_requested_at,
     photos,
+    quoteResponse: null,
+    responseLocked: false,
   };
 }
 

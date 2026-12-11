@@ -19,6 +19,13 @@ import {
   listLeadPhotos,
   type LeadPhotoView,
 } from "@/lib/lead-photos";
+import {
+  finalizeHomeownerChoice,
+  formatAvailabilityLabel,
+  formatEstimateLabel,
+  listResponsesForLead,
+  type LeadQuoteResponse,
+} from "@/lib/lead-quote-responses";
 import { generateManageToken } from "@/lib/listing-manage";
 
 export const REQUEST_TRACKER_TOKEN_BYTES = 32;
@@ -66,6 +73,19 @@ export type TrackerCityLink = {
   path: string;
 };
 
+export type TrackerQuoteResponse = {
+  id: number;
+  companySlug: string;
+  companyName: string;
+  profilePath: string;
+  message: string;
+  estimateLabel: string | null;
+  availabilityLabel: string | null;
+  respondedAt: string;
+  responseHours: number | null;
+  chosen: boolean;
+};
+
 export type TrackerPageModel = {
   token: string;
   leadId: number;
@@ -81,6 +101,8 @@ export type TrackerPageModel = {
   checkinResponse: string | null;
   helpedCompanySlug: string | null;
   companies: TrackerCompany[];
+  /** Structured quote responses from pros (declines hidden from homeowner). */
+  responses: TrackerQuoteResponse[];
   timeline: TrackerTimelineEvent[];
   /** Homeowner-uploaded problem photos (gated by tracking token). */
   photos: LeadPhotoView[];
@@ -88,6 +110,7 @@ export type TrackerPageModel = {
     canHire: boolean;
     canStillNeedHelp: boolean;
     canClose: boolean;
+    canChoosePro: boolean;
   };
 };
 
@@ -398,6 +421,7 @@ export function resolveTrackerActions(input: {
   checkinResponse?: string | null;
   checkinOptOut?: number | boolean | null;
   helpedCompanySlug?: string | null;
+  hasQuoteResponses?: boolean;
 }): TrackerPageModel["actions"] {
   const status = (input.status ?? "").trim().toLowerCase();
   const closed = status === "closed";
@@ -406,21 +430,43 @@ export function resolveTrackerActions(input: {
     input.checkinOptOut === 1 || input.checkinOptOut === true;
   const grandfathered = response === "skipped";
   const helped = Boolean((input.helpedCompanySlug ?? "").trim());
+  const canHire =
+    !closed &&
+    !optedOut &&
+    (response === "" ||
+      grandfathered ||
+      (response === "yes" && !helped));
 
   return {
     // Allow hire when unanswered, or yes-without-company (pick once).
-    canHire:
-      !closed &&
-      !optedOut &&
-      (response === "" ||
-        grandfathered ||
-        (response === "yes" && !helped)),
+    canHire,
     canStillNeedHelp:
       !closed &&
       !optedOut &&
       (response === "" || grandfathered),
     canClose: !closed,
+    // Choose-this-pro mirrors hire gates when quote responses exist.
+    canChoosePro: canHire && Boolean(input.hasQuoteResponses),
   };
+}
+
+export function mapTrackerQuoteResponses(
+  rows: LeadQuoteResponse[],
+): TrackerQuoteResponse[] {
+  return rows
+    .filter((r) => r.kind === "quote")
+    .map((r) => ({
+      id: r.id,
+      companySlug: r.companySlug,
+      companyName: r.companyName?.trim() || r.companySlug,
+      profilePath: r.profilePath,
+      message: r.message,
+      estimateLabel: formatEstimateLabel(r),
+      availabilityLabel: formatAvailabilityLabel(r),
+      respondedAt: r.createdAt,
+      responseHours: r.responseHours,
+      chosen: Boolean(r.chosenAt),
+    }));
 }
 
 export async function buildTrackerPageModel(
@@ -431,12 +477,6 @@ export async function buildTrackerPageModel(
   const cityLink = cityLinkForZip(lead.zip);
   const response = (lead.checkin_response ?? "").trim().toLowerCase();
   const closed = (lead.status ?? "").trim().toLowerCase() === "closed";
-  const actions = resolveTrackerActions({
-    status: lead.status,
-    checkinResponse: lead.checkin_response,
-    checkinOptOut: lead.checkin_opt_out,
-    helpedCompanySlug: lead.checkin_helped_company_slug,
-  });
 
   // Grandfathered "skipped" is not a homeowner answer — treat as unanswered
   // for action availability (already handled) and hide from timeline.
@@ -449,6 +489,52 @@ export async function buildTrackerPageModel(
   } catch (err) {
     console.error("tracker photos load failed", err);
   }
+
+  let quoteResponses: TrackerQuoteResponse[] = [];
+  try {
+    quoteResponses = mapTrackerQuoteResponses(
+      await listResponsesForLead(db, lead.id),
+    );
+  } catch (err) {
+    console.error("tracker quote responses load failed", err);
+  }
+
+  const actions = resolveTrackerActions({
+    status: lead.status,
+    checkinResponse: lead.checkin_response,
+    checkinOptOut: lead.checkin_opt_out,
+    helpedCompanySlug: lead.checkin_helped_company_slug,
+    hasQuoteResponses: quoteResponses.length > 0,
+  });
+
+  const timeline = buildTrackerTimeline({
+    submittedAt: lead.created_at,
+    companies,
+    checkinResponse: timelineResponse,
+    checkinRespondedAt: lead.checkin_responded_at,
+    helpedCompanySlug: lead.checkin_helped_company_slug,
+    status: lead.status,
+    needsAdminAttention: lead.needs_admin_attention,
+    fallbackExhaustedAt: lead.fallback_exhausted_at,
+  });
+
+  // Append quote-response events into the timeline.
+  for (const qr of quoteResponses) {
+    timeline.push({
+      key: `quoted:${qr.companySlug}:${qr.respondedAt}`,
+      label: "Pro sent a quote response",
+      at: qr.respondedAt,
+      detail: qr.companyName,
+    });
+  }
+  timeline.sort((a, b) => {
+    const aMs = Date.parse(a.at.includes("T") ? a.at : `${a.at}Z`);
+    const bMs = Date.parse(b.at.includes("T") ? b.at : `${b.at}Z`);
+    if (!Number.isFinite(aMs) || !Number.isFinite(bMs)) {
+      return a.at.localeCompare(b.at);
+    }
+    return aMs - bMs;
+  });
 
   return {
     token: (lead.tracking_token ?? "").trim(),
@@ -465,16 +551,8 @@ export async function buildTrackerPageModel(
     checkinResponse: timelineResponse,
     helpedCompanySlug: lead.checkin_helped_company_slug,
     companies,
-    timeline: buildTrackerTimeline({
-      submittedAt: lead.created_at,
-      companies,
-      checkinResponse: timelineResponse,
-      checkinRespondedAt: lead.checkin_responded_at,
-      helpedCompanySlug: lead.checkin_helped_company_slug,
-      status: lead.status,
-      needsAdminAttention: lead.needs_admin_attention,
-      fallbackExhaustedAt: lead.fallback_exhausted_at,
-    }),
+    responses: quoteResponses,
+    timeline,
     photos,
     actions,
   };
@@ -484,6 +562,7 @@ export async function recordTrackerHired(
   db: D1Database,
   leadId: number,
   companySlug: string | null,
+  env?: TrackerEnv,
 ): Promise<{
   ok: boolean;
   alreadyResponded: boolean;
@@ -500,7 +579,48 @@ export async function recordTrackerHired(
     )
     .bind(leadId)
     .run();
-  return recordCheckinYes(db, leadId, companySlug);
+  const result = await recordCheckinYes(db, leadId, companySlug);
+
+  // When a specific company was chosen, stamp quote-response chosen_at and
+  // notify the chosen / other quoting pros (soft-fail).
+  if (result.ok && companySlug?.trim() && env) {
+    try {
+      const lead = await db
+        .prepare(
+          `SELECT name, service, zip, checkin_helped_company_slug
+           FROM leads WHERE id = ? LIMIT 1`,
+        )
+        .bind(leadId)
+        .first<{
+          name: string;
+          service: string;
+          zip: string;
+          checkin_helped_company_slug: string | null;
+        }>();
+      const helped =
+        lead?.checkin_helped_company_slug?.trim() || companySlug.trim();
+      if (lead && helped) {
+        await finalizeHomeownerChoice(
+          {
+            DB: db,
+            RESEND_API_KEY: env.RESEND_API_KEY,
+            NOTIFY_FROM_EMAIL: env.NOTIFY_FROM_EMAIL,
+          },
+          {
+            leadId,
+            chosenCompanySlug: helped,
+            homeownerName: lead.name,
+            service: lead.service,
+            zip: lead.zip,
+          },
+        );
+      }
+    } catch (err) {
+      console.error("tracker hired finalize choice failed", err);
+    }
+  }
+
+  return result;
 }
 
 export async function recordTrackerStillNeedHelp(

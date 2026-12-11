@@ -114,11 +114,34 @@ assert.ok(closedTimeline.some((e) => e.key === "closed"));
 // --- Action gates ---
 assert.deepEqual(
   resolveTrackerActions({ status: "new", checkinResponse: null }),
-  { canHire: true, canStillNeedHelp: true, canClose: true },
+  {
+    canHire: true,
+    canStillNeedHelp: true,
+    canClose: true,
+    canChoosePro: false,
+  },
+);
+assert.deepEqual(
+  resolveTrackerActions({
+    status: "new",
+    checkinResponse: null,
+    hasQuoteResponses: true,
+  }),
+  {
+    canHire: true,
+    canStillNeedHelp: true,
+    canClose: true,
+    canChoosePro: true,
+  },
 );
 assert.deepEqual(
   resolveTrackerActions({ status: "new", checkinResponse: "yes" }),
-  { canHire: true, canStillNeedHelp: false, canClose: true },
+  {
+    canHire: true,
+    canStillNeedHelp: false,
+    canClose: true,
+    canChoosePro: false,
+  },
 );
 assert.deepEqual(
   resolveTrackerActions({
@@ -126,15 +149,30 @@ assert.deepEqual(
     checkinResponse: "yes",
     helpedCompanySlug: "acme-doors",
   }),
-  { canHire: false, canStillNeedHelp: false, canClose: true },
+  {
+    canHire: false,
+    canStillNeedHelp: false,
+    canClose: true,
+    canChoosePro: false,
+  },
 );
 assert.deepEqual(
   resolveTrackerActions({ status: "new", checkinResponse: "not_yet" }),
-  { canHire: false, canStillNeedHelp: false, canClose: true },
+  {
+    canHire: false,
+    canStillNeedHelp: false,
+    canClose: true,
+    canChoosePro: false,
+  },
 );
 assert.deepEqual(
   resolveTrackerActions({ status: "closed", checkinResponse: null }),
-  { canHire: false, canStillNeedHelp: false, canClose: false },
+  {
+    canHire: false,
+    canStillNeedHelp: false,
+    canClose: false,
+    canChoosePro: false,
+  },
 );
 assert.deepEqual(
   resolveTrackerActions({
@@ -142,7 +180,12 @@ assert.deepEqual(
     checkinResponse: null,
     checkinOptOut: 1,
   }),
-  { canHire: false, canStillNeedHelp: false, canClose: true },
+  {
+    canHire: false,
+    canStillNeedHelp: false,
+    canClose: true,
+    canChoosePro: false,
+  },
 );
 
 // --- Rate limit ---
