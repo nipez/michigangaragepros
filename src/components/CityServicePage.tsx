@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { City } from "@/data/cities";
 import { costGuidePathForService } from "@/data/costGuides";
+import { getCityServiceSeo } from "@/data/growth";
 import {
   formatCostRange,
   getLocalizedCostTable,
@@ -30,6 +31,7 @@ import { CompactFooter } from "./Footer";
 import { Header } from "./Header";
 import { CtaBand } from "./CtaBand";
 import { JsonLd } from "./JsonLd";
+import { LinkedText } from "./LinkedText";
 import { MobileCta } from "./MobileCta";
 import { ShuffledCompanyGrid } from "./ShuffledCompanyGrid";
 
@@ -48,8 +50,10 @@ export function CityServicePage({
   });
   const companies = getProsForCityService(city.slug, service);
   const indexable = isCityServiceIndexable(city.slug, service);
+  const seo = getCityServiceSeo(city.slug, service.slug);
   const path = `/cities/${city.slug}/${service.slug}/`;
-  const h1 = `${service.localTitle} in ${city.name}, ${city.state}`;
+  const h1 =
+    seo?.h1 ?? `${service.localTitle} in ${city.name}, ${city.state}`;
   const intro = buildCityServiceIntro(city, service, companies.length);
   const faqs = buildCityServiceFaqs(city, service, companies.length);
   const costTable = getLocalizedCostTable(service, city);
@@ -59,6 +63,9 @@ export function CityServicePage({
   );
   const costPath = costGuidePathForService(service.slug);
   const cityHubIndexable = isCityIndexable(city.slug);
+  const namedCompanies = companies.map((c) => c.name);
+  const showCuratedSections =
+    Boolean(seo?.localSections?.length) && indexable;
 
   const jsonLd = [
     {
@@ -133,6 +140,12 @@ export function CityServicePage({
             >
               Browse Companies
             </Link>
+            <Link
+              href="/diagnose/"
+              className="on-dark-link inline-block rounded-xl border-[1.5px] border-white/35 px-[26px] py-3.5 text-[15.5px] font-bold text-white hover:bg-white/8"
+            >
+              Diagnose My Door
+            </Link>
           </div>
         </div>
       </section>
@@ -162,16 +175,28 @@ export function CityServicePage({
           </span>
         </div>
         {companies.length > 0 ? (
-          <ShuffledCompanyGrid
-            companies={companies}
-            cityName={city.name}
-            quoteContext={{
-              city: city.slug,
-              cityName: city.name,
-              service: service.name,
-              source: "city_service",
-            }}
-          />
+          <>
+            <p className="mb-6 max-w-[72ch] text-[15px] leading-[1.6] text-muted text-pretty">
+              Currently listed for {service.localTitle.toLowerCase()} in{" "}
+              {city.name}:{" "}
+              {namedCompanies.slice(0, 12).join("; ")}
+              {namedCompanies.length > 12
+                ? `; and ${namedCompanies.length - 12} more`
+                : ""}
+              . Counts and names come from our directory data and update as
+              listings are added or claimed.
+            </p>
+            <ShuffledCompanyGrid
+              companies={companies}
+              cityName={city.name}
+              quoteContext={{
+                city: city.slug,
+                cityName: city.name,
+                service: service.name,
+                source: "city_service",
+              }}
+            />
+          </>
         ) : (
           <div className="rounded-2xl border border-border bg-white p-8 text-[15.5px] leading-[1.6] text-muted">
             We don&apos;t have {service.localTitle.toLowerCase()} specialists
@@ -196,7 +221,31 @@ export function CityServicePage({
         )}
       </section>
 
-      {costTable && indexable && (
+      {showCuratedSections ? (
+        <section className="container-site pt-[72px]">
+          <div className="grid gap-10">
+            {seo!.localSections!.map((section) => (
+              <div key={section.heading} className="max-w-[72ch]">
+                <h2 className="mb-3 text-[clamp(26px,2.8vw,34px)] font-extrabold tracking-[-0.7px] text-navy">
+                  {section.heading}
+                </h2>
+                <div className="grid gap-3">
+                  {section.paragraphs.map((paragraph) => (
+                    <p
+                      key={paragraph.slice(0, 48)}
+                      className="m-0 text-[15.5px] leading-[1.65] text-muted text-pretty"
+                    >
+                      <LinkedText text={paragraph} />
+                    </p>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {costTable && indexable && !showCuratedSections && (
         <section className="container-site pt-[72px]">
           <h2 className="mb-3 text-[clamp(26px,2.8vw,34px)] font-extrabold tracking-[-0.7px] text-navy">
             Typical {service.localTitle} Costs in {city.name}
@@ -245,6 +294,56 @@ export function CityServicePage({
         </section>
       )}
 
+      {costTable && indexable && showCuratedSections ? (
+        <section className="container-site pt-[72px]">
+          <h2 className="mb-3 text-[clamp(26px,2.8vw,34px)] font-extrabold tracking-[-0.7px] text-navy">
+            Cost snapshot for {city.name}
+          </h2>
+          <p className="mb-6 max-w-[68ch] text-[15px] leading-[1.6] text-muted text-pretty">
+            {costTable.disclaimer} Ranges below match the shared Michigan cost
+            tables — labeled as typical estimates, not quotes.
+          </p>
+          <div className="overflow-x-auto rounded-2xl border border-border bg-white">
+            <table className="w-full min-w-[320px] border-collapse text-left text-[14.5px]">
+              <thead>
+                <tr className="border-b border-border bg-bg">
+                  <th className="px-5 py-3.5 font-extrabold text-navy">Job</th>
+                  <th className="px-5 py-3.5 font-extrabold text-navy">
+                    Typical range
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {costTable.lines.map((line) => (
+                  <tr key={line.label} className="border-b border-border last:border-0">
+                    <td className="px-5 py-3.5 text-text">
+                      <div className="font-semibold">{line.label}</div>
+                      {line.note ? (
+                        <div className="mt-0.5 text-[13px] text-faint">
+                          {line.note}
+                        </div>
+                      ) : null}
+                    </td>
+                    <td className="px-5 py-3.5 font-bold text-navy whitespace-nowrap">
+                      {formatCostRange(line.low, line.high)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {costPath ? (
+            <p className="mt-3 text-[13px] text-faint">
+              More detail in our{" "}
+              <Link href={costPath} className="font-bold text-michigan-blue">
+                Michigan {service.localTitle.toLowerCase()} cost guide
+              </Link>
+              .
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
       <section className="container-site pt-[72px]">
         <div
           data-two-col="1"
@@ -278,6 +377,18 @@ export function CityServicePage({
                 className="rounded-full border border-border bg-white px-4 py-[9px] text-sm font-semibold text-text transition-colors hover:border-bright-blue hover:text-michigan-blue"
               >
                 Statewide {service.localTitle}
+              </Link>
+              <Link
+                href="/diagnose/"
+                className="rounded-full border border-border bg-white px-4 py-[9px] text-sm font-semibold text-text transition-colors hover:border-bright-blue hover:text-michigan-blue"
+              >
+                Door diagnoser
+              </Link>
+              <Link
+                href="/blog/cold-weather-garage-door-failures-michigan/"
+                className="rounded-full border border-border bg-white px-4 py-[9px] text-sm font-semibold text-text transition-colors hover:border-bright-blue hover:text-michigan-blue"
+              >
+                Cold-weather failures
               </Link>
             </div>
           </div>
@@ -324,7 +435,7 @@ export function CityServicePage({
                 {f.question}
               </summary>
               <p className="mt-2.5 mb-0 text-[14.5px] leading-[1.6] text-muted text-pretty">
-                {f.answer}
+                <LinkedText text={f.answer} />
               </p>
             </details>
           ))}

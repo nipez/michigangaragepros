@@ -13,8 +13,17 @@ import { recordListingEvent } from "@/lib/listing-stats-client";
 import { buildQuoteHref } from "@/lib/quote-links";
 import { absoluteUrl, breadcrumbJsonLd } from "@/lib/seo";
 import { websiteSnapshotUrl } from "@/lib/website-snapshot";
+import { getCityBySlug } from "@/data/cities";
+import { CITY_SERVICE_SEO } from "@/data/growth";
+import { getServiceBySlug } from "@/data/services";
+import {
+  cityServicePath,
+  getProsForCityService,
+  isCityServiceRoutable,
+} from "@/lib/indexability";
 import { CompareAddButton } from "./CompareAddButton";
 import { CompanyClaimBadge } from "./CompanyClaimBadge";
+import { CompanyClaimPrompt } from "./CompanyClaimPrompt";
 import { CompanyResponseBadge } from "./CompanyResponseBadge";
 import { CompanyTrustBadges } from "./CompanyTrustBadges";
 import { CompanyClaimCard } from "./CompanyClaimCard";
@@ -25,6 +34,28 @@ import { Header } from "./Header";
 import { BoltIcon, LogoMark } from "./Icons";
 import { JsonLd } from "./JsonLd";
 import { MobileCta } from "./MobileCta";
+
+/** Reciprocal links to curated city×service landers that list this company. */
+function cityServiceBacklinksFor(companySlug: string) {
+  const links: { href: string; label: string }[] = [];
+  for (const key of Object.keys(CITY_SERVICE_SEO)) {
+    const [cSlug, sSlug] = key.split("/");
+    if (!cSlug || !sSlug) continue;
+    const city = getCityBySlug(cSlug);
+    const service = getServiceBySlug(sSlug);
+    if (!city || !service) continue;
+    if (!isCityServiceRoutable(cSlug, service)) continue;
+    const listed = getProsForCityService(cSlug, service).some(
+      (c) => c.slug === companySlug,
+    );
+    if (!listed) continue;
+    links.push({
+      href: cityServicePath(cSlug, service),
+      label: `${service.localTitle} in ${city.name}`,
+    });
+  }
+  return links;
+}
 
 function localBusinessJsonLd(company: Company) {
   const cityName = company.city.replace(/, MI$/i, "").trim();
@@ -98,6 +129,20 @@ export function CompanyProfilePage({ company: seed }: { company: Company }) {
     cityName: cityLabel,
     source: "company",
   });
+  const cityServiceBacklinks = cityServiceBacklinksFor(company.slug);
+  const primaryCityService = cityServiceBacklinks[0] ?? null;
+  const homeRepairPath = isCityServiceRoutable(
+    company.citySlug,
+    "garage-door-repair",
+  )
+    ? cityServicePath(company.citySlug, "garage-door-repair")
+    : null;
+  const breadcrumbService = primaryCityService ?? (homeRepairPath
+    ? {
+        href: homeRepairPath,
+        label: "Garage door repair",
+      }
+    : null);
 
   return (
     <>
@@ -121,6 +166,17 @@ export function CompanyProfilePage({ company: seed }: { company: Company }) {
             >
               {cityLabel}
             </Link>
+            {breadcrumbService ? (
+              <>
+                <span className="mx-1.5">/</span>
+                <Link
+                  href={breadcrumbService.href}
+                  className="text-faint hover:text-michigan-blue"
+                >
+                  {breadcrumbService.label}
+                </Link>
+              </>
+            ) : null}
             <span className="mx-1.5">/</span>
             <span className="text-muted">{company.name}</span>
           </div>
@@ -208,6 +264,53 @@ export function CompanyProfilePage({ company: seed }: { company: Company }) {
               </Link>
             </div>
           </div>
+          <CompanyClaimPrompt
+            companyName={company.name}
+            companyCity={company.city}
+            companySlug={company.slug}
+          />
+          {cityServiceBacklinks.length > 0 ? (
+            <p className="mt-4 mb-0 text-[14px] leading-[1.55] text-muted">
+              Compare more companies on{" "}
+              {cityServiceBacklinks.map((link, i) => (
+                <span key={link.href}>
+                  {i > 0 ? (i === cityServiceBacklinks.length - 1 ? ", and " : ", ") : null}
+                  <Link
+                    href={link.href}
+                    className="font-bold text-michigan-blue hover:underline"
+                  >
+                    {link.label}
+                  </Link>
+                </span>
+              ))}
+              , or browse the{" "}
+              <Link
+                href={`/cities/${company.citySlug}/`}
+                className="font-bold text-michigan-blue hover:underline"
+              >
+                {cityLabel} city hub
+              </Link>
+              .
+            </p>
+          ) : homeRepairPath ? (
+            <p className="mt-4 mb-0 text-[14px] leading-[1.55] text-muted">
+              Compare more{" "}
+              <Link
+                href={homeRepairPath}
+                className="font-bold text-michigan-blue hover:underline"
+              >
+                garage door repair companies in {cityLabel}
+              </Link>
+              , or browse the{" "}
+              <Link
+                href={`/cities/${company.citySlug}/`}
+                className="font-bold text-michigan-blue hover:underline"
+              >
+                {cityLabel} city hub
+              </Link>
+              .
+            </p>
+          ) : null}
           {company.photoUrl ? (
             <div className="mt-7 overflow-hidden rounded-2xl border border-border bg-bg">
               {/* eslint-disable-next-line @next/next/no-img-element -- R2-proxied owner upload */}
