@@ -4,7 +4,8 @@
  * populations, named businesses, or unsourced statistics.
  */
 import type { City } from "@/data/cities";
-import { getCitySeo, getCityServiceSeo } from "@/data/growth";
+import type { Company } from "@/data/companies";
+import { getCitySeo, getCityServiceSeo, type CitySeoSection } from "@/data/growth";
 import {
   formatCostRange,
   getLocalizedCostTable,
@@ -17,6 +18,81 @@ import { INDEX_PRO_THRESHOLD } from "@/lib/indexability";
 /** Replace {{proCount}} tokens in curated city×service copy. */
 function withProCount(text: string, proCount: number): string {
   return text.replace(/\{\{proCount\}\}/g, String(proCount));
+}
+
+/** True when a curated localSection is a cost block (rendered from cost table data instead). */
+export function isCityServiceCostSection(section: CitySeoSection): boolean {
+  return /cost|pricing|price|estimate/i.test(section.heading);
+}
+
+/**
+ * Cost narrative derived from the same LocalizedCostTable the page table renders,
+ * so copy and table cannot drift (e.g. statewide vs North-adjusted bands).
+ */
+export function buildCityServiceCostSection(
+  city: City,
+  service: Service,
+  costs: LocalizedCostTable,
+): CitySeoSection {
+  const lineBits = costs.lines.map((line) => {
+    const range = formatCostRange(line.low, line.high);
+    const note = line.note
+      ? ` (${line.note.charAt(0).toLowerCase()}${line.note.slice(1)})`
+      : "";
+    return `${line.label} — typically ${range}${note}`;
+  });
+  const list =
+    lineBits.length <= 1
+      ? (lineBits[0] ?? "")
+      : `${lineBits.slice(0, -1).join("; ")}; and ${lineBits[lineBits.length - 1]}`;
+
+  const paragraphs = [
+    `Use these as typical planning estimates only — not quotes. Figures match the ${costs.regionLabel} cost snapshot on this page (region-adjusted from our statewide [${service.localTitle.toLowerCase()} cost guide](/cost/${service.slug}/)): ${list}. Parts, door weight, travel, and after-hours timing change the total.`,
+  ];
+
+  if (service.slug === "garage-door-repair") {
+    paragraphs.push(
+      "Related planning guides (also estimates, not quotes): matched residential torsion spring pairs on [/cost/broken-springs/](/cost/broken-springs/); opener diagnosis and replacements on [/cost/garage-door-openers/](/cost/garage-door-openers/); after-hours urgency on [/cost/emergency-service/](/cost/emergency-service/). Michigan Garage Pros does not set prices — get written local estimates with photos of your door.",
+    );
+  }
+
+  return {
+    heading: `Typical ${city.name} ${service.localTitle.toLowerCase()} cost ranges`,
+    paragraphs,
+  };
+}
+
+/**
+ * Display labels for the "Currently listed" line. Duplicate trade names are
+ * disambiguated with street (when present) or city so separate listings stay distinct.
+ */
+export function listedCompanyDisplayNames(companies: Company[]): string[] {
+  const nameCounts = new Map<string, number>();
+  for (const c of companies) {
+    nameCounts.set(c.name, (nameCounts.get(c.name) ?? 0) + 1);
+  }
+
+  const usedLabels = new Map<string, number>();
+  return companies.map((c) => {
+    if ((nameCounts.get(c.name) ?? 0) < 2) return c.name;
+
+    let qualifier = "";
+    if (c.address) {
+      const street = c.address.split(",")[0]?.trim();
+      if (street) qualifier = street;
+    }
+    if (!qualifier) {
+      qualifier = c.city.replace(/,?\s*MI$/i, "").trim() || c.slug;
+    }
+
+    let label = `${c.name} (${qualifier})`;
+    const prior = usedLabels.get(label) ?? 0;
+    if (prior > 0) {
+      label = `${c.name} (${qualifier} #${prior + 1})`;
+    }
+    usedLabels.set(`${c.name} (${qualifier})`, prior + 1);
+    return label;
+  });
 }
 
 export type LocalFaq = { question: string; answer: string };

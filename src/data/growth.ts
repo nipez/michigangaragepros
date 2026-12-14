@@ -743,14 +743,9 @@ export const CITY_SERVICE_SEO: Record<string, CityServiceSeoCopy> = {
     h1: "Garage Door Repair in Grand Rapids, MI",
     intro:
       "Looking for garage door repair in Grand Rapids? This page lists {{proCount}} directory companies that tag repair for Grand Rapids and nearby West Michigan routes — Wyoming, Kentwood, Walker, Grandville, and Holland-area ZIPs when each profile includes them. Lake-effect winters, road salt, and daily cycles on Eastown bungalows through Cascade and Ada two-cars drive most spring, roller, and opener calls. Michigan Garage Pros is a directory — compare listings, then call or request a free quote.",
+    // Cost ranges are rendered from getLocalizedCostTable (not hardcoded here)
+    // so narrative and the on-page cost snapshot cannot drift.
     localSections: [
-      {
-        heading: "Typical Grand Rapids repair cost ranges",
-        paragraphs: [
-          "Use these as typical planning estimates only — not quotes. West Michigan bands track our statewide [/cost/garage-door-repair/](/cost/garage-door-repair/) guide with the same honesty rules: parts, door weight, and after-hours timing change the total. A service call or diagnosis often plans in the roughly $75–$150 band (often applied toward the repair). Rollers, hinges, or sensors commonly land around $125–$350. Cable or track work often plans nearer $175–$450. Limited panel repair can span roughly $200–$600 when the rest of the door is sound.",
-          "Matched residential torsion spring pairs commonly plan in the mid-hundreds on [/cost/broken-springs/](/cost/broken-springs/); opener diagnosis or gear work and full opener swaps live on [/cost/garage-door-openers/](/cost/garage-door-openers/). After-hours or polar-vortex emergency visits cost more — see [/cost/emergency-service/](/cost/emergency-service/). Michigan Garage Pros does not set prices; get written local estimates with photos of your door.",
-        ],
-      },
       {
         heading: "Common failure causes in Kent County weather and housing stock",
         paragraphs: [
@@ -819,14 +814,9 @@ export const CITY_SERVICE_SEO: Record<string, CityServiceSeoCopy> = {
     h1: "Garage Door Repair in Traverse City, MI",
     intro:
       "Looking for garage door repair in Traverse City? This page lists {{proCount}} directory companies that tag repair for Traverse City and Grand Traverse–area routes — including Acme, Elk Rapids, Interlochen, Kingsley, Cadillac, and Petoskey when each profile includes those ZIPs. Long Up North winters, lake-effect snow off the bay, and a mix of year-round homes plus seasonal cottages drive spring snaps, frozen seals, and opener failures. Michigan Garage Pros is a directory — compare listings, then call or request a free quote.",
+    // Cost ranges are rendered from getLocalizedCostTable (not hardcoded here)
+    // so narrative and the on-page cost snapshot cannot drift.
     localSections: [
-      {
-        heading: "Typical Traverse City repair cost ranges",
-        paragraphs: [
-          "Treat these as typical planning estimates for Northern Michigan residential work — not quotes. Bands follow our statewide [/cost/garage-door-repair/](/cost/garage-door-repair/) tables; travel time into Leelanau, Antrim, or Benzie ZIPs can raise the visit when a company is coming from farther away. A service call or diagnosis often plans around $75–$150. Rollers, hinges, or sensors commonly land near $125–$350. Cable or track work often plans nearer $175–$450. Limited panel repair can span roughly $200–$600 when replacement is not required.",
-          "Matched torsion spring pairs commonly plan in the mid-hundreds on [/cost/broken-springs/](/cost/broken-springs/). Opener diagnosis, gear work, and full replacements: [/cost/garage-door-openers/](/cost/garage-door-openers/). After-hours or storm urgency premiums: [/cost/emergency-service/](/cost/emergency-service/). Always ask whether the estimate includes travel for your exact ZIP. Michigan Garage Pros does not set prices.",
-        ],
-      },
       {
         heading: "Common failure causes in Grand Traverse climate and housing stock",
         paragraphs: [

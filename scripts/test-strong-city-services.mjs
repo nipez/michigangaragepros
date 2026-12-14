@@ -17,9 +17,16 @@ const {
   getProsForCityService,
 } = await import("../src/lib/indexability.ts");
 const {
+  buildCityServiceCostSection,
   buildCityServiceFaqs,
   buildCityServiceIntro,
+  isCityServiceCostSection,
+  listedCompanyDisplayNames,
 } = await import("../src/lib/localPageContent.ts");
+const {
+  formatCostRange,
+  getLocalizedCostTable,
+} = await import("../src/data/serviceCosts.ts");
 
 const STRONG_CITY_SERVICES = [
   ["grand-rapids", "garage-door-repair"],
@@ -41,14 +48,19 @@ for (const [citySlug, serviceSlug] of STRONG_CITY_SERVICES) {
   const proCount = countProsForCityService(citySlug, service);
   assert.ok(proCount >= 3, `${citySlug}/${serviceSlug} needs ≥3 pros`);
 
-  const named = getProsForCityService(citySlug, service).map((c) => c.name);
-  assert.ok(
-    named.length === proCount,
+  const companies = getProsForCityService(citySlug, service);
+  assert.equal(
+    companies.length,
+    proCount,
     `${citySlug}/${serviceSlug} named companies should match count`,
   );
-  assert.ok(
-    named.every((n) => typeof n === "string" && n.length > 1),
-    `${citySlug}/${serviceSlug} must expose real company names`,
+
+  const displayNames = listedCompanyDisplayNames(companies);
+  assert.equal(displayNames.length, companies.length);
+  assert.equal(
+    new Set(displayNames).size,
+    displayNames.length,
+    `${citySlug}/${serviceSlug} display names must be unique (got duplicates: ${displayNames.filter((n, i) => displayNames.indexOf(n) !== i).join(", ")})`,
   );
 
   const key = `${citySlug}/${serviceSlug}`;
@@ -65,14 +77,24 @@ for (const [citySlug, serviceSlug] of STRONG_CITY_SERVICES) {
   );
   assert.ok(
     Array.isArray(seo.localSections) && seo.localSections.length >= 3,
-    `${key} needs ≥3 localSections (costs, climate, permits)`,
+    `${key} needs ≥3 localSections (climate, permits, shortlist)`,
   );
 
-  const joined = seo.localSections
+  // Hardcoded dollar bands in curated copy will drift from region-adjusted tables.
+  const staticCopy = seo.localSections
     .flatMap((s) => [s.heading, ...(s.paragraphs ?? [])])
-    .join("\n")
-    .toLowerCase();
-  assert.match(joined, /typical|planning|estimate/, `${key} needs cost language`);
+    .join("\n");
+  assert.doesNotMatch(
+    staticCopy,
+    /\$\d/,
+    `${key} localSections must not hardcode $ amounts — use buildCityServiceCostSection`,
+  );
+  assert.ok(
+    !seo.localSections.some(isCityServiceCostSection),
+    `${key} should not ship static cost localSections (derive from cost table)`,
+  );
+
+  const joined = staticCopy.toLowerCase();
   assert.match(
     joined,
     /permit|building department|township/,
@@ -83,6 +105,35 @@ for (const [citySlug, serviceSlug] of STRONG_CITY_SERVICES) {
     /winter|freeze|lake-effect|cold|salt/,
     `${key} needs climate/housing failure causes`,
   );
+
+  const costs = getLocalizedCostTable(service, city);
+  assert.ok(costs, `${key} missing localized cost table`);
+  const costSection = buildCityServiceCostSection(city, service, costs);
+  assert.match(
+    costSection.heading.toLowerCase(),
+    /cost/,
+    `${key} derived cost section needs a cost heading`,
+  );
+  for (const line of costs.lines) {
+    const range = formatCostRange(line.low, line.high);
+    assert.ok(
+      costSection.paragraphs.some((p) => p.includes(range)),
+      `${key} cost narrative missing table range ${range} for "${line.label}"`,
+    );
+  }
+  // Statewide baseline must not appear when region adjustment changes figures.
+  const statewide = getLocalizedCostTable(service, undefined);
+  assert.ok(statewide);
+  for (let i = 0; i < costs.lines.length; i++) {
+    const local = formatCostRange(costs.lines[i].low, costs.lines[i].high);
+    const base = formatCostRange(statewide.lines[i].low, statewide.lines[i].high);
+    if (local !== base) {
+      assert.ok(
+        !costSection.paragraphs.some((p) => p.includes(base)),
+        `${key} cost narrative still quotes statewide ${base} instead of ${local}`,
+      );
+    }
+  }
 
   assert.ok(
     seo.faqs?.length >= 5 && seo.faqs.length <= 8,
