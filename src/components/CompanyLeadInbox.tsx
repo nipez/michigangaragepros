@@ -12,6 +12,10 @@ import {
   type CompanyLeadTotals,
 } from "@/lib/company-leads";
 import {
+  MAX_MESSAGE_BODY_LEN,
+  type LeadMessageThread,
+} from "@/lib/lead-messages";
+import {
   formatAvailabilityLabel,
   formatEstimateLabel,
   MAX_RESPONSE_MESSAGE_LEN,
@@ -63,6 +67,10 @@ export function CompanyLeadInbox({
   const [busyId, setBusyId] = useState<number | null>(null);
   const [reviewBusyId, setReviewBusyId] = useState<number | null>(null);
   const [responseBusyId, setResponseBusyId] = useState<number | null>(null);
+  const [messageBusyId, setMessageBusyId] = useState<number | null>(null);
+  const [messageDrafts, setMessageDrafts] = useState<Record<number, string>>(
+    {},
+  );
   const [editingRoutingId, setEditingRoutingId] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
@@ -172,6 +180,44 @@ export function CompanyLeadInbox({
       );
     } finally {
       setResponseBusyId(null);
+    }
+  };
+
+  const sendLeadMessage = async (routingId: number) => {
+    const body = (messageDrafts[routingId] ?? "").trim();
+    if (!body) return;
+    setError("");
+    setInfo("");
+    setMessageBusyId(routingId);
+    try {
+      const res = await fetch(`/api/manage/${token}/leads/messages/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ routingId, body }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        error?: string;
+        thread?: LeadMessageThread;
+      } | null;
+      if (!res.ok || !data?.thread) {
+        setError(data?.error || "Unable to send message");
+        return;
+      }
+      setMessageDrafts((prev) => ({ ...prev, [routingId]: "" }));
+      setLeads((prev) =>
+        prev.map((lead) =>
+          lead.routingId === routingId
+            ? {
+                ...lead,
+                messageThread: data.thread!,
+                canMessage: data.thread!.canWrite,
+              }
+            : lead,
+        ),
+      );
+      setInfo("Message sent to the homeowner.");
+    } finally {
+      setMessageBusyId(null);
     }
   };
 
@@ -382,6 +428,19 @@ export function CompanyLeadInbox({
                 onSave={(payload) =>
                   void saveQuoteResponse(lead.routingId, payload)
                 }
+              />
+
+              <LeadMessagePanel
+                lead={lead}
+                draft={messageDrafts[lead.routingId] ?? ""}
+                busy={messageBusyId === lead.routingId}
+                onDraftChange={(value) =>
+                  setMessageDrafts((prev) => ({
+                    ...prev,
+                    [lead.routingId]: value,
+                  }))
+                }
+                onSend={() => void sendLeadMessage(lead.routingId)}
               />
 
               {lead.companyStatus === "won" ? (
@@ -785,4 +844,108 @@ function LeadResponseForm({
       </div>
     </div>
   );
+}
+
+function LeadMessagePanel({
+  lead,
+  draft,
+  busy,
+  onDraftChange,
+  onSend,
+}: {
+  lead: CompanyLead;
+  draft: string;
+  busy: boolean;
+  onDraftChange: (value: string) => void;
+  onSend: () => void;
+}) {
+  const messages = lead.messageThread?.messages ?? [];
+  const canWrite = lead.canMessage;
+
+  if (!canWrite && messages.length === 0) {
+    if (lead.responseLocked) {
+      return (
+        <p className="mt-3 mb-0 text-[12.5px] text-muted">
+          Messaging is read-only — the homeowner hired someone else or closed
+          this request.
+        </p>
+      );
+    }
+    return null;
+  }
+
+  return (
+    <div className="mt-3 rounded-[10px] border border-border bg-white px-3 py-2.5">
+      <div className="text-[13px] font-extrabold text-navy">
+        Message thread
+      </div>
+      {messages.length > 0 ? (
+        <ul className="m-0 mt-2 list-none space-y-2 p-0">
+          {messages.map((msg) => (
+            <li
+              key={msg.id}
+              className={`rounded-[8px] px-2.5 py-2 text-[12.5px] leading-[1.45] ${
+                msg.sender === "company"
+                  ? "bg-[#EEF5FF] text-navy"
+                  : "bg-[#F5F7FA] text-body-secondary"
+              }`}
+            >
+              <div className="mb-0.5 text-[10.5px] font-bold uppercase tracking-[0.35px] text-faint">
+                {msg.sender === "company" ? "You" : lead.name} ·{" "}
+                {formatLeadMessageDate(msg.createdAt)}
+              </div>
+              <div>{msg.body}</div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-1 mb-0 text-[12.5px] text-muted">
+          Ask a clarifying question — the homeowner can reply on their request
+          page.
+        </p>
+      )}
+      {canWrite ? (
+        <div className="mt-2">
+          <textarea
+            value={draft}
+            onChange={(e) => onDraftChange(e.target.value)}
+            rows={3}
+            maxLength={MAX_MESSAGE_BODY_LEN}
+            placeholder="Write a message to the homeowner…"
+            className="w-full rounded-[8px] border border-border bg-bg px-2.5 py-2 text-[13px] text-navy outline-none focus:border-michigan-blue"
+            disabled={busy}
+          />
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] text-faint">
+              {draft.trim().length}/{MAX_MESSAGE_BODY_LEN}
+            </span>
+            <button
+              type="button"
+              className="btn-outline !px-3 !py-1.5 !text-[12.5px]"
+              disabled={busy || !draft.trim()}
+              onClick={onSend}
+            >
+              {busy ? "Sending…" : "Send message"}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <p className="mt-2 mb-0 text-[12px] text-muted">Read-only</p>
+      )}
+    </div>
+  );
+}
+
+function formatLeadMessageDate(raw: string): string {
+  const value = raw.trim();
+  if (!value) return "—";
+  const ms = Date.parse(value.includes("T") ? value : `${value}Z`);
+  if (!Number.isFinite(ms)) return value;
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "America/Detroit",
+  }).format(ms);
 }

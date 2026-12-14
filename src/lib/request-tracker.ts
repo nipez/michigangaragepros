@@ -20,6 +20,10 @@ import {
   type LeadPhotoView,
 } from "@/lib/lead-photos";
 import {
+  canHomeownerMessageCompany,
+  listThreadsForLead,
+} from "@/lib/lead-messages";
+import {
   finalizeHomeownerChoice,
   formatAvailabilityLabel,
   formatEstimateLabel,
@@ -86,6 +90,19 @@ export type TrackerQuoteResponse = {
   chosen: boolean;
 };
 
+export type TrackerMessageThread = {
+  companySlug: string;
+  companyName: string;
+  profilePath: string;
+  canWrite: boolean;
+  messages: Array<{
+    id: number;
+    sender: "homeowner" | "company";
+    body: string;
+    createdAt: string;
+  }>;
+};
+
 export type TrackerPageModel = {
   token: string;
   leadId: number;
@@ -103,6 +120,8 @@ export type TrackerPageModel = {
   companies: TrackerCompany[];
   /** Structured quote responses from pros (declines hidden from homeowner). */
   responses: TrackerQuoteResponse[];
+  /** Message threads with engaged / quoting pros. */
+  messageThreads: TrackerMessageThread[];
   timeline: TrackerTimelineEvent[];
   /** Homeowner-uploaded problem photos (gated by tracking token). */
   photos: LeadPhotoView[];
@@ -491,13 +510,15 @@ export async function buildTrackerPageModel(
   }
 
   let quoteResponses: TrackerQuoteResponse[] = [];
+  let quoteRows: LeadQuoteResponse[] = [];
   try {
-    quoteResponses = mapTrackerQuoteResponses(
-      await listResponsesForLead(db, lead.id),
-    );
+    quoteRows = await listResponsesForLead(db, lead.id);
+    quoteResponses = mapTrackerQuoteResponses(quoteRows);
   } catch (err) {
     console.error("tracker quote responses load failed", err);
   }
+
+  const quoteSlugSet = new Set(quoteRows.map((r) => r.companySlug));
 
   const actions = resolveTrackerActions({
     status: lead.status,
@@ -506,6 +527,75 @@ export async function buildTrackerPageModel(
     helpedCompanySlug: lead.checkin_helped_company_slug,
     hasQuoteResponses: quoteResponses.length > 0,
   });
+
+  let messageThreads: TrackerMessageThread[] = [];
+  try {
+    const companyBySlug = new Map(
+      companies.map((c) => [c.companySlug, c] as const),
+    );
+    const threads = await listThreadsForLead(db, lead.id, {
+      canWriteForSlug: (companySlug) => {
+        const company = companyBySlug.get(companySlug);
+        return canHomeownerMessageCompany({
+          leadStatus: lead.status,
+          checkinResponse: lead.checkin_response,
+          checkinOptOut: lead.checkin_opt_out,
+          helpedCompanySlug: lead.checkin_helped_company_slug,
+          companySlug,
+          firstActedAt: company?.firstActedAt ?? null,
+          companyStatus: company?.companyStatus ?? null,
+          hasQuoteResponse: quoteSlugSet.has(companySlug),
+        });
+      },
+    });
+
+    // Also surface empty compose targets for engaged / quoting pros
+    // that don't have a thread yet.
+    const threadSlugs = new Set(threads.map((t) => t.companySlug));
+    const composeTargets: TrackerMessageThread[] = [];
+    for (const company of companies) {
+      if (threadSlugs.has(company.companySlug)) continue;
+      const canWrite = canHomeownerMessageCompany({
+        leadStatus: lead.status,
+        checkinResponse: lead.checkin_response,
+        checkinOptOut: lead.checkin_opt_out,
+        helpedCompanySlug: lead.checkin_helped_company_slug,
+        companySlug: company.companySlug,
+        firstActedAt: company.firstActedAt,
+        companyStatus: company.companyStatus,
+        hasQuoteResponse: quoteSlugSet.has(company.companySlug),
+      });
+      if (!canWrite) continue;
+      composeTargets.push({
+        companySlug: company.companySlug,
+        companyName: company.companyName,
+        profilePath: company.profilePath,
+        canWrite: true,
+        messages: [],
+      });
+    }
+
+    messageThreads = [
+      ...threads.map((t) => ({
+        companySlug: t.companySlug,
+        companyName:
+          t.companyName?.trim() ||
+          companyBySlug.get(t.companySlug)?.companyName ||
+          t.companySlug,
+        profilePath: `/companies/${t.companySlug}/`,
+        canWrite: t.canWrite,
+        messages: t.messages.map((m) => ({
+          id: m.id,
+          sender: m.sender,
+          body: m.body,
+          createdAt: m.createdAt,
+        })),
+      })),
+      ...composeTargets,
+    ];
+  } catch (err) {
+    console.error("tracker message threads load failed", err);
+  }
 
   const timeline = buildTrackerTimeline({
     submittedAt: lead.created_at,
@@ -552,6 +642,7 @@ export async function buildTrackerPageModel(
     helpedCompanySlug: lead.checkin_helped_company_slug,
     companies,
     responses: quoteResponses,
+    messageThreads,
     timeline,
     photos,
     actions,

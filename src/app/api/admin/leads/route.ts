@@ -9,6 +9,10 @@ import {
   type LeadPhotoView,
 } from "@/lib/lead-photos";
 import {
+  listThreadsForLeads,
+  type LeadMessageThread,
+} from "@/lib/lead-messages";
+import {
   listResponsesForLeads,
   type LeadQuoteResponse,
 } from "@/lib/lead-quote-responses";
@@ -146,12 +150,20 @@ export async function GET() {
     console.error("admin leads quote responses failed", err);
   }
 
+  let messagesByLead = new Map<number, LeadMessageThread[]>();
+  try {
+    messagesByLead = await listThreadsForLeads(db, leadIds);
+  } catch (err) {
+    console.error("admin leads message threads failed", err);
+  }
+
   return NextResponse.json({
     leads: leads.map((lead) => ({
       ...lead,
       routings: routingsByLead.get(lead.id) ?? [],
       photos: photosByLead.get(lead.id) ?? [],
       quoteResponses: responsesByLead.get(lead.id) ?? [],
+      messageThreads: messagesByLead.get(lead.id) ?? [],
     })),
     fallbackStats,
     checkinStats,

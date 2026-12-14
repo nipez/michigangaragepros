@@ -11,7 +11,15 @@ import {
   type CompanyLead,
   type CompanyLeadStatus,
 } from "@/lib/company-leads";
+import {
+  getThreadForCompanyLead,
+  type LeadMessageThread,
+} from "@/lib/lead-messages";
 import { listLeadPhotos } from "@/lib/lead-photos";
+import {
+  getResponseForCompanyLead,
+  type LeadQuoteResponse,
+} from "@/lib/lead-quote-responses";
 import { reviewRequestUrl } from "@/lib/review-request";
 
 /** Soft cap: outbound review-request emails per company per UTC day. */
@@ -131,6 +139,9 @@ function mapLeadRow(
   row: RoutingLeadRow,
   city: string | null,
   photos: CompanyLead["photos"] = [],
+  extras?: Partial<
+    Pick<CompanyLead, "quoteResponse" | "messageThread" | "canMessage" | "responseLocked">
+  >,
 ): CompanyLead {
   const statusRaw = (row.company_status ?? "new").trim().toLowerCase();
   const companyStatus: CompanyLeadStatus = isCompanyLeadStatus(statusRaw)
@@ -156,8 +167,10 @@ function mapLeadRow(
     emailed: Boolean(row.emailed),
     reviewRequestedAt: row.review_requested_at,
     photos,
-    quoteResponse: null,
-    responseLocked: false,
+    quoteResponse: extras?.quoteResponse ?? null,
+    responseLocked: extras?.responseLocked ?? false,
+    messageThread: extras?.messageThread ?? null,
+    canMessage: extras?.canMessage ?? true,
   };
 }
 
@@ -273,7 +286,32 @@ export async function sendLeadReviewRequest(
   } catch {
     /* migration may be pending */
   }
-  const lead = mapLeadRow(row, cityForZip(row.zip), photos);
+  let quoteResponse: LeadQuoteResponse | null = null;
+  try {
+    quoteResponse = await getResponseForCompanyLead(
+      db,
+      row.lead_id,
+      companySlug,
+    );
+  } catch {
+    /* migration may be pending */
+  }
+  let messageThread: LeadMessageThread | null = null;
+  try {
+    messageThread = await getThreadForCompanyLead(
+      db,
+      row.lead_id,
+      companySlug,
+      { canWrite: true },
+    );
+  } catch {
+    /* migration may be pending */
+  }
+  const lead = mapLeadRow(row, cityForZip(row.zip), photos, {
+    quoteResponse,
+    messageThread,
+    canMessage: true,
+  });
   const reviewUrl = reviewRequestUrlForLead(reviewToken, lead.routingId);
 
   if (lead.reviewRequestedAt) {
@@ -326,7 +364,11 @@ export async function sendLeadReviewRequest(
 
   const refreshed = await loadOwnedRouting(db, companySlug, routingId);
   const updatedLead = refreshed
-    ? mapLeadRow(refreshed, cityForZip(refreshed.zip), photos)
+    ? mapLeadRow(refreshed, cityForZip(refreshed.zip), photos, {
+        quoteResponse,
+        messageThread,
+        canMessage: true,
+      })
     : { ...lead, reviewRequestedAt: new Date().toISOString() };
 
   return {

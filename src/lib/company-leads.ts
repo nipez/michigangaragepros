@@ -6,6 +6,11 @@ import {
   type LeadPhotoView,
 } from "@/lib/lead-photos";
 import {
+  canCompanyMessageLead,
+  listThreadsByRoutingIds,
+  type LeadMessageThread,
+} from "@/lib/lead-messages";
+import {
   isLeadLockedForResponses,
   listResponsesByRoutingIds,
   type LeadQuoteResponse,
@@ -62,6 +67,10 @@ export type CompanyLead = {
   quoteResponse: LeadQuoteResponse | null;
   /** True when the homeowner already hired / still-needs-help / closed. */
   responseLocked: boolean;
+  /** Message thread with the homeowner for this routing, if any. */
+  messageThread: LeadMessageThread | null;
+  /** Whether this company may post another message on this lead. */
+  canMessage: boolean;
 };
 
 export type CompanyLeadTotals = {
@@ -90,6 +99,7 @@ type LeadRoutingRow = {
   lead_status: string | null;
   checkin_response: string | null;
   checkin_opt_out: number | null;
+  checkin_helped_company_slug: string | null;
 };
 
 export function isCompanyLeadStatus(value: string): value is CompanyLeadStatus {
@@ -186,7 +196,16 @@ function mapRow(
   row: LeadRoutingRow,
   photos: LeadPhotoView[] = [],
   quoteResponse: LeadQuoteResponse | null = null,
+  messageThread: LeadMessageThread | null = null,
+  companySlug: string,
 ): CompanyLead {
+  const canMessage = canCompanyMessageLead({
+    leadStatus: row.lead_status,
+    checkinResponse: row.checkin_response,
+    checkinOptOut: row.checkin_opt_out,
+    helpedCompanySlug: row.checkin_helped_company_slug,
+    companySlug,
+  });
   return {
     routingId: row.routing_id,
     leadId: row.lead_id,
@@ -213,6 +232,10 @@ function mapRow(
       checkin_response: row.checkin_response,
       checkin_opt_out: row.checkin_opt_out,
     }),
+    messageThread: messageThread
+      ? { ...messageThread, canWrite: canMessage }
+      : null,
+    canMessage,
   };
 }
 
@@ -235,7 +258,8 @@ const LEAD_SELECT_SQL = `SELECT lr.id AS routing_id,
               l.created_at AS created_at,
               l.status AS lead_status,
               l.checkin_response AS checkin_response,
-              COALESCE(l.checkin_opt_out, 0) AS checkin_opt_out
+              COALESCE(l.checkin_opt_out, 0) AS checkin_opt_out,
+              l.checkin_helped_company_slug AS checkin_helped_company_slug
        FROM lead_routings lr
        INNER JOIN leads l ON l.id = lr.lead_id`;
 
@@ -318,11 +342,24 @@ export async function listCompanyLeads(
     console.error("listCompanyLeads quote responses failed", err);
   }
 
+  let threadsByRouting = new Map<number, LeadMessageThread>();
+  try {
+    threadsByRouting = await listThreadsByRoutingIds(
+      db,
+      rows.map((r) => r.routing_id),
+    );
+  } catch (err) {
+    // Migration 0042 may not be applied yet.
+    console.error("listCompanyLeads message threads failed", err);
+  }
+
   return rows.map((row) =>
     mapRow(
       row,
       photosByLead.get(row.lead_id) ?? [],
       responsesByRouting.get(row.routing_id) ?? null,
+      threadsByRouting.get(row.routing_id) ?? null,
+      slug,
     ),
   );
 }
@@ -387,5 +424,12 @@ export async function updateCompanyLeadStatus(
   } catch {
     /* ignore */
   }
-  return mapRow(row, photos, quoteResponse);
+  let messageThread: LeadMessageThread | null = null;
+  try {
+    const threads = await listThreadsByRoutingIds(db, [routingId]);
+    messageThread = threads.get(routingId) ?? null;
+  } catch {
+    /* ignore */
+  }
+  return mapRow(row, photos, quoteResponse, messageThread, slug);
 }

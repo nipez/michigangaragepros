@@ -3,7 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { LeadPhotoThumbs } from "@/components/LeadPhotoThumbs";
-import type { TrackerPageModel } from "@/lib/request-tracker";
+import { MAX_MESSAGE_BODY_LEN } from "@/lib/lead-messages";
+import type {
+  TrackerMessageThread,
+  TrackerPageModel,
+} from "@/lib/request-tracker";
 
 type Props = {
   initial: TrackerPageModel;
@@ -22,6 +26,11 @@ export function RequestTrackerClient({ initial }: Props) {
     initial.companies.length === 1 ? initial.companies[0]!.companySlug : "",
   );
   const [showHirePicker, setShowHirePicker] = useState(false);
+  const [messageDrafts, setMessageDrafts] = useState<Record<string, string>>(
+    {},
+  );
+  const [messageBusySlug, setMessageBusySlug] = useState<string | null>(null);
+  const [messageError, setMessageError] = useState("");
 
   const refresh = async () => {
     const res = await fetch(`/api/request/${model.token}/`, {
@@ -33,6 +42,56 @@ export function RequestTrackerClient({ initial }: Props) {
     const data = (await res.json()) as { tracker?: TrackerPageModel };
     if (data.tracker) setModel(data.tracker);
   };
+
+  const sendMessage = async (companySlug: string) => {
+    const body = (messageDrafts[companySlug] ?? "").trim();
+    if (!body) return;
+    setMessageError("");
+    setMessageBusySlug(companySlug);
+    try {
+      const res = await fetch(`/api/request/${model.token}/messages/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ companySlug, body }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        error?: string;
+        thread?: {
+          companySlug: string;
+          companyName: string | null;
+          canWrite: boolean;
+          messages: TrackerMessageThread["messages"];
+        };
+      } | null;
+      if (!res.ok || !data?.thread) {
+        setMessageError(data?.error || "Unable to send message");
+        return;
+      }
+      setMessageDrafts((prev) => ({ ...prev, [companySlug]: "" }));
+      setModel((prev) => {
+        const nextThreads = [...(prev.messageThreads ?? [])];
+        const idx = nextThreads.findIndex((t) => t.companySlug === companySlug);
+        const mapped: TrackerMessageThread = {
+          companySlug,
+          companyName:
+            data.thread!.companyName?.trim() ||
+            nextThreads[idx]?.companyName ||
+            companySlug,
+          profilePath: `/companies/${companySlug}/`,
+          canWrite: data.thread!.canWrite,
+          messages: data.thread!.messages,
+        };
+        if (idx >= 0) nextThreads[idx] = mapped;
+        else nextThreads.push(mapped);
+        return { ...prev, messageThreads: nextThreads };
+      });
+    } finally {
+      setMessageBusySlug(null);
+    }
+  };
+
+  const threadForSlug = (slug: string) =>
+    (model.messageThreads ?? []).find((t) => t.companySlug === slug);
 
   const postAction = async (
     action: "hired" | "still_need_help" | "close",
@@ -270,10 +329,77 @@ export function RequestTrackerClient({ initial }: Props) {
                     </button>
                   </div>
                 ) : null}
+                <HomeownerMessageThread
+                  thread={threadForSlug(response.companySlug)}
+                  companyName={response.companyName}
+                  draft={messageDrafts[response.companySlug] ?? ""}
+                  busy={messageBusySlug === response.companySlug}
+                  onDraftChange={(value) =>
+                    setMessageDrafts((prev) => ({
+                      ...prev,
+                      [response.companySlug]: value,
+                    }))
+                  }
+                  onSend={() => void sendMessage(response.companySlug)}
+                />
               </li>
             ))}
           </ul>
         </section>
+      ) : null}
+
+      {(model.messageThreads ?? []).some(
+        (t) =>
+          t.messages.length > 0 &&
+          !(model.responses ?? []).some((r) => r.companySlug === t.companySlug),
+      ) ? (
+        <section className="mb-8">
+          <h2 className="mb-3 text-base font-extrabold text-navy">
+            Messages with pros
+          </h2>
+          <ul className="m-0 grid list-none gap-3 p-0">
+            {(model.messageThreads ?? [])
+              .filter(
+                (t) =>
+                  t.messages.length > 0 &&
+                  !(model.responses ?? []).some(
+                    (r) => r.companySlug === t.companySlug,
+                  ),
+              )
+              .map((thread) => (
+                <li
+                  key={thread.companySlug}
+                  className="rounded-2xl border border-border bg-white px-5 py-4"
+                >
+                  <Link
+                    href={thread.profilePath}
+                    className="text-[16px] font-extrabold text-navy hover:underline"
+                  >
+                    {thread.companyName}
+                  </Link>
+                  <HomeownerMessageThread
+                    thread={thread}
+                    companyName={thread.companyName}
+                    draft={messageDrafts[thread.companySlug] ?? ""}
+                    busy={messageBusySlug === thread.companySlug}
+                    onDraftChange={(value) =>
+                      setMessageDrafts((prev) => ({
+                        ...prev,
+                        [thread.companySlug]: value,
+                      }))
+                    }
+                    onSend={() => void sendMessage(thread.companySlug)}
+                  />
+                </li>
+              ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {messageError ? (
+        <p className="mb-6 text-[13.5px] font-semibold text-[#B42318]">
+          {messageError}
+        </p>
       ) : null}
 
       <section className="mb-8">
@@ -372,6 +498,24 @@ export function RequestTrackerClient({ initial }: Props) {
                     Profile
                   </Link>
                 </div>
+                {/* Compose for engaged pros that haven't posted a quote response card. */}
+                {!(model.responses ?? []).some(
+                  (r) => r.companySlug === company.companySlug,
+                ) ? (
+                  <HomeownerMessageThread
+                    thread={threadForSlug(company.companySlug)}
+                    companyName={company.companyName}
+                    draft={messageDrafts[company.companySlug] ?? ""}
+                    busy={messageBusySlug === company.companySlug}
+                    onDraftChange={(value) =>
+                      setMessageDrafts((prev) => ({
+                        ...prev,
+                        [company.companySlug]: value,
+                      }))
+                    }
+                    onSend={() => void sendMessage(company.companySlug)}
+                  />
+                ) : null}
               </li>
             ))}
           </ul>
@@ -538,4 +682,82 @@ function formatResponseHours(hours: number): string {
   if (hours < 24) return `${Math.round(hours)}h response`;
   const days = Math.round(hours / 24);
   return `${days}d response`;
+}
+
+function HomeownerMessageThread({
+  thread,
+  companyName,
+  draft,
+  busy,
+  onDraftChange,
+  onSend,
+}: {
+  thread: TrackerMessageThread | undefined;
+  companyName: string;
+  draft: string;
+  busy: boolean;
+  onDraftChange: (value: string) => void;
+  onSend: () => void;
+}) {
+  const canWrite = thread?.canWrite ?? false;
+  const messages = thread?.messages ?? [];
+  if (!canWrite && messages.length === 0) return null;
+
+  return (
+    <div className="mt-4 border-t border-[#E8EEF6] pt-3">
+      <div className="mb-2 text-[12.5px] font-extrabold uppercase tracking-[0.4px] text-navy">
+        Message {companyName}
+      </div>
+      {messages.length > 0 ? (
+        <ul className="m-0 mb-3 list-none space-y-2 p-0">
+          {messages.map((msg) => (
+            <li
+              key={msg.id}
+              className={`rounded-[10px] px-3 py-2 text-[13.5px] leading-relaxed ${
+                msg.sender === "homeowner"
+                  ? "bg-[#EEF5FF] text-navy"
+                  : "bg-[#F5F7FA] text-body-secondary"
+              }`}
+            >
+              <div className="mb-0.5 text-[11px] font-bold uppercase tracking-[0.35px] text-faint">
+                {msg.sender === "homeowner" ? "You" : companyName} ·{" "}
+                {formatDisplayDate(msg.createdAt)}
+              </div>
+              <div>{msg.body}</div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {canWrite ? (
+        <div>
+          <textarea
+            value={draft}
+            onChange={(e) => onDraftChange(e.target.value)}
+            rows={3}
+            maxLength={MAX_MESSAGE_BODY_LEN}
+            placeholder="Ask a follow-up question…"
+            className="w-full rounded-[10px] border border-border bg-white px-3 py-2 text-[14px] text-navy outline-none focus:border-michigan-blue"
+            disabled={busy}
+          />
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11.5px] text-faint">
+              {draft.trim().length}/{MAX_MESSAGE_BODY_LEN}
+            </span>
+            <button
+              type="button"
+              className="btn-outline !px-3 !py-1.5 !text-[12.5px]"
+              disabled={busy || !draft.trim()}
+              onClick={onSend}
+            >
+              {busy ? "Sending…" : "Send message"}
+            </button>
+          </div>
+        </div>
+      ) : messages.length > 0 ? (
+        <p className="m-0 text-[12.5px] text-muted">
+          Messaging is read-only for this pro.
+        </p>
+      ) : null}
+    </div>
+  );
 }
