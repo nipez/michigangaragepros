@@ -18,8 +18,11 @@ import {
   isCityServiceIndexable,
 } from "@/lib/indexability";
 import {
+  buildCityServiceCostSection,
   buildCityServiceFaqs,
   buildCityServiceIntro,
+  isCityServiceCostSection,
+  listedCompanyDisplayNames,
 } from "@/lib/localPageContent";
 import {
   breadcrumbJsonLd,
@@ -63,9 +66,15 @@ export function CityServicePage({
   );
   const costPath = costGuidePathForService(service.slug);
   const cityHubIndexable = isCityIndexable(city.slug);
-  const namedCompanies = companies.map((c) => c.name);
+  const namedCompanies = listedCompanyDisplayNames(companies);
   const showCuratedSections =
     Boolean(seo?.localSections?.length) && indexable;
+  const curatedNonCostSections =
+    seo?.localSections?.filter((s) => !isCityServiceCostSection(s)) ?? [];
+  const derivedCostSection =
+    costTable && indexable
+      ? buildCityServiceCostSection(city, service, costTable)
+      : null;
 
   const jsonLd = [
     {
@@ -221,10 +230,75 @@ export function CityServicePage({
         )}
       </section>
 
-      {showCuratedSections ? (
+      {derivedCostSection && costTable ? (
+        <section className="container-site pt-[72px]">
+          <div className="max-w-[72ch]">
+            <h2 className="mb-3 text-[clamp(26px,2.8vw,34px)] font-extrabold tracking-[-0.7px] text-navy">
+              {derivedCostSection.heading}
+            </h2>
+            <div className="mb-6 grid gap-3">
+              {derivedCostSection.paragraphs.map((paragraph) => (
+                <p
+                  key={paragraph.slice(0, 48)}
+                  className="m-0 text-[15.5px] leading-[1.65] text-muted text-pretty"
+                >
+                  <LinkedText text={paragraph} />
+                </p>
+              ))}
+            </div>
+          </div>
+          <h3 className="mb-3 text-xl font-extrabold text-navy">
+            Cost snapshot for {city.name}
+          </h3>
+          <p className="mb-6 max-w-[68ch] text-[15px] leading-[1.6] text-muted text-pretty">
+            {costTable.disclaimer} The ranges in the table below are the same
+            figures used in the narrative above — typical estimates, not quotes.
+          </p>
+          <div className="overflow-x-auto rounded-2xl border border-border bg-white">
+            <table className="w-full min-w-[320px] border-collapse text-left text-[14.5px]">
+              <thead>
+                <tr className="border-b border-border bg-bg">
+                  <th className="px-5 py-3.5 font-extrabold text-navy">Job</th>
+                  <th className="px-5 py-3.5 font-extrabold text-navy">
+                    Typical range
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {costTable.lines.map((line) => (
+                  <tr key={line.label} className="border-b border-border last:border-0">
+                    <td className="px-5 py-3.5 text-text">
+                      <div className="font-semibold">{line.label}</div>
+                      {line.note ? (
+                        <div className="mt-0.5 text-[13px] text-faint">
+                          {line.note}
+                        </div>
+                      ) : null}
+                    </td>
+                    <td className="px-5 py-3.5 font-bold text-navy whitespace-nowrap">
+                      {formatCostRange(line.low, line.high)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {costPath ? (
+            <p className="mt-3 text-[13px] text-faint">
+              More detail in our{" "}
+              <Link href={costPath} className="font-bold text-michigan-blue">
+                Michigan {service.localTitle.toLowerCase()} cost guide
+              </Link>
+              .
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
+      {showCuratedSections && curatedNonCostSections.length > 0 ? (
         <section className="container-site pt-[72px]">
           <div className="grid gap-10">
-            {seo!.localSections!.map((section) => (
+            {curatedNonCostSections.map((section) => (
               <div key={section.heading} className="max-w-[72ch]">
                 <h2 className="mb-3 text-[clamp(26px,2.8vw,34px)] font-extrabold tracking-[-0.7px] text-navy">
                   {section.heading}
@@ -242,105 +316,6 @@ export function CityServicePage({
               </div>
             ))}
           </div>
-        </section>
-      ) : null}
-
-      {costTable && indexable && !showCuratedSections && (
-        <section className="container-site pt-[72px]">
-          <h2 className="mb-3 text-[clamp(26px,2.8vw,34px)] font-extrabold tracking-[-0.7px] text-navy">
-            Typical {service.localTitle} Costs in {city.name}
-          </h2>
-          <p className="mb-6 max-w-[68ch] text-[15px] leading-[1.6] text-muted text-pretty">
-            {costTable.disclaimer}
-          </p>
-          <div className="overflow-x-auto rounded-2xl border border-border bg-white">
-            <table className="w-full min-w-[320px] border-collapse text-left text-[14.5px]">
-              <thead>
-                <tr className="border-b border-border bg-bg">
-                  <th className="px-5 py-3.5 font-extrabold text-navy">Job</th>
-                  <th className="px-5 py-3.5 font-extrabold text-navy">
-                    Typical range
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {costTable.lines.map((line) => (
-                  <tr key={line.label} className="border-b border-border last:border-0">
-                    <td className="px-5 py-3.5 text-text">
-                      <div className="font-semibold">{line.label}</div>
-                      {line.note ? (
-                        <div className="mt-0.5 text-[13px] text-faint">
-                          {line.note}
-                        </div>
-                      ) : null}
-                    </td>
-                    <td className="px-5 py-3.5 font-bold text-navy whitespace-nowrap">
-                      {formatCostRange(line.low, line.high)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {costPath ? (
-            <p className="mt-3 text-[13px] text-faint">
-              More detail in our{" "}
-              <Link href={costPath} className="font-bold text-michigan-blue">
-                Michigan {service.localTitle.toLowerCase()} cost guide
-              </Link>
-              .
-            </p>
-          ) : null}
-        </section>
-      )}
-
-      {costTable && indexable && showCuratedSections ? (
-        <section className="container-site pt-[72px]">
-          <h2 className="mb-3 text-[clamp(26px,2.8vw,34px)] font-extrabold tracking-[-0.7px] text-navy">
-            Cost snapshot for {city.name}
-          </h2>
-          <p className="mb-6 max-w-[68ch] text-[15px] leading-[1.6] text-muted text-pretty">
-            {costTable.disclaimer} Ranges below match the shared Michigan cost
-            tables — labeled as typical estimates, not quotes.
-          </p>
-          <div className="overflow-x-auto rounded-2xl border border-border bg-white">
-            <table className="w-full min-w-[320px] border-collapse text-left text-[14.5px]">
-              <thead>
-                <tr className="border-b border-border bg-bg">
-                  <th className="px-5 py-3.5 font-extrabold text-navy">Job</th>
-                  <th className="px-5 py-3.5 font-extrabold text-navy">
-                    Typical range
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {costTable.lines.map((line) => (
-                  <tr key={line.label} className="border-b border-border last:border-0">
-                    <td className="px-5 py-3.5 text-text">
-                      <div className="font-semibold">{line.label}</div>
-                      {line.note ? (
-                        <div className="mt-0.5 text-[13px] text-faint">
-                          {line.note}
-                        </div>
-                      ) : null}
-                    </td>
-                    <td className="px-5 py-3.5 font-bold text-navy whitespace-nowrap">
-                      {formatCostRange(line.low, line.high)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {costPath ? (
-            <p className="mt-3 text-[13px] text-faint">
-              More detail in our{" "}
-              <Link href={costPath} className="font-bold text-michigan-blue">
-                Michigan {service.localTitle.toLowerCase()} cost guide
-              </Link>
-              .
-            </p>
-          ) : null}
         </section>
       ) : null}
 
