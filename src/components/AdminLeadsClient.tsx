@@ -103,6 +103,19 @@ type LeadRow = {
     createdAt: string;
     chosenAt: string | null;
   }>;
+  messageThreads?: Array<{
+    id: number;
+    companySlug: string;
+    companyName: string | null;
+    messageCount: number;
+    lastMessageAt: string | null;
+    messages: Array<{
+      id: number;
+      sender: string;
+      body: string;
+      createdAt: string;
+    }>;
+  }>;
 };
 
 function parseCompareSlugsField(raw: string | null | undefined): string[] {
@@ -629,6 +642,12 @@ export function AdminLeadsClient({
                     <QuoteResponseSummary responses={lead.quoteResponses} />
                   </div>
                 ) : null}
+                {lead.messageThreads && lead.messageThreads.length > 0 ? (
+                  <div className="md:col-span-2">
+                    <span className="text-faint">Messages:</span>{" "}
+                    <MessageThreadSummary threads={lead.messageThreads} />
+                  </div>
+                ) : null}
                 {lead.tracking_token ? (
                   <div className="md:col-span-2">
                     <span className="text-faint">Tracker:</span>{" "}
@@ -670,6 +689,44 @@ export function AdminLeadsClient({
         </div>
       )}
     </div>
+  );
+}
+
+function MessageThreadSummary({
+  threads,
+}: {
+  threads: NonNullable<LeadRow["messageThreads"]>;
+}) {
+  return (
+    <span className="text-body-secondary">
+      {threads.map((t, i) => {
+        const last = t.messages[t.messages.length - 1];
+        const preview = last?.body
+          ? last.body.length > 60
+            ? `${last.body.slice(0, 57)}…`
+            : last.body
+          : "";
+        return (
+          <span key={t.id}>
+            {i > 0 ? "; " : null}
+            <Link
+              href={`/companies/${t.companySlug}/`}
+              className="font-semibold text-michigan-blue"
+            >
+              {t.companyName || t.companySlug}
+            </Link>
+            <span className="text-faint">
+              {" "}
+              ({t.messageCount} msg
+              {last
+                ? ` · last ${last.sender}${preview ? ` · “${preview}”` : ""}`
+                : ""}
+              )
+            </span>
+          </span>
+        );
+      })}
+    </span>
   );
 }
 

@@ -47,6 +47,10 @@ import {
   type LeadPhotoMetrics,
 } from "@/lib/lead-photos";
 import {
+  loadLeadMessageMetrics,
+  type LeadMessageMetrics,
+} from "@/lib/lead-messages";
+import {
   loadLeadQuoteResponseMetrics,
   type LeadQuoteResponseMetrics,
 } from "@/lib/lead-quote-responses";
@@ -111,6 +115,8 @@ export type LeadMetrics = {
   photos: LeadPhotoMetrics;
   /** Structured pro quote responses (migration 0041). */
   quoteResponses: LeadQuoteResponseMetrics;
+  /** Homeowner ↔ pro message threads (migration 0042). */
+  messages: LeadMessageMetrics;
   dailyTotals: DailyLeadTotal[];
   dailyBySource: DailyLeadBySource[];
 };
@@ -547,6 +553,7 @@ async function loadLeadMetrics(
     tracker,
     photos,
     quoteResponses,
+    messages,
     dailyRaw,
     dailyBySource,
   ] = await Promise.all([
@@ -560,6 +567,7 @@ async function loadLeadMetrics(
     loadRequestTrackerMetrics(db, startDay, endDay),
     loadLeadPhotoMetrics(db, startDay, endDay),
     loadLeadQuoteResponseMetrics(db, startDay, endDay),
+    loadLeadMessageMetrics(db, startDay, endDay),
     loadDailyLeadTotals(db, startDay, endDay),
     loadDailyLeadBySource(db, startDay, endDay),
   ]);
@@ -594,6 +602,7 @@ async function loadLeadMetrics(
     tracker,
     photos,
     quoteResponses,
+    messages,
     dailyTotals: fillDailyLeadTotals(startDay, endDay, dailyRaw),
     dailyBySource,
   };

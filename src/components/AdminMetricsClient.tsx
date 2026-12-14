@@ -386,6 +386,35 @@ export function AdminMetricsClient({
 
             <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <StatCard
+                label="Messages"
+                value={leads.messages?.messages ?? 0}
+                hint={
+                  leads.messages
+                    ? `${leads.messages.homeownerMessages} homeowner · ${leads.messages.companyMessages} pro`
+                    : undefined
+                }
+              />
+              <StatCard
+                label="Active threads"
+                value={leads.messages?.threads ?? 0}
+              />
+              <StatCard
+                label="Leads with conversation"
+                value={
+                  leads.messages?.conversationRate != null
+                    ? pct(leads.messages.conversationRate)
+                    : "—"
+                }
+                hint={
+                  leads.messages
+                    ? `${leads.messages.leadsWithMessages} of ${leads.messages.leadsInWindow} leads`
+                    : undefined
+                }
+              />
+            </div>
+
+            <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <StatCard
                 label="Leads with photos"
                 value={leads.photos?.leadsWithPhotos ?? 0}
                 hint={
