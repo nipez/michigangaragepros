@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CityServicePage } from "@/components/CityServicePage";
 import { getCityBySlug } from "@/data/cities";
-import { PRIORITY_CITY_SLUGS } from "@/data/growth";
+import { getCityServiceSeo, PRIORITY_CITY_SLUGS } from "@/data/growth";
 import { SERVICES, getServiceBySlug } from "@/data/services";
 import {
   countProsForCityService,
@@ -35,15 +35,20 @@ export async function generateMetadata({
     return notFoundMetadata;
   }
   const indexable = isCityServiceIndexable(city.slug, service);
+  const seo = getCityServiceSeo(city.slug, service.slug);
   const intro = buildCityServiceIntro(
     city,
     service,
     countProsForCityService(city.slug, service),
   );
+  const description = (seo?.description ?? intro).slice(0, 160);
   return buildPageMetadata({
-    title: `${service.localTitle} in ${city.name}, ${city.state}`,
-    description: intro.slice(0, 160),
+    title:
+      seo?.title ??
+      `${service.localTitle} in ${city.name}, ${city.state}`,
+    description,
     path: `/cities/${city.slug}/${service.slug}/`,
+    absoluteTitle: Boolean(seo?.title),
     noIndex: !indexable,
     followWhenNoIndex: true,
     includeCanonical: true,

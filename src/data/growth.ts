@@ -718,3 +718,187 @@ export const CITY_SEO: Record<string, CitySeoCopy> = {
 export function getCitySeo(slug: string): CitySeoCopy | undefined {
   return CITY_SEO[slug];
 }
+
+/**
+ * Unique city × service lander copy. Keyed as `${citySlug}/${serviceSlug}` so
+ * the same pattern extends to other markets without templated filler.
+ * Prefer live directory counts / company names in the page component — do not
+ * hardcode inventable stats here. Use {{proCount}} in intro when needed.
+ */
+export type CityServiceSeoCopy = {
+  title?: string;
+  description?: string;
+  h1?: string;
+  intro: string;
+  localSections?: CitySeoSection[];
+  faqs: { question: string; answer: string }[];
+};
+
+export const CITY_SERVICE_SEO: Record<string, CityServiceSeoCopy> = {
+  "grand-rapids/garage-door-repair": {
+    title:
+      "Garage Door Repair in Grand Rapids, MI | Local Pros & Typical Costs",
+    description:
+      "Compare Grand Rapids garage door repair companies for springs, openers, and stuck doors. Typical cost ranges, Kent County climate notes, and free quotes from local directory pros.",
+    h1: "Garage Door Repair in Grand Rapids, MI",
+    intro:
+      "Looking for garage door repair in Grand Rapids? This page lists {{proCount}} directory companies that tag repair for Grand Rapids and nearby West Michigan routes — Wyoming, Kentwood, Walker, Grandville, and Holland-area ZIPs when each profile includes them. Lake-effect winters, road salt, and daily cycles on Eastown bungalows through Cascade and Ada two-cars drive most spring, roller, and opener calls. Michigan Garage Pros is a directory — compare listings, then call or request a free quote.",
+    localSections: [
+      {
+        heading: "Typical Grand Rapids repair cost ranges",
+        paragraphs: [
+          "Use these as typical planning estimates only — not quotes. West Michigan bands track our statewide [/cost/garage-door-repair/](/cost/garage-door-repair/) guide with the same honesty rules: parts, door weight, and after-hours timing change the total. A service call or diagnosis often plans in the roughly $75–$150 band (often applied toward the repair). Rollers, hinges, or sensors commonly land around $125–$350. Cable or track work often plans nearer $175–$450. Limited panel repair can span roughly $200–$600 when the rest of the door is sound.",
+          "Matched residential torsion spring pairs commonly plan in the mid-hundreds on [/cost/broken-springs/](/cost/broken-springs/); opener diagnosis or gear work and full opener swaps live on [/cost/garage-door-openers/](/cost/garage-door-openers/). After-hours or polar-vortex emergency visits cost more — see [/cost/emergency-service/](/cost/emergency-service/). Michigan Garage Pros does not set prices; get written local estimates with photos of your door.",
+        ],
+      },
+      {
+        heading: "Common failure causes in Kent County weather and housing stock",
+        paragraphs: [
+          "Lake-effect snow and humidity off Lake Michigan wear weather seals, cables, and rollers faster than dry inland winters. Freeze-thaw heave on older slabs makes doors bind overnight; forcing the opener then snaps springs or strips gears. Salt film from plowed arterials accelerates hardware corrosion on high-mileage openers along Beltline and downtown corridors.",
+          "Housing stock here mixes older wood and thin steel doors on city lots with heavier insulated sectionals in growth corridors. Thin single-layer doors struggle on polar-vortex mornings; insulated doors still need healthy seals and balanced springs. If the door already will not move, try the [interactive diagnoser](/diagnose/) or read [cold-weather garage door failures](/blog/cold-weather-garage-door-failures-michigan/) before you raise force settings.",
+        ],
+      },
+      {
+        heading: "Permits and code notes for Grand Rapids-area repairs",
+        paragraphs: [
+          "Like-for-like residential repairs — springs, rollers, cables, seals, or an opener swap on an existing circuit — usually do not require a building permit in Grand Rapids or most Kent County townships, but rules can differ when the opening is reframed, a new electrical circuit is added, or the door size changes. Confirm with the City of Grand Rapids or your township building department before install day if the scope goes beyond hardware repair.",
+          "Safety reverse and photo-eye alignment still matter after any opener work. Ask the company to demonstrate closing force and sensor function before they leave, and keep the written invoice that lists parts and labor separately.",
+        ],
+      },
+      {
+        heading: "How to shortlist Grand Rapids repair companies on this directory",
+        paragraphs: [
+          "Open a profile to confirm your ZIP is in-route, match the service tag to the job (repair vs springs vs openers), and prefer clear written estimates. Featured Pros are sponsored placements; organic cards stay relevance-based. When you already know the failure mode, also check [Grand Rapids broken springs](/cities/grand-rapids/broken-springs/), [openers](/cities/grand-rapids/garage-door-openers/), or [emergency service](/cities/grand-rapids/emergency-service/).",
+          "Broader West Michigan coverage: [West Michigan hub](/regions/west/) and the [Grand Rapids city hub](/cities/grand-rapids/). Statewide company browsing: [Michigan garage door companies](/companies/).",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "Who does garage door repair in Grand Rapids?",
+        answer:
+          "This page lists directory companies that serve Grand Rapids and tag garage door repair (or a closely related service). Open a profile to confirm your ZIP, or browse the Grand Rapids city hub for all local listings.",
+      },
+      {
+        question: "How much does garage door repair cost in Grand Rapids?",
+        answer:
+          "Use typical planning ranges only — diagnosis often plans in the low hundreds, hardware repairs often span a few hundred dollars, and matched torsion spring pairs commonly plan in the mid-hundreds before urgency. Photos and a clear description help pros quote accurately. Michigan Garage Pros does not set prices.",
+      },
+      {
+        question: "Why do Grand Rapids garage doors fail more in winter?",
+        answer:
+          "Lake-effect cold, ice-bonded seals, salt-worn rollers, and freeze-thaw slab heave raise the load on springs and openers. Clear ice gently and wipe photo eyes before assuming the motor failed — then call a pro if you heard a bang or the door is crooked.",
+      },
+      {
+        question: "Do I need a permit for garage door repair in Grand Rapids?",
+        answer:
+          "Routine like-for-like repairs usually do not, but new openings, structural changes, or new opener circuits may. Confirm with the City of Grand Rapids or your township when the job goes beyond hardware repair.",
+      },
+      {
+        question: "Can I get same-day garage door repair in Grand Rapids?",
+        answer:
+          "Several West Michigan listings note emergency or flexible scheduling. Mention ASAP timing, whether the door is stuck open, and your cross streets so dispatch can confirm same-day windows and after-hours rates.",
+      },
+      {
+        question: "How do I get a free repair quote in Grand Rapids?",
+        answer:
+          "Open a company profile to call them, or use Get a Free Quote with your Kent County ZIP and a short description of the problem. Photos of the door and opener help pros arrive prepared.",
+      },
+      {
+        question: "Is Michigan Garage Pros a Grand Rapids garage door company?",
+        answer:
+          "No — we are a statewide directory. We help homeowners compare local companies and help pros claim or feature their listings. Featured Pros are sponsored placements.",
+      },
+    ],
+  },
+  "traverse-city/garage-door-repair": {
+    title:
+      "Garage Door Repair in Traverse City, MI | Local Pros & Typical Costs",
+    description:
+      "Compare Traverse City garage door repair companies for springs, openers, and cold-weather failures. Typical cost ranges, Grand Traverse climate notes, and free local quotes.",
+    h1: "Garage Door Repair in Traverse City, MI",
+    intro:
+      "Looking for garage door repair in Traverse City? This page lists {{proCount}} directory companies that tag repair for Traverse City and Grand Traverse–area routes — including Acme, Elk Rapids, Interlochen, Kingsley, Cadillac, and Petoskey when each profile includes those ZIPs. Long Up North winters, lake-effect snow off the bay, and a mix of year-round homes plus seasonal cottages drive spring snaps, frozen seals, and opener failures. Michigan Garage Pros is a directory — compare listings, then call or request a free quote.",
+    localSections: [
+      {
+        heading: "Typical Traverse City repair cost ranges",
+        paragraphs: [
+          "Treat these as typical planning estimates for Northern Michigan residential work — not quotes. Bands follow our statewide [/cost/garage-door-repair/](/cost/garage-door-repair/) tables; travel time into Leelanau, Antrim, or Benzie ZIPs can raise the visit when a company is coming from farther away. A service call or diagnosis often plans around $75–$150. Rollers, hinges, or sensors commonly land near $125–$350. Cable or track work often plans nearer $175–$450. Limited panel repair can span roughly $200–$600 when replacement is not required.",
+          "Matched torsion spring pairs commonly plan in the mid-hundreds on [/cost/broken-springs/](/cost/broken-springs/). Opener diagnosis, gear work, and full replacements: [/cost/garage-door-openers/](/cost/garage-door-openers/). After-hours or storm urgency premiums: [/cost/emergency-service/](/cost/emergency-service/). Always ask whether the estimate includes travel for your exact ZIP. Michigan Garage Pros does not set prices.",
+        ],
+      },
+      {
+        heading: "Common failure causes in Grand Traverse climate and housing stock",
+        paragraphs: [
+          "Bay-effect snow, deep freezes, and wind-driven ice bond bottom seals to slabs and bury photo eyes. Seasonal homes that sit unused for weeks then cycle hard on arrival weekend are hard on springs that were already near end-of-life. Longer rural driveways and salted county roads accelerate roller and bottom-bracket corrosion.",
+          "Stock ranges from older single-layer doors on in-town lots to heavier insulated doors on newer builds toward the peninsula and hillside subdivisions. Thin doors sweat and freeze; insulated doors still fail when seals flatten or springs are unmatched to door weight. If the door will not open after a cold snap, use the [diagnoser](/diagnose/) or [cold-weather garage door failures](/blog/cold-weather-garage-door-failures-michigan/) before forcing the opener.",
+        ],
+      },
+      {
+        heading: "Permits and code notes for Traverse City-area repairs",
+        paragraphs: [
+          "Like-for-like residential garage door repairs — springs, hardware, seals, or swapping an opener onto an existing receptacle — typically do not need a building permit in Traverse City or most Grand Traverse townships. New door openings, structural framing changes, or new dedicated opener circuits can trigger permit or inspection requirements. Confirm with the City of Traverse City or your township building department when the scope is more than hardware repair.",
+          "After opener work, ask the technician to demonstrate safety reverse and photo-eye alignment. Keep a written invoice that separates parts, labor, and any travel fee for your address.",
+        ],
+      },
+      {
+        heading: "How to shortlist Traverse City repair companies on this directory",
+        paragraphs: [
+          "Confirm your ZIP and whether evening or weekend travel is realistic for Northern Michigan routes. Match the tag to the job — repair, [broken springs](/cities/traverse-city/broken-springs/), [openers](/cities/traverse-city/garage-door-openers/), or [emergency service](/cities/traverse-city/emergency-service/) — and ask for written estimates that list travel separately when you are outside the core Traverse City route.",
+          "City-wide browsing: [Traverse City hub](/cities/traverse-city/). Region context: [Northern Michigan](/regions/north/). Statewide directory: [Michigan garage door companies](/companies/).",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "Who does garage door repair in Traverse City?",
+        answer:
+          "This page lists directory companies that serve Traverse City and tag garage door repair. Open a profile to confirm your ZIP and travel window, especially for Acme, Interlochen, Kingsley, or peninsula addresses.",
+      },
+      {
+        question: "How much does garage door repair cost in Traverse City?",
+        answer:
+          "Use typical planning ranges only — diagnosis often plans in the low hundreds and common hardware repairs often span a few hundred dollars before parts and travel. Northern Michigan trips outside the core city can add travel time. Get a written local estimate; the directory does not set prices.",
+      },
+      {
+        question: "Do Traverse City pros cover surrounding towns?",
+        answer:
+          "Many listings also name nearby Grand Traverse–area communities such as Acme, Elk Rapids, Interlochen, Kingsley, Cadillac, or Petoskey. Always confirm your exact ZIP on the profile before you wait on a tech outside their normal route.",
+      },
+      {
+        question: "Why won’t my Traverse City garage door open in the cold?",
+        answer:
+          "Frozen weather seals, snow-blocked sensors, weak remote batteries, and worn springs are the usual causes. Clear ice gently and try the wall button; stop and call a pro if you heard a bang or the door hangs crooked.",
+      },
+      {
+        question: "Do I need a permit for garage door repair near Traverse City?",
+        answer:
+          "Routine like-for-like repairs usually do not. New openings, framing changes, or new electrical circuits may. Confirm with the City of Traverse City or your township when the job is more than hardware service.",
+      },
+      {
+        question: "How do I get a free repair quote in Traverse City?",
+        answer:
+          "Call a company from its profile, or use Get a Free Quote with your Northern Michigan ZIP, urgency, and a short note about the symptoms. Photos of the opener and door help when travel distance is a factor.",
+      },
+      {
+        question: "Is Michigan Garage Pros a Traverse City garage door company?",
+        answer:
+          "No — we are a statewide directory that helps homeowners compare local pros and helps companies claim or feature their listings.",
+      },
+    ],
+  },
+};
+
+export function cityServiceSeoKey(
+  citySlug: string,
+  serviceSlug: string,
+): string {
+  return `${citySlug}/${serviceSlug}`;
+}
+
+export function getCityServiceSeo(
+  citySlug: string,
+  serviceSlug: string,
+): CityServiceSeoCopy | undefined {
+  return CITY_SERVICE_SEO[cityServiceSeoKey(citySlug, serviceSlug)];
+}

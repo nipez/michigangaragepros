@@ -104,6 +104,17 @@ export function DiagnosePage() {
       </section>
 
       <section className="container-site pt-12 md:pt-16">
+        <div className="mb-10 max-w-[68ch] rounded-2xl border border-border bg-white px-5 py-4 text-[15px] leading-[1.6] text-muted text-pretty">
+          Cold snap and the door will not move? Read{" "}
+          <Link
+            href="/blog/cold-weather-garage-door-failures-michigan/"
+            className="font-bold text-michigan-blue"
+          >
+            cold-weather garage door failures in Michigan
+          </Link>{" "}
+          for springs that snap, openers that struggle, and frozen seals — then
+          come back here if you still need a matched quote path.
+        </div>
         <h2 className="mb-6 text-[clamp(26px,2.8vw,34px)] font-extrabold tracking-[-0.7px] text-navy">
           Diagnoser FAQ
         </h2>

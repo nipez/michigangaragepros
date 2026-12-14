@@ -4,7 +4,7 @@
  * populations, named businesses, or unsourced statistics.
  */
 import type { City } from "@/data/cities";
-import { getCitySeo } from "@/data/growth";
+import { getCitySeo, getCityServiceSeo } from "@/data/growth";
 import {
   formatCostRange,
   getLocalizedCostTable,
@@ -13,6 +13,11 @@ import {
 } from "@/data/serviceCosts";
 import type { Service } from "@/data/services";
 import { INDEX_PRO_THRESHOLD } from "@/lib/indexability";
+
+/** Replace {{proCount}} tokens in curated city×service copy. */
+function withProCount(text: string, proCount: number): string {
+  return text.replace(/\{\{proCount\}\}/g, String(proCount));
+}
 
 export type LocalFaq = { question: string; answer: string };
 
@@ -95,6 +100,11 @@ export function buildCityServiceIntro(
   service: Service,
   proCount: number,
 ): string {
+  const curated = getCityServiceSeo(city.slug, service.slug)?.intro;
+  if (curated && curated.length > 120) {
+    return withProCount(curated, proCount);
+  }
+
   const region = getRegionForCity(city);
   const nearby = nearbyPhrase(city);
   const climate = climateNote(city);
@@ -194,6 +204,14 @@ export function buildCityServiceFaqs(
   service: Service,
   proCount: number,
 ): LocalFaq[] {
+  const curated = getCityServiceSeo(city.slug, service.slug)?.faqs;
+  if (curated && curated.length >= 5) {
+    return curated.slice(0, CURATED_FAQ_LIMIT).map((f) => ({
+      question: withProCount(f.question, proCount),
+      answer: withProCount(f.answer, proCount),
+    }));
+  }
+
   const costs = getLocalizedCostTable(service, city);
   const nearby = nearbyPhrase(city);
   const climate = climateNote(city);

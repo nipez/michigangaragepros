@@ -102,7 +102,7 @@ export function CityPage({ city }: { city: City }) {
           <p className="mb-[30px] max-w-[62ch] text-lg leading-[1.55] text-hero-muted text-pretty">
             {intro}
           </p>
-          <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-3">
             <Link
               href={quoteHref}
               className="on-dark-solid inline-block rounded-xl bg-bright-blue px-[26px] py-3.5 text-[15.5px] font-extrabold text-white hover:bg-cta-hover"
@@ -114,6 +114,12 @@ export function CityPage({ city }: { city: City }) {
               className="on-dark-link inline-block rounded-xl border-[1.5px] border-white/35 px-[26px] py-3.5 text-[15.5px] font-bold text-white hover:bg-white/8"
             >
               Browse Companies
+            </Link>
+            <Link
+              href="/diagnose/"
+              className="on-dark-link inline-block rounded-xl border-[1.5px] border-white/35 px-[26px] py-3.5 text-[15.5px] font-bold text-white hover:bg-white/8"
+            >
+              Diagnose My Door
             </Link>
           </div>
         </div>
@@ -239,6 +245,20 @@ export function CityPage({ city }: { city: City }) {
       )}
 
       <section className="container-site pt-[72px]">
+        <div className="mb-8 max-w-[68ch] rounded-2xl border border-border bg-white px-5 py-4 text-[15px] leading-[1.6] text-muted text-pretty">
+          Not sure what failed? Use the{" "}
+          <Link href="/diagnose/" className="font-bold text-michigan-blue">
+            garage door diagnoser
+          </Link>{" "}
+          for a short guided check, or read{" "}
+          <Link
+            href="/blog/cold-weather-garage-door-failures-michigan/"
+            className="font-bold text-michigan-blue"
+          >
+            cold-weather garage door failures in Michigan
+          </Link>{" "}
+          when springs, openers, or seals act up after a freeze.
+        </div>
         <div
           data-two-col="1"
           className="grid items-start gap-12"

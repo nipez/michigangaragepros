@@ -8,6 +8,7 @@ import { MenuIcon } from "./Icons";
 const NAV = [
   { href: "/pros/", label: "Find a Pro", id: "pros" },
   { href: "/garage-door-repair/", label: "Services", id: "services" },
+  { href: "/companies/", label: "Companies", id: "companies" },
   { href: "/cities/", label: "Cities", id: "cities" },
   { href: "/blog/", label: "Blog", id: "blog" },
   { href: "/for-companies/", label: "For Pros", id: "for-companies" },

@@ -203,7 +203,7 @@ export function HomePage({ topCompanies, homepageCities }: HomePageProps) {
             </p>
           </div>
           <Link href="/companies/" className="text-[15px] font-bold">
-            Browse all companies →
+            Michigan garage door companies →
           </Link>
         </div>
         <CompanyCardGrid

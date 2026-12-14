@@ -311,7 +311,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         paragraphs: [
           "A door that refuses to move is one of the most common calls Michigan homeowners make. The cause might be as simple as a misaligned sensor — or as serious as a broken spring. Work through safe checks first so you do not damage the opener or the door.",
-          "If you already heard a loud bang, see a crooked door, or notice frayed cables, skip DIY troubleshooting and call a local repair company.",
+          "If you already heard a loud bang, see a crooked door, or notice frayed cables, skip DIY troubleshooting and call a local repair company. Prefer a guided path? Use the [interactive diagnoser](/diagnose/) for a short symptom check and a pre-filled quote request.",
         ],
       },
       {
@@ -341,13 +341,13 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: "5. Michigan-specific gotchas",
         paragraphs: [
-          "In winter, weather seals freeze to the floor and sensors get buried in snow. In humid summers, warped tracks or sticky rollers show up after storms. For cold-weather specifics, see our guide to a [garage door that will not open in a Michigan winter](/blog/garage-door-wont-open-winter-michigan/).",
+          "In winter, weather seals freeze to the floor and sensors get buried in snow. In humid summers, warped tracks or sticky rollers show up after storms. For cold-weather specifics, see our guide to a [garage door that will not open in a Michigan winter](/blog/garage-door-wont-open-winter-michigan/) and the deeper [cold-weather garage door failures](/blog/cold-weather-garage-door-failures-michigan/) guide.",
         ],
       },
       {
         heading: "When to call for repair",
         paragraphs: [
-          "Call if the opener strains and the door does not move, the door is crooked, cables look damaged, or nothing changes after sensor and power checks. Browse [garage door repair](/garage-door-repair/) near your ZIP — including [Ann Arbor repair](/cities/ann-arbor/garage-door-repair/) — or [request a quote](/get-a-quote/) with a short description of what happens when you press the button.",
+          "Call if the opener strains and the door does not move, the door is crooked, cables look damaged, or nothing changes after sensor and power checks. Browse [garage door repair](/garage-door-repair/) near your ZIP — including [Ann Arbor repair](/cities/ann-arbor/garage-door-repair/), [Grand Rapids repair](/cities/grand-rapids/garage-door-repair/), and [Traverse City repair](/cities/traverse-city/garage-door-repair/) — run the [diagnoser](/diagnose/), or [request a quote](/get-a-quote/) with a short description of what happens when you press the button.",
         ],
       },
     ],
@@ -1916,7 +1916,7 @@ export const BLOG_POSTS: BlogPost[] = [
         paragraphs: [
           "A polar vortex morning in Michigan is when garage doors announce every deferred repair. Torsion springs that were quiet in October snap with a bang, openers strain against ice-bonded seals, and remotes die while the wall button still works. This guide explains the most common cold-weather failure modes, what you can safely check, and when to stop and call a pro — without inventing statewide “average failure rates” or fake review scores.",
           "It complements our quick [garage door won't open in winter](/blog/garage-door-wont-open-winter-michigan/) checklist and the deeper [winter maintenance checklist](/blog/winter-garage-door-maintenance-checklist-michigan/). Use those for walkaround habits; use this page when something has already failed or is about to.",
-          "Michigan Garage Pros is a directory of local companies — not a contractor. We help you compare [repair](/garage-door-repair/), [springs](/broken-springs/), [openers](/garage-door-openers/), and [emergency](/emergency-service/) listings, then [request a free quote](/get-a-quote/).",
+          "Michigan Garage Pros is a directory of local companies — not a contractor. We help you compare [repair](/garage-door-repair/), [springs](/broken-springs/), [openers](/garage-door-openers/), and [emergency](/emergency-service/) listings, then [request a free quote](/get-a-quote/). Not sure which failure mode you are seeing? Start with the [interactive diagnoser](/diagnose/).",
         ],
       },
       {
