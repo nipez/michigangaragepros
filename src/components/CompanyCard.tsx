@@ -15,6 +15,8 @@ type CompanyCardProps = {
   reviewSummary?: ReviewSummary | null;
   /** True when the company has an approved, unexpired special. */
   hasSpecialOffer?: boolean;
+  /** Cached public responsiveness label for qualifying claimed companies. */
+  responseBadgeLabel?: string | null;
 };
 
 function CompactLiveRating({ summary }: { summary: ReviewSummary }) {
@@ -37,6 +39,7 @@ export function CompanyCard({
   compact = false,
   reviewSummary = null,
   hasSpecialOffer = false,
+  responseBadgeLabel = null,
 }: CompanyCardProps) {
   const resolvedQuoteHref =
     quoteHref ??
@@ -70,7 +73,7 @@ export function CompanyCard({
 
   return (
     <div className={`company-card h-full ${company.featured ? "is-featured" : ""}`}>
-      {company.featured || hasSpecialOffer ? (
+      {company.featured || hasSpecialOffer || responseBadgeLabel ? (
         <div className="mb-3.5 flex flex-wrap items-center gap-2">
           {company.featured ? (
             <>
@@ -81,6 +84,14 @@ export function CompanyCard({
           {hasSpecialOffer ? (
             <span className="rounded-md bg-[#FFF3D1] px-2 py-1 text-[11px] font-extrabold uppercase tracking-[0.5px] text-[#9A6B00]">
               Special offer
+            </span>
+          ) : null}
+          {responseBadgeLabel ? (
+            <span
+              className="rounded-md border border-[#B6D4FE] bg-[#EEF5FF] px-2 py-1 text-[11px] font-extrabold text-michigan-blue"
+              title="Based on how quickly this claimed pro responds to recent quote requests"
+            >
+              {responseBadgeLabel}
             </span>
           ) : null}
         </div>

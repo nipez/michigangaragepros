@@ -235,8 +235,10 @@ function resp(rate, medianHours) {
   return {
     windowDays: 90,
     sampleSize: 10,
+    respondedCount: 10,
     actedCount: 10,
     medianHoursToAction: medianHours,
+    responseRate: rate,
     actedWithin24hRate: rate,
     qualifiesForPublic: true,
   };

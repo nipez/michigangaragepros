@@ -3,6 +3,7 @@
 import type { Company } from "@/data/companies";
 import { useCompanyMedia } from "@/hooks/useCompanyMedia";
 import { useCompanyOffers } from "@/hooks/useCompanyOffers";
+import { useCompanyResponsivenessBadges } from "@/hooks/useCompanyResponsiveness";
 import { useCompanyReviewSummaries } from "@/hooks/useCompanyReviewSummaries";
 import { useCompanyTrust } from "@/hooks/useCompanyTrust";
 import { BeFeaturedCard, CompanyCard } from "./CompanyCard";
@@ -35,6 +36,7 @@ export function CompanyCardGrid({
   const media = useCompanyMedia(slugs);
   const trust = useCompanyTrust(slugs);
   const offers = useCompanyOffers(slugs);
+  const responseBadges = useCompanyResponsivenessBadges(slugs);
   const hasPaidFeatured = companies.some((c) => c.featured);
 
   return (
@@ -62,6 +64,7 @@ export function CompanyCardGrid({
             compact={compact}
             reviewSummary={summaries[c.slug] ?? null}
             hasSpecialOffer={liveOffers.length > 0}
+            responseBadgeLabel={responseBadges[c.slug]?.label ?? null}
             onQuoteClick={onQuoteClick ? () => onQuoteClick(c) : undefined}
             quoteHref={
               typeof quoteHref === "function" ? quoteHref(c) : quoteHref

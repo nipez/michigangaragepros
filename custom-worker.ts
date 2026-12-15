@@ -25,6 +25,9 @@ import {
   LEAD_PHOTO_RETENTION_DAYS,
 } from "./src/lib/lead-photos";
 import {
+  refreshResponsivenessSummaries,
+} from "./src/lib/responsiveness";
+import {
   WEEKLY_DIGEST_CRON,
   runWeeklyDigests,
 } from "./src/lib/weekly-digest";
@@ -54,7 +57,8 @@ export default {
           }
 
           // Hourly trigger shared by unanswered-fallback + homeowner check-in
-          // + lead photo retention cleanup (180-day window).
+          // + lead photo retention cleanup (180-day window) + responsiveness
+          // summary cache refresh.
           if (
             cron === UNANSWERED_LEAD_FALLBACK_CRON ||
             cron === HOMEOWNER_CHECKIN_CRON ||
@@ -78,6 +82,14 @@ export default {
               } catch (photoErr) {
                 console.error("lead photo cleanup failed", photoErr);
               }
+            }
+            try {
+              const result = await refreshResponsivenessSummaries(env.DB);
+              if (result.refreshed > 0 || result.errors > 0) {
+                console.log("responsiveness summary refresh", result);
+              }
+            } catch (respErr) {
+              console.error("responsiveness summary refresh failed", respErr);
             }
             return;
           }

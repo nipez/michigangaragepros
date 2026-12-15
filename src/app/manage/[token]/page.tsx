@@ -229,7 +229,9 @@ async function loadManagePage(token: string): Promise<LoadedManage | null> {
 
   let responsiveness: CompanyResponsivenessMetrics | null = null;
   try {
-    responsiveness = await getCompanyResponsiveness(db, company.slug);
+    responsiveness = await getCompanyResponsiveness(db, company.slug, {
+      preferLive: true,
+    });
   } catch (err) {
     // Responsiveness is additive (migration 0029) — never block the form.
     console.error("manage responsiveness load failed", err);

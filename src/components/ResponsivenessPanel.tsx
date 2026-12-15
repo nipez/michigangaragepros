@@ -1,5 +1,4 @@
 import {
-  RESPONSIVENESS_FAST_HOURS,
   RESPONSIVENESS_MIN_SAMPLE,
   RESPONSIVENESS_WINDOW_DAYS,
   manageResponsivenessNudge,
@@ -29,8 +28,10 @@ export function ResponsivenessPanel({
   variant = "manage",
 }: Props) {
   const badge = publicResponsivenessBadge(metrics);
-  const ratePct = Math.round(metrics.actedWithin24hRate * 100);
+  const ratePct = Math.round(metrics.responseRate * 100);
   const nudge = manageResponsivenessNudge(metrics);
+  const responded =
+    metrics.respondedCount ?? metrics.actedCount ?? 0;
 
   return (
     <div
@@ -46,14 +47,14 @@ export function ResponsivenessPanel({
         </div>
         <div className="text-[12px] text-muted">
           Last {RESPONSIVENESS_WINDOW_DAYS} days · min {RESPONSIVENESS_MIN_SAMPLE}{" "}
-          acted leads for public badge
+          responses for public badge
         </div>
       </div>
 
       <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
         <div className="rounded-[10px] border border-border bg-white px-3 py-2.5">
           <div className="text-[12px] font-semibold text-muted">
-            Median time to act
+            Median time to respond
           </div>
           <div className="mt-0.5 text-[20px] font-extrabold tabular-nums tracking-[-0.4px] text-navy">
             {formatHours(metrics.medianHoursToAction)}
@@ -61,10 +62,13 @@ export function ResponsivenessPanel({
         </div>
         <div className="rounded-[10px] border border-border bg-white px-3 py-2.5">
           <div className="text-[12px] font-semibold text-muted">
-            Acted within {RESPONSIVENESS_FAST_HOURS}h
+            Response rate
           </div>
           <div className="mt-0.5 text-[20px] font-extrabold tabular-nums tracking-[-0.4px] text-navy">
             {metrics.sampleSize === 0 ? "—" : `${ratePct}%`}
+          </div>
+          <div className="mt-0.5 text-[11px] text-muted">
+            Before unanswered fallback
           </div>
         </div>
         <div className="rounded-[10px] border border-border bg-white px-3 py-2.5">
@@ -72,7 +76,7 @@ export function ResponsivenessPanel({
             Recent leads
           </div>
           <div className="mt-0.5 text-[20px] font-extrabold tabular-nums tracking-[-0.4px] text-navy">
-            {metrics.actedCount}
+            {responded}
             <span className="text-[13px] font-bold text-muted">
               /{metrics.sampleSize}
             </span>
@@ -83,6 +87,12 @@ export function ResponsivenessPanel({
       {badge ? (
         <p className="mt-3 mb-0 text-[13px] leading-[1.5] text-success">
           Public badge: <span className="font-semibold">{badge.label}</span>
+          {badge.rateLabel && badge.rateLabel !== badge.label ? (
+            <>
+              {" "}
+              · <span className="font-semibold">{badge.rateLabel}</span>
+            </>
+          ) : null}
         </p>
       ) : null}
 

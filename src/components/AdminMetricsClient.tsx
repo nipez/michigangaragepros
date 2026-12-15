@@ -528,6 +528,75 @@ export function AdminMetricsClient({
           </section>
 
           <section className="mb-10">
+            <h2 className="mb-3 text-lg font-extrabold text-navy">
+              Pro responsiveness
+            </h2>
+            <p className="mb-3 text-[13px] text-muted">
+              Rolling 90-day cache (view, quote, decline, or message before
+              unanswered fallback). Public badges require ≥3 routed leads with
+              responses — never shows a negative label.
+            </p>
+            {report.responsiveness ? (
+              <>
+                <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <StatCard
+                    label="Overall median response"
+                    value={
+                      report.responsiveness.overallMedianHours != null
+                        ? `${Math.round(report.responsiveness.overallMedianHours * 10) / 10}h`
+                        : "—"
+                    }
+                  />
+                  <StatCard
+                    label="Avg response rate"
+                    value={
+                      report.responsiveness.overallResponseRate != null
+                        ? pct(report.responsiveness.overallResponseRate)
+                        : "—"
+                    }
+                  />
+                  <StatCard
+                    label="Companies with sample"
+                    value={report.responsiveness.companiesWithSample}
+                  />
+                  <StatCard
+                    label="Public badge qualified"
+                    value={report.responsiveness.companiesQualified}
+                  />
+                </div>
+                <SimpleTable
+                  title="Per-company responsiveness"
+                  headers={[
+                    "Company",
+                    "Median",
+                    "Rate",
+                    "n",
+                    "Public badge",
+                  ]}
+                  rows={report.responsiveness.companies.map((row) => [
+                    row.companyName,
+                    row.medianHoursToAction != null
+                      ? `${Math.round(row.medianHoursToAction * 10) / 10}h`
+                      : "—",
+                    pct(row.responseRate),
+                    String(row.sampleSize),
+                    row.publicLabel ??
+                      (row.qualifiesForPublic ? "—" : "Below threshold"),
+                  ])}
+                  empty="No cached responsiveness rows yet — hourly cron fills this after migration 0043."
+                />
+              </>
+            ) : (
+              <p className="text-[13px] text-muted">
+                Responsiveness summary unavailable
+                {report.unavailable.includes("company_responsiveness_summary")
+                  ? " (apply migration 0043 / wait for hourly refresh)."
+                  : "."}
+              </p>
+            )}
+          </section>
+
+          <section className="mb-10">
             <h2 className="mb-3 text-lg font-extrabold text-navy">Funnels</h2>
 
             <h3 className="mb-2 text-[15px] font-extrabold text-navy">

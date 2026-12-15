@@ -56,6 +56,10 @@ import {
 } from "@/lib/lead-quote-responses";
 import { loadRequestTrackerStats } from "@/lib/request-tracker";
 import { normalizeQuoteSourcePage } from "@/lib/quote-links";
+import {
+  loadResponsivenessMetricsReport,
+  type ResponsivenessMetricsReport,
+} from "@/lib/responsiveness";
 
 export const METRICS_WINDOW_OPTIONS = [7, 30, 90] as const;
 export type MetricsWindowDays = (typeof METRICS_WINDOW_OPTIONS)[number];
@@ -167,6 +171,8 @@ export type AdminMetricsReport = {
     previous: FunnelPeriodTotals;
   };
   supply: SupplyMetrics;
+  /** Claimed-pro responsiveness (cached 90-day window; migration 0043). */
+  responsiveness: ResponsivenessMetricsReport | null;
   /** Metrics that could not be computed from current schema/data. */
   unavailable: string[];
 };
@@ -894,8 +900,18 @@ export async function loadAdminMetricsReport(
   const days = normalizeMetricsWindowDays(windowDays);
   const bounds = metricsWindowBounds(days, endDay);
 
-  const [leads, supply, quote, claim, diagnose, compare, badge, offers, previous] =
-    await Promise.all([
+  const [
+    leads,
+    supply,
+    quote,
+    claim,
+    diagnose,
+    compare,
+    badge,
+    offers,
+    responsiveness,
+    previous,
+  ] = await Promise.all([
       loadLeadMetrics(
         db,
         bounds.startDay,
@@ -932,6 +948,10 @@ export async function loadAdminMetricsReport(
       }),
       loadOfferStatsReport(db, days).catch((err) => {
         console.error("admin metrics offer stats failed", err);
+        return null;
+      }),
+      loadResponsivenessMetricsReport(db).catch((err) => {
+        console.error("admin metrics responsiveness failed", err);
         return null;
       }),
       Promise.all([
@@ -995,6 +1015,7 @@ export async function loadAdminMetricsReport(
   if (!compare) unavailable.push("compare_funnel_daily");
   if (!badge) unavailable.push("badge_stats_daily");
   if (!offers) unavailable.push("offer_stats_daily");
+  if (!responsiveness) unavailable.push("company_responsiveness_summary");
 
   return {
     windowDays: days,
@@ -1022,6 +1043,7 @@ export async function loadAdminMetricsReport(
       },
     },
     supply,
+    responsiveness,
     unavailable,
   };
 }
