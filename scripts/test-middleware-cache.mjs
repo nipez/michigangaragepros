@@ -21,6 +21,10 @@ assert.equal(shouldStampDocumentCacheControl("/api", "GET"), false);
 assert.equal(shouldStampDocumentCacheControl("/request/abc/", "GET"), false);
 assert.equal(shouldStampPrivateNoStore("/request/abc/", "GET"), true);
 assert.equal(shouldStampPrivateNoStore("/request/", "GET"), true);
+assert.equal(shouldStampDocumentCacheControl("/admin/leads/", "GET"), false);
+assert.equal(shouldStampDocumentCacheControl("/admin", "GET"), false);
+assert.equal(shouldStampPrivateNoStore("/admin/leads/", "GET"), true);
+assert.equal(shouldStampPrivateNoStore("/admin/", "GET"), true);
 assert.equal(shouldStampPrivateNoStore("/companies/acme/", "GET"), false);
 assert.equal(
   shouldStampDocumentCacheControl("/api/badge/acme-doors/go/", "GET"),
@@ -74,5 +78,10 @@ const trackerRes = middleware(
 );
 assert.equal(trackerRes.headers.get("cache-control"), "private, no-store");
 assert.equal(trackerRes.headers.get("x-robots-tag"), "noindex, nofollow");
+
+// Admin pages: private no-store + noindex (cookie-gated; not document CDN cache).
+const adminRes = middleware(apexRequest("/admin/leads/"));
+assert.equal(adminRes.headers.get("cache-control"), "private, no-store");
+assert.equal(adminRes.headers.get("x-robots-tag"), "noindex, nofollow");
 
 console.log("test-middleware-cache: ok");
