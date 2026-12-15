@@ -2283,6 +2283,141 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: "garage-door-frame-jamb-repair-michigan",
+    title:
+      "Garage Door Frame & Jamb Repair in Michigan: Rotted, Hit, or Pulling Away",
+    description:
+      "What Michigan homeowners mean by garage door “frame” repair — wood jambs, header, brickmould, and stop molding — common rot and impact causes, safe self-checks, repair options, who to call, and how to prevent winter damage.",
+    date: "2026-12-15",
+    readMinutes: 11,
+    category: "Repair",
+    relatedServiceSlugs: [
+      "garage-door-repair",
+      "garage-door-installation",
+      "maintenance",
+      "emergency-service",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "When Search Console and homeowner calls say “garage door frame repair near me” or “garage door jamb replacement,” they rarely mean the steel door panels. They mean the wood (or wrapped) opening the door rides in: the side jambs, the header above the opening, the exterior brickmould or trim, and the stop molding that seals against the closed door. Soft, split, or shifting wood there is a different problem from a [broken spring](/blog/broken-garage-door-spring-signs/), an [off-track door](/blog/garage-door-off-track/), or a [dented panel](/blog/garage-door-dent-panel-repair-or-replace/) — and ignoring it can make those other failures more likely.",
+          "This guide stays on the frame, jambs, header, and trim. It does not rehash spring, roller, cable, panel, or seal pricing deep-dives already on the site; it links to those pages where the opening and the hardware meet. Michigan Garage Pros is a directory of local companies — not a contractor — so we help you compare [garage door repair](/garage-door-repair/), [installation](/garage-door-installation/), and [maintenance](/maintenance/) listings, then [request a free quote](/get-a-quote/). Not sure whether the wood or the door itself is failing? Start with the [interactive diagnoser](/diagnose/).",
+        ],
+      },
+      {
+        heading: "What the garage door “frame” actually is",
+        paragraphs: [
+          "On most Michigan homes the “frame” is a set of lumber bucks around the rough opening. The vertical pieces on the left and right are the jambs (sometimes called bucks). The horizontal member across the top is the header. Outside, brickmould or other exterior trim covers the joint between the jambs and the brick, siding, or masonry. Many openings also have PVC or aluminum jamb wrap — a cladding that sheds water while the structural wood stays underneath.",
+          "Stop molding (the vinyl or rubber weather seal nailed or screwed to the jambs and header) brushes the face of the closed door. It is part of the weather envelope, not the structural frame — but when the jamb bows or rot softens the wood, the stop no longer meets the door evenly. Seal types and when to replace them live in [garage door weatherstripping and bottom seals for Michigan winters](/blog/garage-door-weatherstripping-bottom-seal-michigan/); here the focus is the wood or wrap those seals attach to.",
+          "Track brackets, lag screws, and often the torsion-spring end bearing plates or center bracket anchor into the jambs and header. The opener’s header bracket and the vertical tracks depend on solid wood (or correctly engineered anchors) to hold alignment. When that wood is soft, split, or pulling away from the wall, lag screws loosen, tracks drift, and the door can bind, jump the rollers, or put uneven load on springs and cables. That is why frame damage is a safety issue, not just a paint problem.",
+        ],
+      },
+      {
+        heading: "Common Michigan causes of jamb and frame damage",
+        paragraphs: [
+          "Rot at the bottom of the jambs is the classic Michigan pattern. Snowmelt, road-salt slush, and freeze-thaw cycles soak the lower foot of untreated or poorly flashed wood. Once fibers soften, lag screws for the bottom track brackets lose bite and the stop molding pulls away from daylight gaps.",
+          "At the header, ice dams and overflowing gutters dump water onto the top of the opening. Repeated wetting plus poor exterior caulk can open the joint between brickmould and masonry, letting water behind the trim. Carpenter ants and other moisture-loving pests often follow soft wood rather than starting the problem alone — treat pest activity as a clue that the lumber is already wet.",
+          "Impact is the other big driver. Backing a bumper, trailer hitch, or snowblower into the jamb can split the wood, knock brickmould loose, or rack the track bracket. A settling garage slab or out-of-square older opening can leave the door rubbing one side while fasteners work loose over years. Loose or overdriven lag bolts from a past install accelerate the same failure when the wood was already marginal.",
+          "Cold snaps make binding worse on a compromised frame: ice in the tracks, a seal frozen to the slab, or a door that scrapes a bowed jamb all ask more of the opener and springs. For cold-weather failure modes that start with the door hardware rather than the wood, see [cold-weather garage door failures in Michigan](/blog/cold-weather-garage-door-failures-michigan/).",
+        ],
+      },
+      {
+        heading: "Symptoms and a simple self-check",
+        paragraphs: [
+          "Look for soft or crumbly wood at the bottom of either jamb when you press with a screwdriver tip or an awl — a gentle probe test, not demolition. Dark staining, peeling paint that never dries after storms, or wood that feels spongy under the stop molding are early rot clues. Gaps between the jamb and the drywall or masonry, brickmould that rocks when you touch it, and daylight around the stop when the door is closed all point to movement or decay.",
+          "Watch the door cycle once from a safe distance. Rubbing or scraping on one side, a track that looks tilted relative to the jamb, or lag screws that have backed out of the wood mean the opening is no longer holding hardware securely. A door that binds mid-travel on a soft jamb can also look a lot like roller or track trouble — compare notes with [rollers, cables, and hinges wear](/blog/garage-door-rollers-cables-hinges-wear/) and [garage door off track](/blog/garage-door-off-track/) so you do not order the wrong repair.",
+          "Photograph both jamb bottoms, the header underside, any pulled lag screws, and a driveway shot of gaps or impact scars. Those photos help a garage door tech or carpenter scope the job before anyone starts cutting lumber.",
+        ],
+      },
+      {
+        heading: "Safety: what not to touch — and when to stop using the door",
+        paragraphs: [
+          "Do not loosen, tighten, or remove torsion-spring end bearing plates, the center bearing bracket, cable drums, or other spring/cable hardware just because the wood behind them looks soft. Those parts store dangerous energy. The same rule as our spring and off-track guides applies: leave wound springs and cable work to trained technicians.",
+          "Stop using the opener if track brackets are pulling out of the jamb, the header feels soft under the opener or spring mounts, the door hangs crooked, cables look frayed, or you heard a bang. A door that still “works” on a rotten jamb can suddenly jump a roller or drop a cable when the last lag screw loses hold. If the door is stuck open overnight, treat it as a security problem and browse [emergency service](/emergency-service/) while you arrange a repair visit.",
+          "If only the exterior brickmould is loose and the door still travels square with solid-looking interior brackets, you can often leave the door closed and schedule a weekday inspection — but do not keep cycling a door that scrapes a soft jamb “to see if it gets worse.”",
+        ],
+      },
+      {
+        heading: "Repair options: from epoxy to full jamb replacement",
+        paragraphs: [
+          "Minor surface rot with sound wood behind it can sometimes be dried, treated with an epoxy consolidant or wood hardener, filled, and refinished — then flashed and sealed so water cannot restart the cycle. This only makes sense when structural fasteners still bite into solid material and a tech confirms the tracks will stay aligned.",
+          "A partial jamb splice (often called a Dutchman repair) cuts out the bad lower section and scarfs in new lumber matched to the opening. It is common when rot is concentrated at the bottom foot of the jambs while the upper jamb and header remain sound. Full jamb replacement rebuilds one or both sides when the damage runs higher, the wood is split from impact, or previous patches have failed.",
+          "Header and structural issues — cracked headers, openings that are badly out of square, or load-bearing concerns after settlement — may need a carpenter or general contractor, not only a garage door company. Ask who owns framing vs door rehang before work starts so spring and track hardware are reinstalled on solid backing.",
+          "PVC or aluminum jamb wrap (and refreshed brickmould or exterior trim) is often worth doing with the wood repair. Wrap will not fix a soft structural jamb by itself, but it sheds salt slush and snowmelt that destroyed the old lumber. Plan to replace stop molding and related weatherseal at the same time so the new wood is not left with gaps; details on seal profiles are in the [weatherstripping guide](/blog/garage-door-weatherstripping-bottom-seal-michigan/).",
+          "If the door itself is also failing — rusted sections, a [broken top panel](/blog/broken-top-garage-door-panel/), or an opening that will never seal — compare frame repair alone with a coordinated new door on rebuilt jambs using [repair vs replace a garage door in Michigan](/blog/repair-vs-replace-garage-door-michigan/) and the [installation](/garage-door-installation/) service pages.",
+        ],
+      },
+      {
+        heading: "Who to call: garage door company, carpenter, or both",
+        paragraphs: [
+          "Call a garage door company first when tracks, rollers, springs, or the opener are already binding or when lag screws are pulling from the jamb — they can make the door safe, diagnose whether the opening caused the hardware failure, and often replace jamb sections they routinely work around. Call a carpenter or experienced handyman first when the door still travels fine but brickmould, exterior trim, or non-structural rot is mainly a building envelope issue — then have a door tech verify alignment before you close out the job.",
+          "Use both when the header or rough opening needs structural reframing and the door must be removed, stored, and rehung with new springs or tracks. Ask every bidder: Will you replace or splice jamb lumber? Is wrap included? Who reinstalls track brackets and tests balance? Who handles exterior caulk and brickmould? Will stop molding be new? Get that scope in writing with photos.",
+          "Shortlist directory coverage on [Detroit garage door repair](/cities/detroit/garage-door-repair/), [Grand Rapids garage door repair](/cities/grand-rapids/garage-door-repair/), and [Lansing garage door repair](/cities/lansing/garage-door-repair/), or browse statewide [repair](/garage-door-repair/) and [maintenance](/maintenance/) listings. Or [request a free quote](/get-a-quote/) with ZIP, photos of the soft wood and any pulled lags, and whether the door currently binds.",
+        ],
+      },
+      {
+        heading: "Cost drivers (planning language only — no invented jamb prices)",
+        paragraphs: [
+          "This directory does not publish a dedicated “garage door jamb replacement cost” table. Treat any internet “average” for frame or jamb work with caution unless it is a written local bid for your opening. What moves the invoice is usually clear: how much lumber must be replaced (patch vs splice vs full jambs vs header), whether the door must come down for safe access, whether tracks and brackets need rehanging or replacement, whether PVC/aluminum wrap and new brickmould are included, exterior finish and flashing details, single vs double width, and winter or emergency timing.",
+          "Use the site’s existing guides for related line items only — not as a fake jamb price list. General repair framing and service/diagnosis context: [/cost/garage-door-repair/](/cost/garage-door-repair/) and [garage door repair cost in Michigan](/blog/garage-door-repair-cost-michigan/). If the quote leans toward a new door on repaired bucks, residential installation planning bands live on [/cost/garage-door-installation/](/cost/garage-door-installation/). Seal and stop-molding visits are discussed qualitatively in the [weatherstripping guide](/blog/garage-door-weatherstripping-bottom-seal-michigan/).",
+          "Ask for itemized scopes: lumber/labor for jambs, wrap/trim, door rehang, hardware, seals, and disposal. Compare at least two written estimates with the same photos so you are not mixing a cosmetics-only trim bid with a structural splice plus door rehang.",
+        ],
+      },
+      {
+        heading: "Prevention for Michigan winters",
+        paragraphs: [
+          "Keep snow, ice, and salt slush from sitting against the bottom of the jambs. After storms, clear the threshold and the first few inches of the exterior trim so meltwater is not wicked into end grain. Maintain gutters and downspouts so the header is not a waterfall every thaw.",
+          "Caulk and flash exterior brickmould joints before fall freeze-thaw. If you still have bare wood jambs in a salt-heavy corridor, ask about wrap or a moisture-resistant repair the next time the door is serviced. Replace flattened stop molding so wind-driven rain is not forced into the jamb face — again, see the [weatherstripping](/blog/garage-door-weatherstripping-bottom-seal-michigan/) and [winter maintenance checklist](/blog/winter-garage-door-maintenance-checklist-michigan/) for seal habits without duplicating those full checklists here.",
+          "Teach household drivers to give the opening clearance when backing out with trailers or roof racks. One impact can turn a stable jamb into a split that tracks cannot trust. A quick fall walkaround for soft wood and loose lags pairs well with the [fall maintenance checklist](/blog/fall-garage-door-maintenance-checklist-michigan/).",
+        ],
+      },
+      {
+        heading: "Find local help in Michigan",
+        paragraphs: [
+          "Compare [garage door repair](/garage-door-repair/) companies that serve your ZIP, and include [installation](/garage-door-installation/) listings if the opening rebuild is tied to a new door. City examples: [Detroit repair](/cities/detroit/garage-door-repair/), [Grand Rapids repair](/cities/grand-rapids/garage-door-repair/), and [Lansing repair](/cities/lansing/garage-door-repair/).",
+          "Send clear photos of both jamb bottoms, the header, pulled fasteners, and any impact damage. Note whether the door rubs, whether you see daylight at the stop, and whether springs or tracks already look wrong. For related hardware symptoms after the frame is sorted, keep [off-track](/blog/garage-door-off-track/), [rollers and cables](/blog/garage-door-rollers-cables-hinges-wear/), and [cold-weather failures](/blog/cold-weather-garage-door-failures-michigan/) handy — or [request a free quote](/get-a-quote/) once with your ZIP and photos.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "What is a garage door frame or jamb?",
+        answer:
+          "Homeowners usually mean the wood (or wrapped) sides and top of the opening — jambs and header — plus exterior brickmould/trim and the stop molding that seals against the door. It is not the steel door panels. Track brackets and much of the spring/opener hardware lag into that lumber, so soft wood becomes a safety issue.",
+      },
+      {
+        question: "Why do garage door jambs rot so often in Michigan?",
+        answer:
+          "Snowmelt, road-salt slush, and freeze-thaw wet the bottom of the jambs; ice dams and gutter overflow wet the header and brickmould. Untreated or poorly flashed wood softens, lag screws lose hold, and stop molding pulls away. Impact from vehicles and settling slabs add splits and gaps.",
+      },
+      {
+        question: "How can I tell if my garage door jamb needs repair?",
+        answer:
+          "Probe gently for soft wood at the jamb bottoms, look for gaps, peeling paint that stays wet, daylight around the stop, rubbing during travel, and track bracket lag screws backing out. Photograph what you find and stop using the door if brackets are pulling free or the door hangs crooked.",
+      },
+      {
+        question: "Is it safe to keep using a garage door with a damaged frame?",
+        answer:
+          "Not if track or spring/opener anchors are in soft wood, the door binds or hangs crooked, or fasteners are pulling out. Continued use can throw the door off track or overload cables and springs. Leave torsion and cable hardware alone and call a pro.",
+      },
+      {
+        question: "Can a garage door company repair jambs, or do I need a carpenter?",
+        answer:
+          "Many garage door companies splice or replace jambs when tracks and door hardware are involved. Carpenters or handymen may own exterior trim and non-structural woodwork. Structural header or rough-opening reframing often needs both trades coordinated so the door is rehung on solid backing.",
+      },
+      {
+        question: "How much does garage door jamb or frame repair cost in Michigan?",
+        answer:
+          "This site does not publish a dedicated jamb-replacement price table. Cost depends on patch vs full jambs vs header work, whether the door must be removed, wrap/trim, rehanging hardware, seals, door width, and timing. Use /cost/garage-door-repair/ and /cost/garage-door-installation/ only for related planning context, then get itemized local written estimates.",
+      },
+      {
+        question: "How do I prevent garage door frame rot through a Michigan winter?",
+        answer:
+          "Clear salt slush from the jamb bottoms, keep gutters working above the header, maintain exterior caulk and flashing, replace failed stop molding, and consider PVC or aluminum wrap when repairing bare wood. Avoid hitting the jambs when backing out, and check for soft wood before hard freeze-thaw season.",
+      },
+    ],
+  },
 ];
 
 
