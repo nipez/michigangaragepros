@@ -1,26 +1,96 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import {
-  getCompanyResponsiveness,
+  loadResponsivenessBySlugs,
   publicResponsivenessBadge,
+  type PublicResponsivenessBadge,
 } from "@/lib/responsiveness";
 
 export const runtime = "nodejs";
 
+function parseSlugs(raw: string | null): string[] {
+  if (!raw?.trim()) return [];
+  return [
+    ...new Set(
+      raw
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    ),
+  ].slice(0, 80);
+}
+
+function badgePayload(badge: PublicResponsivenessBadge | null) {
+  if (!badge) return null;
+  return {
+    label: badge.label,
+    withinHours: badge.withinHours,
+    rateLabel: badge.rateLabel,
+    responseRate: badge.responseRate,
+  };
+}
+
 /**
- * Public responsiveness badge for a company profile.
- * Returns { badge: null } when unclaimed / low sample / no signal —
- * never negative copy. Lightweight so profile HTML stays static.
+ * Public responsiveness badge(s) for company profiles / listing cards.
+ * Reads the cached summary table when fresh (migration 0043); never returns
+ * negative copy. Supports ?slug= or batch ?slugs=a,b,c.
  */
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const slug = (searchParams.get("slug") ?? "").trim();
-  if (!slug) {
-    return NextResponse.json({ error: "Missing slug" }, { status: 400 });
-  }
+  const slugs = parseSlugs(searchParams.get("slugs"));
+  const cacheHeaders = {
+    "Cache-Control": "public, max-age=120, stale-while-revalidate=600",
+  };
 
   try {
     const db = await getDb();
+
+    if (slugs.length > 0) {
+      const claimedRows = await db
+        .prepare(
+          `SELECT slug, claimed
+           FROM companies
+           WHERE slug IN (${slugs.map(() => "?").join(",")})`,
+        )
+        .bind(...slugs)
+        .all<{ slug: string; claimed: number }>();
+
+      const claimed = new Set(
+        (claimedRows.results ?? [])
+          .filter((r) => r.claimed)
+          .map((r) => r.slug.trim()),
+      );
+
+      const metricsBySlug = await loadResponsivenessBySlugs(
+        db,
+        [...claimed],
+      );
+
+      const badges: Record<
+        string,
+        ReturnType<typeof badgePayload>
+      > = {};
+      for (const s of slugs) {
+        if (!claimed.has(s)) {
+          badges[s] = null;
+          continue;
+        }
+        badges[s] = badgePayload(
+          publicResponsivenessBadge(metricsBySlug[s]!),
+        );
+      }
+
+      return NextResponse.json({ badges }, { headers: cacheHeaders });
+    }
+
+    if (!slug) {
+      return NextResponse.json(
+        { error: "Missing slug or slugs" },
+        { status: 400 },
+      );
+    }
+
     const claimed = await db
       .prepare(`SELECT claimed FROM companies WHERE slug = ? LIMIT 1`)
       .bind(slug)
@@ -29,34 +99,24 @@ export async function GET(request: Request) {
     if (!claimed || !claimed.claimed) {
       return NextResponse.json(
         { slug, badge: null },
-        {
-          headers: {
-            "Cache-Control": "public, max-age=60, stale-while-revalidate=300",
-          },
-        },
+        { headers: cacheHeaders },
       );
     }
 
-    const metrics = await getCompanyResponsiveness(db, slug);
-    const badge = publicResponsivenessBadge(metrics);
+    const metricsBySlug = await loadResponsivenessBySlugs(db, [slug]);
+    const badge = publicResponsivenessBadge(metricsBySlug[slug]!);
     return NextResponse.json(
       {
         slug,
-        badge: badge
-          ? {
-              label: badge.label,
-              withinHours: badge.withinHours,
-            }
-          : null,
+        badge: badgePayload(badge),
       },
-      {
-        headers: {
-          "Cache-Control": "public, max-age=60, stale-while-revalidate=300",
-        },
-      },
+      { headers: cacheHeaders },
     );
   } catch (err) {
     console.error("companies responsiveness GET failed", err);
+    if (slugs.length > 0) {
+      return NextResponse.json({ badges: {} });
+    }
     return NextResponse.json({ slug, badge: null });
   }
 }

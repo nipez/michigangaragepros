@@ -509,6 +509,28 @@ async function insertMessage(
     .bind(input.sender, thread.id)
     .run();
 
+  // Company messages count as a first pro action for responsiveness +
+  // unanswered-lead fallback (idempotent COALESCE).
+  if (input.sender === "company") {
+    try {
+      await env.DB.prepare(
+        `UPDATE lead_routings
+         SET first_acted_at = COALESCE(first_acted_at, datetime('now')),
+             first_viewed_at = COALESCE(first_viewed_at, datetime('now')),
+             status_updated_at = COALESCE(status_updated_at, datetime('now')),
+             company_status = CASE
+               WHEN COALESCE(company_status, 'new') = 'new' THEN 'contacted'
+               ELSE company_status
+             END
+         WHERE id = ? AND company_slug = ?`,
+      )
+        .bind(input.routingId, input.companySlug)
+        .run();
+    } catch (err) {
+      console.error("lead-message stamp first_acted_at failed", err);
+    }
+  }
+
   const message: LeadMessage = {
     id: messageId,
     threadId: thread.id,

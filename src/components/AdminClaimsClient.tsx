@@ -47,8 +47,10 @@ type ClaimRow = {
   responsiveness: {
     sampleSize: number;
     actedCount: number;
+    respondedCount?: number;
     medianHoursToAction: number | null;
     actedWithin24hRate: number;
+    responseRate?: number;
     qualifiesForPublic: boolean;
     summary: string;
     publicLabel: string | null;
