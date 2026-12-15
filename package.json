@@ -5,7 +5,7 @@
   "description": "Michigan Garage Pros marketplace website",
   "scripts": {
     "dev": "next dev",
-    "build": "npm run seo:generate && next build",
+    "build": "npm run seo:generate && next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "test:listing-stats": "npx tsx scripts/test-listing-stats.mjs",
