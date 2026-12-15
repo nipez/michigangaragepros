@@ -2301,7 +2301,7 @@ export const BLOG_POSTS: BlogPost[] = [
     sections: [
       {
         paragraphs: [
-          "When Search Console and homeowner calls say “garage door frame repair near me” or “garage door jamb replacement,” they rarely mean the steel door panels. They mean the wood (or wrapped) opening the door rides in: the side jambs, the header above the opening, the exterior brickmould or trim, and the stop molding that seals against the closed door. Soft, split, or shifting wood there is a different problem from a [broken spring](/blog/broken-garage-door-spring-signs/), an [off-track door](/blog/garage-door-off-track/), or a [dented panel](/blog/garage-door-dent-panel-repair-or-replace/) — and ignoring it can make those other failures more likely.",
+          "When homeowners look up “garage door frame repair near me” or “garage door jamb replacement,” they rarely mean the steel door panels. They mean the wood (or wrapped) opening the door rides in: the side jambs, the header above the opening, the exterior brickmould or trim, and the stop molding that seals against the closed door. Soft, split, or shifting wood there is a different problem from a [broken spring](/blog/broken-garage-door-spring-signs/), an [off-track door](/blog/garage-door-off-track/), or a [dented panel](/blog/garage-door-dent-panel-repair-or-replace/) — and ignoring it can make those other failures more likely.",
           "This guide stays on the frame, jambs, header, and trim. It does not rehash spring, roller, cable, panel, or seal pricing deep-dives already on the site; it links to those pages where the opening and the hardware meet. Michigan Garage Pros is a directory of local companies — not a contractor — so we help you compare [garage door repair](/garage-door-repair/), [installation](/garage-door-installation/), and [maintenance](/maintenance/) listings, then [request a free quote](/get-a-quote/). Not sure whether the wood or the door itself is failing? Start with the [interactive diagnoser](/diagnose/).",
         ],
       },
@@ -2409,7 +2409,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         question: "How much does garage door jamb or frame repair cost in Michigan?",
         answer:
-          "This site does not publish a dedicated jamb-replacement price table. Cost depends on patch vs full jambs vs header work, whether the door must be removed, wrap/trim, rehanging hardware, seals, door width, and timing. Use /cost/garage-door-repair/ and /cost/garage-door-installation/ only for related planning context, then get itemized local written estimates.",
+          "This site does not publish a dedicated jamb-replacement price table. Cost depends on patch vs full jambs vs header work, whether the door must be removed, wrap/trim, rehanging hardware, seals, door width, and timing. Use the [garage door repair cost guide](/cost/garage-door-repair/) and [garage door installation cost guide](/cost/garage-door-installation/) only for related planning context, then get itemized local written estimates.",
       },
       {
         question: "How do I prevent garage door frame rot through a Michigan winter?",

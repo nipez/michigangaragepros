@@ -287,7 +287,7 @@ export function BlogPostPage({ post }: { post: BlogPost }) {
                           {f.question}
                         </summary>
                         <p className="mt-2.5 mb-0 text-[14.5px] leading-[1.65] text-muted text-pretty">
-                          {f.answer}
+                          <LinkedText text={f.answer} />
                         </p>
                       </details>
                     ))}
