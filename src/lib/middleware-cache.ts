@@ -19,15 +19,19 @@ export function shouldStampDocumentCacheControl(
   if (path === "/api" || path.startsWith("/api/")) return false;
   // Private homeowner tracker — page/API set private, no-store.
   if (path === "/request" || path.startsWith("/request/")) return false;
+  // Admin HTML is cookie-gated — never edge-cache.
+  if (path === "/admin" || path.startsWith("/admin/")) return false;
   return true;
 }
 
-/** Private tracker HTML should get private no-store + noindex from middleware. */
+/** Private tracker / admin HTML should get private no-store + noindex from middleware. */
 export function shouldStampPrivateNoStore(
   pathname: string,
   method: string,
 ): boolean {
   if (method !== "GET" && method !== "HEAD") return false;
   const path = pathname.startsWith("/") ? pathname : `/${pathname}`;
-  return path === "/request" || path.startsWith("/request/");
+  if (path === "/request" || path.startsWith("/request/")) return true;
+  if (path === "/admin" || path.startsWith("/admin/")) return true;
+  return false;
 }

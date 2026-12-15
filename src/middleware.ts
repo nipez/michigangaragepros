@@ -70,7 +70,8 @@ export function middleware(request: NextRequest) {
 
   // Document responses: short CDN cache so SEO deploys are not trapped for a year.
   // Static assets under /_next/ and public files are not matched below.
-  // /api/* is excluded — see shouldStampDocumentCacheControl.
+  // /api/* and /admin/* are excluded — see shouldStampDocumentCacheControl /
+  // shouldStampPrivateNoStore.
   const response = NextResponse.next();
   response.headers.set(
     "Strict-Transport-Security",
