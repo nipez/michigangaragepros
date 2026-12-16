@@ -23,6 +23,11 @@ import {
   loadResponsivenessBySlugs,
   type CompanyResponsivenessMetrics,
 } from "@/lib/responsiveness";
+import {
+  isUrgentLeadTiming,
+  loadAvailableTodayBySlugs,
+  type CompanyAvailableToday,
+} from "@/lib/available-today";
 
 /** Max claimed companies notified for an open (no company_slug) lead. */
 export const AREA_ROUTE_CAP = 3;
@@ -42,6 +47,8 @@ export type LeadRouteRecipient = {
   companyName: string;
   email: string;
   reason: LeadRouteReason;
+  /** True when this company had live available-today at routing time. */
+  availableToday?: boolean;
 };
 
 /** Candidate row used by pure ranking helpers (also useful in tests). */
@@ -65,6 +72,12 @@ export type AreaRouteCandidate = {
    * service. Missing or low-sample ⇒ neutral (does not beat measured peers).
    */
   responsiveness?: CompanyResponsivenessMetrics | null;
+  /**
+   * Live same-day / emergency capacity (claimed + until > now). Used as a
+   * soft boost for urgent leads after Featured / home / service, before
+   * the responsiveness tiebreak.
+   */
+  availableToday?: boolean;
 };
 
 type ClaimedCompanyQueryRow = {
@@ -209,7 +222,7 @@ export function isFeaturedLeadPriority(
 /**
  * Deterministic ranking among area candidates.
  * Featured (healthy sub + plan covers) → home-city → service match →
- * responsiveness tiebreak → name.
+ * available-today (urgent leads only) → responsiveness tiebreak → name.
  * Soft service filter: prefer service matches when any exist; otherwise keep all.
  * Cap of AREA_ROUTE_CAP (default 3). Never includes blank emails (caller filters).
  * Never demotes Featured below non-Featured.
@@ -223,6 +236,11 @@ export function rankAreaRouteCandidates(
     excludeSlug?: string | null;
     /** Prefer over excludeSlug when excluding many already-routed companies. */
     excludeSlugs?: ReadonlySet<string> | readonly string[] | null;
+    /**
+     * When true (urgent / Today-Emergency timing), prefer candidates with
+     * live available-today after Featured / home / service.
+     */
+    preferAvailableToday?: boolean;
   },
 ): AreaRouteCandidate[] {
   const cap = options.cap ?? AREA_ROUTE_CAP;
@@ -258,6 +276,8 @@ export function rankAreaRouteCandidates(
   const withService = eligible.filter((c) => c.serviceMatch);
   const pool = withService.length > 0 ? withService : eligible;
 
+  const preferAvailableToday = Boolean(options.preferAvailableToday);
+
   const sorted = [...pool].sort((a, b) => {
     const aFeat = isFeaturedLeadPriority(a, leadCitySlug, leadCity) ? 1 : 0;
     const bFeat = isFeaturedLeadPriority(b, leadCitySlug, leadCity) ? 1 : 0;
@@ -270,6 +290,12 @@ export function rankAreaRouteCandidates(
     const aSvc = a.serviceMatch ? 1 : 0;
     const bSvc = b.serviceMatch ? 1 : 0;
     if (aSvc !== bSvc) return bSvc - aSvc;
+
+    if (preferAvailableToday) {
+      const aAvail = a.availableToday ? 1 : 0;
+      const bAvail = b.availableToday ? 1 : 0;
+      if (aAvail !== bAvail) return bAvail - aAvail;
+    }
 
     const resp = compareResponsivenessTiebreak(
       a.responsiveness,
@@ -472,6 +498,9 @@ export async function findAreaRouteRecipients(
     service?: string | null;
     /** Override reason stamped on returned recipients (default "area"). */
     reason?: LeadRouteReason;
+    /** Prefer available-today claimed pros (urgent timing). */
+    preferAvailableToday?: boolean;
+    timing?: string | null;
   },
 ): Promise<LeadRouteRecipient[]> {
   const cap = options?.cap ?? AREA_ROUTE_CAP;
@@ -479,6 +508,8 @@ export async function findAreaRouteRecipients(
   const excludeSlugs = options?.excludeSlugs ?? null;
   const service = options?.service?.trim() || null;
   const reason = options?.reason ?? "area";
+  const preferAvailableToday =
+    options?.preferAvailableToday ?? isUrgentLeadTiming(options?.timing);
   const normalized =
     normalizeZip(zip) ?? zip.trim().replace(/\D/g, "").slice(0, 5);
   if (!normalized || normalized.length < 3) return [];
@@ -505,6 +536,7 @@ export async function findAreaRouteRecipients(
     cap,
     excludeSlug,
     excludeSlugs,
+    preferAvailableToday,
   });
 
   // Metro / nearby fallback when same-city claimed coverage is thin.
@@ -526,6 +558,7 @@ export async function findAreaRouteRecipients(
       cap,
       excludeSlug,
       excludeSlugs,
+      preferAvailableToday,
     });
   }
 
@@ -535,6 +568,7 @@ export async function findAreaRouteRecipients(
     companyName: c.companyName,
     email: c.email,
     reason,
+    availableToday: Boolean(c.availableToday),
   }));
 }
 
@@ -657,6 +691,23 @@ async function queryAreaCandidates(
     }
   }
 
+  // Attach live available-today for urgent-lead preference (best-effort).
+  if (filtered.length > 0) {
+    try {
+      const availBySlug = await loadAvailableTodayBySlugs(
+        db,
+        filtered.map((c) => c.companySlug),
+      );
+      for (const c of filtered) {
+        const avail: CompanyAvailableToday | undefined =
+          availBySlug[c.companySlug];
+        c.availableToday = Boolean(avail?.active);
+      }
+    } catch (err) {
+      console.error("lead-routing available-today load failed", err);
+    }
+  }
+
   return filtered;
 }
 
@@ -701,8 +752,11 @@ export async function resolveLeadRecipients(
     /** Homeowner compare shortlist (up to 3). Preferred when claimed+eligible. */
     compareSlugs?: readonly string[] | null;
     service?: string | null;
+    /** Quote urgency — when urgent, prefer available-today claimed pros. */
+    timing?: string | null;
   },
 ): Promise<LeadRouteRecipient[]> {
+  const preferAvailableToday = isUrgentLeadTiming(lead.timing);
   const compareSlugs = (lead.compareSlugs ?? [])
     .map((s) => s.trim())
     .filter(Boolean);
@@ -726,6 +780,21 @@ export async function resolveLeadRecipients(
       if (direct) preferred.push(direct);
     }
 
+    // Stamp available-today on shortlist recipients (best-effort).
+    if (preferred.length > 0) {
+      try {
+        const avail = await loadAvailableTodayBySlugs(
+          db,
+          preferred.map((r) => r.companySlug),
+        );
+        for (const r of preferred) {
+          r.availableToday = Boolean(avail[r.companySlug]?.active);
+        }
+      } catch (err) {
+        console.error("lead-routing shortlist available-today failed", err);
+      }
+    }
+
     if (preferred.length >= AREA_ROUTE_CAP) {
       return preferred.slice(0, AREA_ROUTE_CAP);
     }
@@ -735,6 +804,8 @@ export async function resolveLeadRecipients(
       cap: AREA_ROUTE_CAP,
       excludeSlugs,
       service: lead.service,
+      preferAvailableToday,
+      timing: lead.timing,
     });
     return mergeShortlistPreferredRecipients({
       preferred,
@@ -750,16 +821,30 @@ export async function resolveLeadRecipients(
       zip: lead.zip,
       service: lead.service,
     });
-    if (direct) return [direct];
+    if (direct) {
+      try {
+        const avail = await loadAvailableTodayBySlugs(db, [companySlug]);
+        direct.availableToday = Boolean(avail[companySlug]?.active);
+      } catch (err) {
+        console.error("lead-routing direct available-today failed", err);
+      }
+      return [direct];
+    }
     // Targeted company unclaimed / no email / paused / out of prefs: fall
     // through to area matches, excluding the target so we don't double-count.
     return findAreaRouteRecipients(db, lead.zip, {
       excludeSlug: companySlug,
       service: lead.service,
+      preferAvailableToday,
+      timing: lead.timing,
     });
   }
 
-  return findAreaRouteRecipients(db, lead.zip, { service: lead.service });
+  return findAreaRouteRecipients(db, lead.zip, {
+    service: lead.service,
+    preferAvailableToday,
+    timing: lead.timing,
+  });
 }
 
 /**
@@ -889,12 +974,21 @@ export async function persistLeadRouting(
     };
   }
 
+  const routedAvailableToday = recipients.some((r) => r.availableToday) ? 1 : 0;
+
   const statements = [
     db
       .prepare(
-        `UPDATE leads SET routed_at = ?, routed_to = ? WHERE id = ?`,
+        `UPDATE leads
+         SET routed_at = ?,
+             routed_to = ?,
+             routed_available_today = CASE
+               WHEN COALESCE(routed_available_today, 0) = 1 THEN 1
+               ELSE ?
+             END
+         WHERE id = ?`,
       )
-      .bind(routedAt, summary || null, leadId),
+      .bind(routedAt, summary || null, routedAvailableToday, leadId),
   ];
 
   for (const r of fresh) {
@@ -916,7 +1010,39 @@ export async function persistLeadRouting(
     );
   }
 
-  await db.batch(statements);
+  try {
+    await db.batch(statements);
+  } catch (err) {
+    // Migration 0044 may not be applied yet — fall back without the stamp.
+    const message = err instanceof Error ? err.message : String(err);
+    if (!/routed_available_today/i.test(message)) throw err;
+    console.error(
+      "lead-routing routed_available_today missing; falling back",
+      err,
+    );
+    const fallback = [
+      db
+        .prepare(`UPDATE leads SET routed_at = ?, routed_to = ? WHERE id = ?`)
+        .bind(routedAt, summary || null, leadId),
+      ...fresh.map((r) =>
+        db
+          .prepare(
+            `INSERT OR IGNORE INTO lead_routings
+               (lead_id, company_id, company_slug, email, reason, emailed)
+             VALUES (?, ?, ?, ?, ?, ?)`,
+          )
+          .bind(
+            leadId,
+            r.companyId,
+            r.companySlug,
+            r.email,
+            r.reason,
+            r.emailed ? 1 : 0,
+          ),
+      ),
+    ];
+    await db.batch(fallback);
+  }
   // Best-effort performance counters — never fail routing on stats errors.
   for (const r of fresh) {
     bumpListingStatSafe(db, r.companySlug, "leads_routed");

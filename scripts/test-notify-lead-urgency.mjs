@@ -59,6 +59,21 @@ const flexible = formatCompanyLeadNotify({
 assert.match(flexible.text, /Urgency: Flexible/);
 assert.doesNotMatch(flexible.text, /marked the job as urgent/);
 
+const withAvail = formatCompanyLeadNotify({
+  id: 45,
+  companyName: "Acme Doors",
+  service: "Broken Spring",
+  issue: "Door won't open",
+  zip: "48201",
+  name: "Pat",
+  timing: "Today / Emergency",
+  reason: "area",
+  availableTodayEnableUrl:
+    "https://michigangaragepros.com/api/manage/abc/available-today/?action=enable",
+});
+assert.match(withAvail.text, /Mark yourself available|same-day/i);
+assert.match(withAvail.html ?? "", /Mark available today/);
+
 const withPhotos = formatCompanyLeadNotify({
   id: 44,
   companyName: "Acme Doors",

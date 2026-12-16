@@ -22,6 +22,7 @@ import {
   isCityServiceRoutable,
 } from "@/lib/indexability";
 import { CompareAddButton } from "./CompareAddButton";
+import { CompanyAvailableTodayBadge } from "./CompanyAvailableTodayBadge";
 import { CompanyClaimBadge } from "./CompanyClaimBadge";
 import { CompanyClaimPrompt } from "./CompanyClaimPrompt";
 import { CompanyResponseBadge } from "./CompanyResponseBadge";
@@ -205,6 +206,7 @@ export function CompanyProfilePage({ company: seed }: { company: Company }) {
                     <span className="featured-badge">Featured Pro</span>
                   )}
                   <CompanyClaimBadge companySlug={company.slug} />
+                  <CompanyAvailableTodayBadge companySlug={company.slug} />
                   <CompanyResponseBadge companySlug={company.slug} />
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-[15px]">

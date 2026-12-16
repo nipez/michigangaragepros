@@ -21,6 +21,10 @@ import {
   utcDay,
   type ListingStatTotals,
 } from "@/lib/listing-stats";
+import {
+  availableTodayEnableUrl,
+  availableTodayManageAnchorUrl,
+} from "@/lib/available-today";
 import { manageUrl } from "@/lib/listing-manage";
 
 /** Monday 9:00 AM Eastern Standard ≈ 14:00 UTC (10:00 AM EDT). */
@@ -228,6 +232,10 @@ export function formatWeeklyDigestNotify(digest: CompanyDigest): DigestPayload {
     digest.managePageUrl,
     "",
     "Lead inbox is on the same page (scroll to Leads).",
+    "",
+    "Have same-day / emergency capacity today? Mark yourself available (auto-expires):",
+    availableTodayEnableUrl(company.manageToken),
+    `Or manage details: ${availableTodayManageAnchorUrl(company.manageToken)}`,
   );
 
   if (!company.featured) {
@@ -283,6 +291,7 @@ export function formatWeeklyDigestNotify(digest: CompanyDigest): DigestPayload {
     `<ul>${metricHtml}</ul>`,
     completenessHtml,
     `<p><a href="${escapeHtml(digest.managePageUrl)}">Open your manage page</a> to update your listing, reply to reviews, and work your <strong>lead inbox</strong>.</p>`,
+    `<p>Have same-day / emergency capacity today? <a href="${escapeHtml(availableTodayEnableUrl(company.manageToken))}">Mark yourself available</a> (auto-expires end of day) · <a href="${escapeHtml(availableTodayManageAnchorUrl(company.manageToken))}">manage details</a>.</p>`,
     featuredHtml,
     `<p style="color:#666;font-size:13px">To stop these weekly emails, <a href="${escapeHtml(digest.unsubscribeUrl)}">unsubscribe</a>.</p>`,
     `<p>— Michigan Garage Pros<br/><a href="${escapeHtml(SITE_URL)}">${escapeHtml(SITE_URL)}</a></p>`,

@@ -57,6 +57,10 @@ import {
 import { loadRequestTrackerStats } from "@/lib/request-tracker";
 import { normalizeQuoteSourcePage } from "@/lib/quote-links";
 import {
+  loadAvailableTodayMetrics,
+  type AvailableTodayMetrics,
+} from "@/lib/available-today";
+import {
   loadResponsivenessMetricsReport,
   type ResponsivenessMetricsReport,
 } from "@/lib/responsiveness";
@@ -173,6 +177,8 @@ export type AdminMetricsReport = {
   supply: SupplyMetrics;
   /** Claimed-pro responsiveness (cached 90-day window; migration 0043). */
   responsiveness: ResponsivenessMetricsReport | null;
+  /** Same-day / emergency available-today usage (migration 0044). */
+  availableToday: AvailableTodayMetrics | null;
   /** Metrics that could not be computed from current schema/data. */
   unavailable: string[];
 };
@@ -910,6 +916,7 @@ export async function loadAdminMetricsReport(
     badge,
     offers,
     responsiveness,
+    availableToday,
     previous,
   ] = await Promise.all([
       loadLeadMetrics(
@@ -952,6 +959,13 @@ export async function loadAdminMetricsReport(
       }),
       loadResponsivenessMetricsReport(db).catch((err) => {
         console.error("admin metrics responsiveness failed", err);
+        return null;
+      }),
+      loadAvailableTodayMetrics(db, {
+        startDay: bounds.startDay,
+        endDay: bounds.endDay,
+      }).catch((err) => {
+        console.error("admin metrics available-today failed", err);
         return null;
       }),
       Promise.all([
@@ -1016,6 +1030,7 @@ export async function loadAdminMetricsReport(
   if (!badge) unavailable.push("badge_stats_daily");
   if (!offers) unavailable.push("offer_stats_daily");
   if (!responsiveness) unavailable.push("company_responsiveness_summary");
+  if (!availableToday) unavailable.push("available_today");
 
   return {
     windowDays: days,
@@ -1044,6 +1059,7 @@ export async function loadAdminMetricsReport(
     },
     supply,
     responsiveness,
+    availableToday,
     unavailable,
   };
 }

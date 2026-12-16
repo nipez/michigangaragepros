@@ -7,6 +7,7 @@ import {
 import { resolveShownOfferForLead } from "@/lib/company-offers";
 import { getDb, getEnv } from "@/lib/db";
 import { isStepValid, type Lead } from "@/lib/lead";
+import { availableTodayEnableUrlForSlug } from "@/lib/available-today";
 import {
   filterNewRecipients,
   listExistingRoutingSlugs,
@@ -199,6 +200,7 @@ export async function POST(request: Request) {
           companySlug,
           compareSlugs,
           service,
+          timing,
         });
         // Idempotent: one email + inbox row per lead per company, even on retries.
         const already = await listExistingRoutingSlugs(db, Number(id));
@@ -206,6 +208,10 @@ export async function POST(request: Request) {
         const routed: Array<(typeof recipients)[number] & { emailed: boolean }> =
           [];
         for (const recipient of fresh) {
+          const enableUrl = await availableTodayEnableUrlForSlug(
+            db,
+            recipient.companySlug,
+          );
           const emailed = await notifyCompany(
             recipient.email,
             formatCompanyLeadNotify({
@@ -227,6 +233,7 @@ export async function POST(request: Request) {
                   ? shownOffer.title
                   : null,
               photoUrls,
+              availableTodayEnableUrl: enableUrl,
             }),
           );
           routed.push({ ...recipient, emailed });
