@@ -529,6 +529,71 @@ export function AdminMetricsClient({
 
           <section className="mb-10">
             <h2 className="mb-3 text-lg font-extrabold text-navy">
+              Available today
+            </h2>
+            <p className="mb-3 text-[13px] text-muted">
+              Same-day / emergency capacity toggles from claimed manage pages.
+              Urgent leads prefer available pros after Featured matching.
+              Admins can clear a stale status via{" "}
+              <code className="text-[12px]">POST /api/admin/available-today</code>
+              {" "}
+              with <code className="text-[12px]">{`{ slug, action: "clear" }`}</code>.
+            </p>
+            {report.availableToday ? (
+              <>
+                <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <StatCard
+                    label="Currently active"
+                    value={report.availableToday.currentlyActive}
+                  />
+                  <StatCard
+                    label="Pros who toggled on"
+                    value={report.availableToday.uniqueProsToggled}
+                    hint={`${report.availableToday.togglesInWindow} enables in window`}
+                  />
+                  <StatCard
+                    label="Urgent → available"
+                    value={report.availableToday.urgentRoutedToAvailable}
+                    hint={`${report.availableToday.urgentLeads} urgent leads`}
+                  />
+                  <StatCard
+                    label="Responded / won"
+                    value={`${report.availableToday.urgentAvailableResponded} / ${report.availableToday.urgentAvailableWon}`}
+                  />
+                </div>
+                <SimpleTable
+                  title="Currently available"
+                  headers={["Company", "City", "Until", "Note", "After-hours"]}
+                  rows={report.availableToday.companies.map((row) => [
+                    row.name,
+                    row.city,
+                    row.until
+                      ? new Date(row.until).toLocaleString("en-US", {
+                          timeZone: "America/Detroit",
+                          month: "short",
+                          day: "numeric",
+                          hour: "numeric",
+                          minute: "2-digit",
+                        })
+                      : "—",
+                    row.note ?? "—",
+                    row.afterHours ? "Yes" : "No",
+                  ])}
+                  empty="No claimed pros are marked available today right now."
+                />
+              </>
+            ) : (
+              <p className="text-[13px] text-muted">
+                Available-today metrics unavailable
+                {report.unavailable.includes("available_today")
+                  ? " (apply migration 0044)."
+                  : "."}
+              </p>
+            )}
+          </section>
+
+          <section className="mb-10">
+            <h2 className="mb-3 text-lg font-extrabold text-navy">
               Pro responsiveness
             </h2>
             <p className="mb-3 text-[13px] text-muted">

@@ -21,6 +21,11 @@ import {
   topMissingCompletenessItems,
 } from "@/lib/listing-completeness";
 import {
+  AVAILABLE_TODAY_DURATION_OPTIONS,
+  AVAILABLE_TODAY_NOTE_MAX,
+  type CompanyAvailableToday,
+} from "@/lib/available-today";
+import {
   LEAD_PREF_SERVICE_OPTIONS,
   type CompanyLeadPreferences,
 } from "@/lib/lead-preferences";
@@ -76,6 +81,7 @@ type Props = {
   initialNotifyEmail: string | null;
   initialWeeklyDigestOptOut: boolean;
   initialLeadPreferences: CompanyLeadPreferences;
+  initialAvailableToday: CompanyAvailableToday;
   /** Lifetime review-request link visits (for completeness scoring). */
   initialReviewLinkVisits?: number;
 };
@@ -103,6 +109,7 @@ export function ManageListingClient({
   initialNotifyEmail,
   initialWeeklyDigestOptOut,
   initialLeadPreferences,
+  initialAvailableToday,
   initialReviewLinkVisits = 0,
 }: Props) {
   const [fields, setFields] = useState<ListingFields>(initialFields);
@@ -163,6 +170,24 @@ export function ManageListingClient({
   const [leadCitiesExpanded, setLeadCitiesExpanded] = useState(
     (initialLeadPreferences?.citySlugs?.length ?? 0) > 0,
   );
+  const [availEnabled, setAvailEnabled] = useState(
+    Boolean(initialAvailableToday?.active),
+  );
+  const [availDuration, setAvailDuration] = useState<string>("rest_of_day");
+  const [availNote, setAvailNote] = useState(
+    initialAvailableToday?.note ?? "",
+  );
+  const [availAfterHours, setAvailAfterHours] = useState(
+    Boolean(initialAvailableToday?.afterHours),
+  );
+  const [availUntilLabel, setAvailUntilLabel] = useState(
+    initialAvailableToday?.active && initialAvailableToday.until
+      ? initialAvailableToday.until
+      : "",
+  );
+  const [availBusy, setAvailBusy] = useState(false);
+  const [availNoteMsg, setAvailNoteMsg] = useState("");
+  const [availError, setAvailError] = useState("");
   const [billingBusy, setBillingBusy] = useState(false);
   const [billingError, setBillingError] = useState("");
   const logoInputRef = useRef<HTMLInputElement>(null);
@@ -509,6 +534,46 @@ export function ManageListingClient({
     }
   };
 
+  const saveAvailableToday = async (enabledOverride?: boolean) => {
+    const enabled =
+      enabledOverride !== undefined ? enabledOverride : availEnabled;
+    setAvailBusy(true);
+    setAvailError("");
+    setAvailNoteMsg("");
+    try {
+      const res = await fetch(`/api/manage/${token}/available-today/`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          enabled,
+          duration: availDuration,
+          note: availNote.trim() || null,
+          afterHours: availAfterHours,
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        error?: string;
+        message?: string;
+        status?: CompanyAvailableToday;
+      } | null;
+      if (!res.ok) {
+        setAvailError(data?.error || "Unable to update availability");
+        return;
+      }
+      if (data?.status) {
+        setAvailEnabled(Boolean(data.status.active));
+        setAvailNote(data.status.note ?? "");
+        setAvailAfterHours(Boolean(data.status.afterHours));
+        setAvailUntilLabel(
+          data.status.active && data.status.until ? data.status.until : "",
+        );
+      }
+      setAvailNoteMsg(data?.message || "Availability updated.");
+    } finally {
+      setAvailBusy(false);
+    }
+  };
+
   const citiesByRegion = getCitiesByRegion();
 
   const submit = async () => {
@@ -767,6 +832,143 @@ export function ManageListingClient({
               initialLeads={initialLeads}
               initialTotals={initialLeadTotals}
             />
+          </div>
+
+          <div
+            id="available-today"
+            className="mt-5 scroll-mt-24 rounded-[12px] border border-border bg-bg px-4 py-4"
+          >
+            <div className="text-[13px] font-extrabold uppercase tracking-[0.6px] text-navy">
+              Available today
+            </div>
+            <p className="mt-1.5 mb-4 text-[13.5px] leading-[1.5] text-muted">
+              Tell homeowners you can take same-day / emergency jobs today.
+              Status expires automatically (end of day Michigan time, or a
+              shorter window you choose). Urgent quote requests prefer
+              available claimed pros after Featured matching.
+            </p>
+
+            {availEnabled && availUntilLabel ? (
+              <p className="mb-3 rounded-lg border border-[#9FD4B3] bg-[#EAF8F0] px-3 py-2 text-[13px] font-semibold text-success">
+                Live until {new Date(availUntilLabel).toLocaleString("en-US", {
+                  timeZone: "America/Detroit",
+                  month: "short",
+                  day: "numeric",
+                  hour: "numeric",
+                  minute: "2-digit",
+                })}{" "}
+                (Michigan time)
+              </p>
+            ) : null}
+
+            <label className="flex cursor-pointer items-start gap-2.5 text-[13.5px] text-navy">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={availEnabled}
+                disabled={availBusy}
+                onChange={(e) => setAvailEnabled(e.target.checked)}
+              />
+              <span>
+                Available for same-day / emergency service today
+              </span>
+            </label>
+
+            {availEnabled ? (
+              <div className="mt-4 space-y-4 border-t border-border pt-4">
+                <div>
+                  <label className="mb-1.5 block text-[13px] font-bold text-navy">
+                    How long?
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {AVAILABLE_TODAY_DURATION_OPTIONS.map((opt) => (
+                      <label
+                        key={opt.id}
+                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12.5px] font-semibold ${
+                          availDuration === opt.id
+                            ? "border-michigan-blue bg-[#EEF5FF] text-navy"
+                            : "border-border bg-white text-muted"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          className="sr-only"
+                          name="avail-duration"
+                          checked={availDuration === opt.id}
+                          disabled={availBusy}
+                          onChange={() => setAvailDuration(opt.id)}
+                        />
+                        {opt.label}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-[13px] font-bold text-navy">
+                    Short note (optional)
+                  </label>
+                  <input
+                    className="field-input"
+                    type="text"
+                    maxLength={AVAILABLE_TODAY_NOTE_MAX}
+                    placeholder='e.g. "until 6pm" or "Metro Detroit only"'
+                    value={availNote}
+                    disabled={availBusy}
+                    onChange={(e) => setAvailNote(e.target.value)}
+                  />
+                </div>
+
+                <label className="flex cursor-pointer items-start gap-2.5 text-[13.5px] text-navy">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5"
+                    checked={availAfterHours}
+                    disabled={availBusy}
+                    onChange={(e) => setAvailAfterHours(e.target.checked)}
+                  />
+                  <span>After-hours / 24-7 coverage today</span>
+                </label>
+              </div>
+            ) : null}
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn-outline !px-3 !py-2 !text-[13px]"
+                disabled={availBusy}
+                onClick={() => void saveAvailableToday()}
+              >
+                {availBusy
+                  ? "Saving…"
+                  : availEnabled
+                    ? "Save availability"
+                    : "Turn off availability"}
+              </button>
+              {!availEnabled ? (
+                <button
+                  type="button"
+                  className="btn-primary !px-3 !py-2 !text-[13px]"
+                  disabled={availBusy}
+                  onClick={() => {
+                    setAvailEnabled(true);
+                    void saveAvailableToday(true);
+                  }}
+                >
+                  Enable for rest of today
+                </button>
+              ) : null}
+            </div>
+            {availNoteMsg ? (
+              <p className="mt-3 mb-0 text-[12.5px] font-semibold text-success">
+                {availNoteMsg}
+              </p>
+            ) : null}
+            {availError ? (
+              <p className="mt-3 mb-0 text-[12.5px] font-semibold text-[#B42318]">
+                {availError}
+              </p>
+            ) : null}
           </div>
 
           <div

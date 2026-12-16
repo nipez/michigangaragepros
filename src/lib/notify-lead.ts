@@ -87,6 +87,11 @@ export function formatCompanyLeadNotify(lead: {
   offerTitle?: string | null;
   /** Token-gated absolute photo URLs (optional). */
   photoUrls?: readonly string[] | null;
+  /**
+   * One-click enable URL for same-day availability
+   * (`/api/manage/<token>/available-today/?action=enable`).
+   */
+  availableTodayEnableUrl?: string | null;
 }) {
   const why =
     lead.reason === "direct" || lead.reason === "retained"
@@ -116,6 +121,11 @@ export function formatCompanyLeadNotify(lead: {
         ]
       : [];
 
+  const availableTodayUrl = lead.availableTodayEnableUrl?.trim() || "";
+  const availableTodayNote = availableTodayUrl
+    ? "Have capacity for more same-day / emergency jobs today? Mark yourself available (auto-expires end of day):"
+    : null;
+
   const lines = keepLines([
     `Hi ${lead.companyName},`,
     "",
@@ -135,6 +145,8 @@ export function formatCompanyLeadNotify(lead: {
     "",
     offerNote,
     urgencyNote,
+    availableTodayNote,
+    availableTodayUrl || null,
     "",
     "— Michigan Garage Pros",
     "https://michigangaragepros.com",
@@ -171,6 +183,9 @@ export function formatCompanyLeadNotify(lead: {
     photoHtml,
     offerNote ? `<p>${escapeHtml(offerNote)}</p>` : "",
     `<p>${escapeHtml(urgencyNote)}</p>`,
+    availableTodayUrl
+      ? `<p>${escapeHtml(availableTodayNote!)}<br/><a href="${escapeHtml(availableTodayUrl)}">Mark available today</a></p>`
+      : "",
     `<p>— Michigan Garage Pros<br/><a href="https://michigangaragepros.com">https://michigangaragepros.com</a></p>`,
   ].join("\n");
 

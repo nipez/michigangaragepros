@@ -196,6 +196,20 @@ After deploy:
 npm run db:migrate:remote
 ```
 
+### Available today (same-day / emergency)
+
+Claimed companies can toggle **Available today** on `/manage/<token>/` (`#available-today`): optional short note, after-hours/24-7 flag, and duration (rest of day America/Detroit, next 2h/4h, or until 6pm). Status auto-expires so stale claims do not linger. One-click re-enable from the manage page, weekly digest, and new-lead emails: `GET /api/manage/<token>/available-today/?action=enable`.
+
+Public “Available today” badges hydrate client-side from `/api/companies/available-today/` (short CDN TTL) on company pages, listing cards (city hubs, city×service, companies hub), and compare — never for unclaimed companies or after expiry. Listing grids can filter to available-today pros when any are live.
+
+Urgent quote timing (`Today / Emergency`) prefers available-today claimed pros after Featured precedence and before the responsiveness tie-breaker. `leads.routed_available_today` records whether any recipient was available at routing time. Admin `/admin/metrics/` shows usage + outcomes; `POST /api/admin/available-today` with `{ slug, action: "clear" }` clears a pro. Toggle rate limits match manage-page abuse guards. Schema: migration `0044_available_today.sql`.
+
+After deploy:
+
+```bash
+npm run db:migrate:remote
+```
+
 ### Unanswered lead fallback
 
 Hourly Cron Trigger `0 * * * *` (same `custom-worker.ts` scheduled handler, branched by `controller.cron`) finds open leads where every routed claimed pro has neither viewed nor acted for ~24 hours (`UNANSWERED_LEAD_FALLBACK_HOURS` in `src/lib/lead-fallback.ts`), then:

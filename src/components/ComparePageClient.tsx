@@ -20,6 +20,7 @@ import {
 import { writeCompareShortlist } from "@/lib/compare-shortlist-client";
 import { trustHasAny } from "@/lib/company-trust";
 import { CompanyClaimBadge } from "./CompanyClaimBadge";
+import { CompanyAvailableTodayBadge } from "./CompanyAvailableTodayBadge";
 import { CompanyResponseBadge } from "./CompanyResponseBadge";
 import { CompanyTrustBadges } from "./CompanyTrustBadges";
 import { CompactFooter } from "./Footer";
@@ -107,6 +108,7 @@ function CompareColumn({
           <span className="featured-badge">Featured Pro</span>
         ) : null}
         <CompanyClaimBadge companySlug={company.slug} />
+        <CompanyAvailableTodayBadge companySlug={company.slug} />
         <CompanyResponseBadge companySlug={company.slug} />
       </div>
 

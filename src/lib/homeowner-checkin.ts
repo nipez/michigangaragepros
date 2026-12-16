@@ -24,6 +24,7 @@ import {
 } from "@/lib/lead-fallback";
 import { isValidHomeownerEmail } from "@/lib/lead-review-request";
 import { listLeadPhotos } from "@/lib/lead-photos";
+import { availableTodayEnableUrlForSlug } from "@/lib/available-today";
 import { formatCompanyLeadNotify } from "@/lib/notify-lead";
 import { ensureReviewToken, reviewRequestUrl } from "@/lib/review-request";
 import {
@@ -1022,6 +1023,7 @@ export async function triggerHomeownerFallbackReroute(
     cap: totalCap + already.size,
     excludeSlugs: already,
     service: lead.service,
+    timing: lead.timing,
     reason: "fallback",
   });
 
@@ -1050,6 +1052,10 @@ export async function triggerHomeownerFallbackReroute(
 
   const routed: Array<LeadRouteRecipient & { emailed: boolean }> = [];
   for (const recipient of next) {
+    const enableUrl = await availableTodayEnableUrlForSlug(
+      env.DB,
+      recipient.companySlug,
+    );
     const payload = formatCompanyLeadNotify({
       id: lead.id,
       companyName: recipient.companyName,
@@ -1063,6 +1069,7 @@ export async function triggerHomeownerFallbackReroute(
       reason: "fallback",
       sourcePage: lead.source_page,
       photoUrls,
+      availableTodayEnableUrl: enableUrl,
     });
     const emailed = await sendHomeownerEmail(env, recipient.email, {
       kind: payload.kind,

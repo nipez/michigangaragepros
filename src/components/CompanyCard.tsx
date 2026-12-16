@@ -17,6 +17,8 @@ type CompanyCardProps = {
   hasSpecialOffer?: boolean;
   /** Cached public responsiveness label for qualifying claimed companies. */
   responseBadgeLabel?: string | null;
+  /** Live same-day / emergency capacity badge (client-hydrated). */
+  availableTodayLabel?: string | null;
 };
 
 function CompactLiveRating({ summary }: { summary: ReviewSummary }) {
@@ -40,6 +42,7 @@ export function CompanyCard({
   reviewSummary = null,
   hasSpecialOffer = false,
   responseBadgeLabel = null,
+  availableTodayLabel = null,
 }: CompanyCardProps) {
   const resolvedQuoteHref =
     quoteHref ??
@@ -73,13 +76,24 @@ export function CompanyCard({
 
   return (
     <div className={`company-card h-full ${company.featured ? "is-featured" : ""}`}>
-      {company.featured || hasSpecialOffer || responseBadgeLabel ? (
+      {company.featured ||
+      hasSpecialOffer ||
+      responseBadgeLabel ||
+      availableTodayLabel ? (
         <div className="mb-3.5 flex flex-wrap items-center gap-2">
           {company.featured ? (
             <>
               <span className="featured-badge">Featured Pro</span>
               <span className="text-[11px] font-semibold text-faint">Sponsored</span>
             </>
+          ) : null}
+          {availableTodayLabel ? (
+            <span
+              className="rounded-md border border-[#9FD4B3] bg-[#EAF8F0] px-2 py-1 text-[11px] font-extrabold text-success"
+              title="This claimed pro marked capacity for same-day / emergency jobs today"
+            >
+              {availableTodayLabel}
+            </span>
           ) : null}
           {hasSpecialOffer ? (
             <span className="rounded-md bg-[#FFF3D1] px-2 py-1 text-[11px] font-extrabold uppercase tracking-[0.5px] text-[#9A6B00]">

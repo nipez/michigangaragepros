@@ -19,6 +19,9 @@ import {
 } from "@/lib/lead-routing";
 import { listLeadPhotos } from "@/lib/lead-photos";
 import {
+  availableTodayEnableUrlForSlug,
+} from "@/lib/available-today";
+import {
   formatCompanyLeadNotify,
   formatCompanyLeadNudge,
 } from "@/lib/notify-lead";
@@ -473,6 +476,7 @@ export async function processUnansweredLead(
       cap: totalCap + already.size,
       excludeSlugs: already,
       service: lead.service,
+      timing: lead.timing,
       reason: "fallback",
     });
 
@@ -530,6 +534,10 @@ export async function processUnansweredLead(
 
     const routed: Array<LeadRouteRecipient & { emailed: boolean }> = [];
     for (const recipient of next) {
+      const enableUrl = await availableTodayEnableUrlForSlug(
+        env.DB,
+        recipient.companySlug,
+      );
       const payload = formatCompanyLeadNotify({
         id: lead.id,
         companyName: recipient.companyName,
@@ -543,6 +551,7 @@ export async function processUnansweredLead(
         reason: "fallback",
         sourcePage: lead.source_page,
         photoUrls,
+        availableTodayEnableUrl: enableUrl,
       });
       const emailed = await sendCompanyEmail(env, recipient.email, payload);
       routed.push({ ...recipient, reason: "fallback", emailed });

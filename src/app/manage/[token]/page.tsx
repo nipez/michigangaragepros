@@ -57,6 +57,11 @@ import {
 } from "@/lib/review-request";
 import { buildPageMetadata } from "@/lib/seo";
 import {
+  EMPTY_AVAILABLE_TODAY,
+  getCompanyAvailableToday,
+  type CompanyAvailableToday,
+} from "@/lib/available-today";
+import {
   EMPTY_LEAD_PREFERENCES,
   getCompanyLeadPreferences,
   type CompanyLeadPreferences,
@@ -111,6 +116,7 @@ type LoadedManage = {
   notifyEmail: string | null;
   weeklyDigestOptOut: boolean;
   leadPreferences: CompanyLeadPreferences;
+  availableToday: CompanyAvailableToday;
   reviewLinkVisits: number;
 };
 
@@ -307,6 +313,16 @@ async function loadManagePage(token: string): Promise<LoadedManage | null> {
     leadPreferences = { ...EMPTY_LEAD_PREFERENCES };
   }
 
+  let availableToday: CompanyAvailableToday = { ...EMPTY_AVAILABLE_TODAY };
+  try {
+    const status = await getCompanyAvailableToday(db, company.slug);
+    if (status) availableToday = status;
+  } catch (err) {
+    // Available today is additive (migration 0044) — never block the form.
+    console.error("manage available-today load failed", err);
+    availableToday = { ...EMPTY_AVAILABLE_TODAY };
+  }
+
   let billing = emptyBilling(stripeConfigured);
   try {
     const info = await getCompanyBillingInfo(db, company.slug);
@@ -357,6 +373,7 @@ async function loadManagePage(token: string): Promise<LoadedManage | null> {
     notifyEmail,
     weeklyDigestOptOut,
     leadPreferences,
+    availableToday,
     reviewLinkVisits,
   };
 }
@@ -399,6 +416,7 @@ export default async function ManageListingPage({ params }: PageProps) {
       initialNotifyEmail={loaded.notifyEmail}
       initialWeeklyDigestOptOut={loaded.weeklyDigestOptOut}
       initialLeadPreferences={loaded.leadPreferences}
+      initialAvailableToday={loaded.availableToday}
       initialReviewLinkVisits={loaded.reviewLinkVisits}
     />
   );
