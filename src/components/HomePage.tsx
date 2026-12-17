@@ -62,7 +62,7 @@ export function HomePage({ topCompanies, homepageCities }: HomePageProps) {
           style={{ gridTemplateColumns: "1.05fr 0.95fr" }}
         >
           <div>
-            <div className="mb-[22px] inline-flex items-center gap-2 rounded-full border border-[rgba(124,192,244,0.35)] bg-[rgba(124,192,244,0.12)] px-3 py-1.5 text-[13px] font-semibold text-[#A8D4F5]">
+            <div className="mb-[22px] inline-flex items-center gap-2 rounded-[4px] border border-white/20 bg-white/10 px-3 py-1.5 text-[13px] font-semibold text-[#A8D4F5]">
               <PinIcon size={13} />
               Serving homeowners across Michigan
             </div>
@@ -252,20 +252,22 @@ export function HomePage({ topCompanies, homepageCities }: HomePageProps) {
         <h2 className="mb-11 text-center text-[clamp(28px,3vw,38px)] font-extrabold tracking-[-0.8px] text-navy">
           Find the Right Garage Door Pro in 3 Steps
         </h2>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-6">
+        <div className="mx-auto max-w-[760px] divide-y divide-border overflow-hidden rounded-lg border border-border bg-white">
           {HOW_IT_WORKS.map((item) => (
             <div
               key={item.step}
-              className="rounded-2xl border border-border bg-white p-[30px]"
+              className="flex gap-5 px-6 py-[22px] sm:gap-7 sm:px-8"
             >
-              <div className="mb-3.5 text-sm font-extrabold tracking-[2px] text-bright-blue">
+              <div className="shrink-0 pt-0.5 text-sm font-extrabold tracking-[2px] text-bright-blue">
                 {item.step}
               </div>
-              <div className="mb-2 text-[19px] font-extrabold text-navy">
-                {item.title}
-              </div>
-              <div className="text-[15px] leading-[1.6] text-muted">
-                {item.desc}
+              <div>
+                <div className="mb-1 text-[18px] font-extrabold text-navy">
+                  {item.title}
+                </div>
+                <div className="text-[15px] leading-[1.6] text-muted">
+                  {item.desc}
+                </div>
               </div>
             </div>
           ))}
@@ -344,7 +346,7 @@ export function HomePage({ topCompanies, homepageCities }: HomePageProps) {
               Own a Garage Door Company?
             </h2>
             <p className="mb-[26px] text-[16.5px] leading-[1.6] text-muted text-pretty">
-              Get discovered by Michigan homeowners looking for garage-door
+              Get homeowner quote requests in your service area for garage-door
               repair, installation, maintenance, and emergency service.
             </p>
             <div className="flex flex-wrap gap-3">
