@@ -1,7 +1,8 @@
 /**
  * Lightweight assertions for listing profile completeness scoring.
  * Covers weights, empty/full scores, missing order, manage-state helper,
- * and admin summary formatting. Does not hit D1.
+ * public labels, distribution buckets, and admin summary formatting.
+ * Does not hit D1.
  *
  * Run: npx tsx scripts/test-listing-completeness.mjs
  */
@@ -10,10 +11,13 @@ import { emptyCompanyTrust } from "../src/lib/company-trust.ts";
 import {
   COMPLETENESS_ITEM_DEFS,
   MIN_ABOUT_LENGTH,
+  PUBLIC_STRONG_PROFILE_THRESHOLD,
+  buildCompletenessDistribution,
   completenessInputFromManageState,
   computeListingCompleteness,
   emptyCompletenessInput,
   formatCompletenessAdminSummary,
+  publicCompletenessLabel,
   topMissingCompletenessItems,
 } from "../src/lib/listing-completeness.ts";
 
@@ -21,9 +25,13 @@ import {
 const weightSum = COMPLETENESS_ITEM_DEFS.reduce((s, d) => s + d.weight, 0);
 assert.equal(weightSum, 100);
 assert.ok(MIN_ABOUT_LENGTH >= 20);
+assert.equal(PUBLIC_STRONG_PROFILE_THRESHOLD, 80);
 
 const ids = COMPLETENESS_ITEM_DEFS.map((d) => d.id);
 assert.equal(new Set(ids).size, ids.length);
+assert.ok(ids.includes("activeOffer"));
+assert.ok(ids.includes("badgeInstalled"));
+assert.ok(!ids.includes("reviewLinkUsed"));
 
 // --- Empty → 0 ---
 const empty = computeListingCompleteness(emptyCompletenessInput());
@@ -32,6 +40,7 @@ assert.equal(empty.complete, false);
 assert.equal(empty.missing.length, COMPLETENESS_ITEM_DEFS.length);
 assert.equal(empty.missing[0].id, "about"); // highest weight first
 assert.equal(empty.missingWeight, 100);
+assert.equal(publicCompletenessLabel(empty), null);
 
 // --- Full → 100 ---
 const fullInput = {
@@ -47,12 +56,15 @@ const fullInput = {
   approvedReviewCount: 2,
   reviewLinkVisits: 5,
   notifyEmail: "owner@example.com",
+  hasActiveOffer: true,
+  badgeImpressions: 12,
 };
 const full = computeListingCompleteness(fullInput);
 assert.equal(full.score, 100);
 assert.equal(full.complete, true);
 assert.equal(full.missing.length, 0);
 assert.equal(formatCompletenessAdminSummary(full), "100% · complete");
+assert.equal(publicCompletenessLabel(full), "Complete profile");
 
 // --- Short about does not count ---
 const shortAbout = computeListingCompleteness({
@@ -61,7 +73,7 @@ const shortAbout = computeListingCompleteness({
 });
 assert.equal(shortAbout.complete, false);
 assert.ok(shortAbout.missing.some((m) => m.id === "about"));
-assert.equal(shortAbout.score, 100 - 15);
+assert.equal(shortAbout.score, 100 - 14);
 
 // --- Partial: phone + logo only ---
 const partial = computeListingCompleteness({
@@ -69,29 +81,62 @@ const partial = computeListingCompleteness({
   phone: "616-555-0100",
   hasLogo: true,
 });
-assert.equal(partial.score, 12 + 10);
+assert.equal(partial.score, 11 + 10);
 assert.equal(partial.missing.length, COMPLETENESS_ITEM_DEFS.length - 2);
-const top3 = topMissingCompletenessItems(partial, 3);
-assert.equal(top3.length, 3);
-assert.equal(top3[0].id, "about");
-assert.ok(top3.every((m) => !m.filled));
+const top2 = topMissingCompletenessItems(partial, 2);
+assert.equal(top2.length, 2);
+assert.equal(top2[0].id, "about");
+assert.ok(top2.every((m) => !m.filled));
+assert.equal(publicCompletenessLabel(partial), null);
 
-// --- Review + review link are separate ---
+// --- Review OR review-link visits ---
 const withReviewOnly = computeListingCompleteness({
   ...emptyCompletenessInput(),
   approvedReviewCount: 1,
 });
 assert.ok(withReviewOnly.items.find((i) => i.id === "review")?.filled);
-assert.ok(
-  !withReviewOnly.items.find((i) => i.id === "reviewLinkUsed")?.filled,
-);
 
 const withLinkOnly = computeListingCompleteness({
   ...emptyCompletenessInput(),
   reviewLinkVisits: 1,
 });
-assert.ok(withLinkOnly.items.find((i) => i.id === "reviewLinkUsed")?.filled);
-assert.ok(!withLinkOnly.items.find((i) => i.id === "review")?.filled);
+assert.ok(withLinkOnly.items.find((i) => i.id === "review")?.filled);
+
+const withNeither = computeListingCompleteness(emptyCompletenessInput());
+assert.ok(!withNeither.items.find((i) => i.id === "review")?.filled);
+
+// --- Offer + badge ---
+const withOfferBadge = computeListingCompleteness({
+  ...emptyCompletenessInput(),
+  hasActiveOffer: true,
+  badgeImpressions: 1,
+});
+assert.equal(withOfferBadge.score, 5 + 4);
+assert.ok(withOfferBadge.items.find((i) => i.id === "activeOffer")?.filled);
+assert.ok(withOfferBadge.items.find((i) => i.id === "badgeInstalled")?.filled);
+
+// --- Strong public label at threshold ---
+const strong = computeListingCompleteness({
+  ...fullInput,
+  hasActiveOffer: false,
+  badgeImpressions: 0,
+  website: "",
+  hours: "",
+  notifyEmail: "",
+});
+// 100 - 5 - 4 - 5 - 4 - 3 = 79
+assert.equal(strong.score, 79);
+assert.equal(publicCompletenessLabel(strong), null);
+
+const strongOk = computeListingCompleteness({
+  ...fullInput,
+  hasActiveOffer: false,
+  badgeImpressions: 0,
+  notifyEmail: "",
+});
+// 100 - 5 - 4 - 3 = 88
+assert.equal(strongOk.score, 88);
+assert.equal(publicCompletenessLabel(strongOk), "Strong profile");
 
 // --- Manage-state helper ---
 const fromManage = completenessInputFromManageState({
@@ -109,12 +154,15 @@ const fromManage = completenessInputFromManageState({
   approvedReviewCount: 0,
   reviewLinkVisits: 0,
   notifyEmail: "  a@b.com ",
+  hasActiveOffer: true,
+  badgeImpressions: 3,
 });
 assert.equal(fromManage.hasTrust, true);
 assert.equal(fromManage.hasLogo, true);
 assert.equal(fromManage.hasPhoto, false);
+assert.equal(fromManage.hasActiveOffer, true);
+assert.equal(fromManage.badgeImpressions, 3);
 const manageScore = computeListingCompleteness(fromManage);
-assert.ok(manageScore.score >= 15 + 12 + 10 + 10 + 10 + 5);
 assert.ok(manageScore.missing.some((m) => m.id === "photo"));
 assert.ok(manageScore.missing.some((m) => m.id === "website"));
 
@@ -124,6 +172,23 @@ assert.match(
   /^\d+% · missing /,
 );
 assert.ok(formatCompletenessAdminSummary(partial, 2).includes("about"));
+
+// --- Distribution ---
+const dist = buildCompletenessDistribution([
+  { slug: "a", result: full },
+  { slug: "b", result: partial },
+  { slug: "c", result: strongOk },
+]);
+assert.equal(dist.claimedScored, 3);
+assert.equal(dist.completeCount, 1);
+assert.equal(dist.strongCount, 2);
+assert.ok(dist.averageScore != null);
+assert.equal(
+  dist.buckets.reduce((s, b) => s + b.count, 0),
+  3,
+);
+assert.ok(dist.lowest[0].score <= dist.lowest[dist.lowest.length - 1].score);
+assert.ok(dist.topMissing.length > 0);
 
 // --- Section anchors exist for every item ---
 for (const def of COMPLETENESS_ITEM_DEFS) {

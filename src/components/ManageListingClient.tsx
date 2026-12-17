@@ -84,6 +84,10 @@ type Props = {
   initialAvailableToday: CompanyAvailableToday;
   /** Lifetime review-request link visits (for completeness scoring). */
   initialReviewLinkVisits?: number;
+  /** Approved live special/offer (for completeness scoring). */
+  initialHasActiveOffer?: boolean;
+  /** Lifetime review-badge impressions (for completeness scoring). */
+  initialBadgeImpressions?: number;
 };
 
 export function ManageListingClient({
@@ -111,6 +115,8 @@ export function ManageListingClient({
   initialLeadPreferences,
   initialAvailableToday,
   initialReviewLinkVisits = 0,
+  initialHasActiveOffer = false,
+  initialBadgeImpressions = 0,
 }: Props) {
   const [fields, setFields] = useState<ListingFields>(initialFields);
   const [customService, setCustomService] = useState("");
@@ -146,6 +152,9 @@ export function ManageListingClient({
   const [notifyEmailBusy, setNotifyEmailBusy] = useState(false);
   const [notifyEmailNote, setNotifyEmailNote] = useState("");
   const [notifyEmailError, setNotifyEmailError] = useState("");
+  const [hasActiveOffer, setHasActiveOffer] = useState(
+    Boolean(initialHasActiveOffer),
+  );
   const [digestOptOut, setDigestOptOut] = useState(
     Boolean(initialWeeklyDigestOptOut),
   );
@@ -242,6 +251,8 @@ export function ManageListingClient({
       approvedReviewCount: initialReviews.length,
       reviewLinkVisits: initialReviewLinkVisits,
       notifyEmail,
+      hasActiveOffer,
+      badgeImpressions: initialBadgeImpressions,
     }),
   );
   const topMissing = topMissingCompletenessItems(completeness, 4);
@@ -647,36 +658,44 @@ export function ManageListingClient({
 
           <div
             id="profile-completeness"
-            className="mt-5 scroll-mt-24 rounded-[12px] border border-border bg-bg px-4 py-4"
+            className={`mt-5 scroll-mt-24 rounded-[12px] border px-4 py-4 ${
+              completeness.complete
+                ? "border-[#9FD4B3] bg-[#EAF8F0]"
+                : "border-border bg-bg"
+            }`}
           >
-            <div className="flex items-baseline justify-between gap-3">
-              <div className="text-[13px] font-extrabold uppercase tracking-[0.6px] text-navy">
-                Profile completeness
-              </div>
-              <div className="text-[15px] font-extrabold tabular-nums text-navy">
-                {completeness.score}%
-              </div>
-            </div>
-            <div
-              className="mt-3 h-2.5 overflow-hidden rounded-[6px] bg-[#E8EEF5]"
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={completeness.score}
-              aria-label="Profile completeness"
-            >
-              <div
-                className="h-full rounded-[6px] bg-michigan-blue transition-[width] duration-300 ease-out"
-                style={{ width: `${completeness.score}%` }}
-              />
-            </div>
             {completeness.complete ? (
-              <p className="mt-3 mb-0 text-[13.5px] leading-[1.5] text-success">
-                Your listing profile is complete — nice work. Keep reviews and
-                photos fresh so homeowners keep choosing you.
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-[13px] font-extrabold uppercase tracking-[0.6px] text-success">
+                  Profile complete
+                </div>
+                <div className="text-[15px] font-extrabold tabular-nums text-success">
+                  100%
+                </div>
+              </div>
             ) : (
               <>
+                <div className="flex items-baseline justify-between gap-3">
+                  <div className="text-[13px] font-extrabold uppercase tracking-[0.6px] text-navy">
+                    Finish your profile
+                  </div>
+                  <div className="text-[15px] font-extrabold tabular-nums text-navy">
+                    {completeness.score}%
+                  </div>
+                </div>
+                <div
+                  className="mt-3 h-2.5 overflow-hidden rounded-[6px] bg-[#E8EEF5]"
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={completeness.score}
+                  aria-label="Profile completeness"
+                >
+                  <div
+                    className="h-full rounded-[6px] bg-michigan-blue transition-[width] duration-300 ease-out"
+                    style={{ width: `${completeness.score}%` }}
+                  />
+                </div>
                 <p className="mt-3 mb-2 text-[13.5px] leading-[1.5] text-muted">
                   Complete profiles convert more homeowners. Finish these next:
                 </p>
@@ -1359,7 +1378,10 @@ export function ManageListingClient({
             ) : null}
           </div>
 
-          <ManageOffersPanel token={token} />
+          <ManageOffersPanel
+            token={token}
+            onLiveOfferChange={setHasActiveOffer}
+          />
 
           <div
             id="trust"

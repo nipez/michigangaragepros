@@ -157,10 +157,10 @@ const withCompleteness = formatWeeklyDigestNotify({
   hasActivity: true,
   completeness: incomplete,
 });
-assert.match(withCompleteness.text, /Profile completeness: 22%/);
+assert.match(withCompleteness.text, /Profile completeness: 21%/);
 assert.match(withCompleteness.text, /Next steps/);
 assert.match(withCompleteness.text, /#profile-completeness/);
-assert.match(withCompleteness.html, /Profile completeness: 22%/);
+assert.match(withCompleteness.html, /Profile completeness: 21%/);
 assert.match(withCompleteness.html, /profile-completeness/);
 
 const featuredPayload = formatWeeklyDigestNotify({

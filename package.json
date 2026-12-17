@@ -44,6 +44,7 @@
     "test:weekly-digest": "npx tsx scripts/test-weekly-digest.mjs",
     "test:featured-billing": "npx tsx scripts/test-featured-billing.mjs",
     "test:listing-completeness": "npx tsx scripts/test-listing-completeness.mjs",
+    "test:company-order": "npx tsx scripts/test-company-order.mjs",
     "test:company-offers": "npx tsx scripts/test-company-offers.mjs",
     "test:indexnow": "node scripts/test-indexnow.mjs",
     "test:city-service-links": "npx tsx scripts/test-city-service-links.mjs",

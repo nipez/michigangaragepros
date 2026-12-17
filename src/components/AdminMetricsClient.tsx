@@ -999,6 +999,86 @@ export function AdminMetricsClient({
             </div>
           </section>
 
+          <section className="mb-8">
+            <h2 className="mb-3 text-lg font-extrabold text-navy">
+              Profile completeness
+            </h2>
+            <p className="mb-3 text-[13px] text-muted">
+              Claimed-pro listing checklist score (0–100). Per-company detail also
+              appears on approved rows in{" "}
+              <Link href="/admin/claims/" className="font-semibold text-michigan-blue">
+                Claims
+              </Link>
+              .
+            </p>
+            {report.completeness ? (
+              <>
+                <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <StatCard
+                    label="Claimed scored"
+                    value={report.completeness.claimedScored}
+                  />
+                  <StatCard
+                    label="Average score"
+                    value={
+                      report.completeness.averageScore == null
+                        ? "—"
+                        : `${report.completeness.averageScore}%`
+                    }
+                  />
+                  <StatCard
+                    label="Strong (≥80%)"
+                    value={report.completeness.strongCount}
+                  />
+                  <StatCard
+                    label="Complete (100%)"
+                    value={report.completeness.completeCount}
+                  />
+                </div>
+                <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                  {report.completeness.buckets.map((bucket) => (
+                    <StatCard
+                      key={bucket.key}
+                      label={bucket.label}
+                      value={bucket.count}
+                    />
+                  ))}
+                </div>
+                {report.completeness.topMissing.length > 0 ? (
+                  <SimpleTable
+                    title="Most common missing items"
+                    headers={["Item", "Claimed pros missing"]}
+                    rows={report.completeness.topMissing.map((row) => [
+                      row.label,
+                      String(row.count),
+                    ])}
+                    empty="No missing items"
+                  />
+                ) : null}
+                {report.completeness.lowest.length > 0 ? (
+                  <div className="mt-4">
+                    <SimpleTable
+                      title="Lowest completeness (claimed)"
+                      headers={["Company", "Score", "Summary"]}
+                      rows={report.completeness.lowest.map((row) => [
+                        row.slug,
+                        `${row.score}%`,
+                        row.summary,
+                      ])}
+                      empty="No claimed companies scored"
+                    />
+                  </div>
+                ) : null}
+              </>
+            ) : (
+              <p className="mb-2 text-sm text-muted">
+                {report.unavailable.includes("listing_completeness")
+                  ? "Completeness distribution unavailable."
+                  : "No claimed companies scored yet."}
+              </p>
+            )}
+          </section>
+
           {report.unavailable.length > 0 ? (
             <p className="text-[13px] text-muted">
               Unavailable data sources: {report.unavailable.join(", ")}.

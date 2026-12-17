@@ -6,6 +6,8 @@ export type ResponsivenessBadgeView = {
   label: string;
   withinHours: number;
   rateLabel?: string | null;
+  /** 0–1 response rate when available (used for soft directory ordering). */
+  responseRate?: number;
 } | null;
 
 type State = "loading" | "ready";
@@ -40,11 +42,13 @@ export function useCompanyResponsiveness(companySlug: string): {
               label?: string;
               withinHours?: number;
               rateLabel?: string | null;
+              responseRate?: number;
             } | null;
           };
           if (cancelled) return;
           const label = data.badge?.label?.trim();
           const withinHours = Number(data.badge?.withinHours);
+          const responseRate = Number(data.badge?.responseRate);
           if (label) {
             setBadge({
               label,
@@ -53,6 +57,10 @@ export function useCompanyResponsiveness(companySlug: string): {
                   ? withinHours
                   : 0,
               rateLabel: data.badge?.rateLabel ?? null,
+              responseRate:
+                Number.isFinite(responseRate) && responseRate >= 0
+                  ? responseRate
+                  : undefined,
             });
           } else {
             setBadge(null);
@@ -115,6 +123,7 @@ export function useCompanyResponsivenessBadges(
               label?: string;
               withinHours?: number;
               rateLabel?: string | null;
+              responseRate?: number;
             } | null
           >;
         };
@@ -124,6 +133,7 @@ export function useCompanyResponsivenessBadges(
           const label = badge?.label?.trim();
           if (!label) continue;
           const withinHours = Number(badge?.withinHours);
+          const responseRate = Number(badge?.responseRate);
           next[slug] = {
             label,
             withinHours:
@@ -131,6 +141,10 @@ export function useCompanyResponsivenessBadges(
                 ? withinHours
                 : 0,
             rateLabel: badge?.rateLabel ?? null,
+            responseRate:
+              Number.isFinite(responseRate) && responseRate >= 0
+                ? responseRate
+                : undefined,
           };
         }
         setBadges(next);

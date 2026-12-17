@@ -5,6 +5,7 @@ import { useCompanyMedia } from "@/hooks/useCompanyMedia";
 import { useCompanyOffers } from "@/hooks/useCompanyOffers";
 import { useState } from "react";
 import { useCompanyAvailableTodayBadges } from "@/hooks/useCompanyAvailableToday";
+import { useCompanyCompletenessBadges } from "@/hooks/useCompanyCompleteness";
 import { useCompanyResponsivenessBadges } from "@/hooks/useCompanyResponsiveness";
 import { useCompanyReviewSummaries } from "@/hooks/useCompanyReviewSummaries";
 import { useCompanyTrust } from "@/hooks/useCompanyTrust";
@@ -42,6 +43,7 @@ export function CompanyCardGrid({
   const trust = useCompanyTrust(slugs);
   const offers = useCompanyOffers(slugs);
   const responseBadges = useCompanyResponsivenessBadges(slugs);
+  const completenessBadges = useCompanyCompletenessBadges(slugs);
   const availableToday = useCompanyAvailableTodayBadges(slugs);
   const [onlyAvailableToday, setOnlyAvailableToday] = useState(false);
   const hasPaidFeatured = companies.some((c) => c.featured);
@@ -96,6 +98,7 @@ export function CompanyCardGrid({
               hasSpecialOffer={liveOffers.length > 0}
               responseBadgeLabel={responseBadges[c.slug]?.label ?? null}
               availableTodayLabel={availableToday[c.slug]?.label ?? null}
+              completenessLabel={completenessBadges[c.slug]?.label ?? null}
               onQuoteClick={onQuoteClick ? () => onQuoteClick(c) : undefined}
               quoteHref={
                 typeof quoteHref === "function" ? quoteHref(c) : quoteHref

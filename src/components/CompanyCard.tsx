@@ -19,6 +19,8 @@ type CompanyCardProps = {
   responseBadgeLabel?: string | null;
   /** Live same-day / emergency capacity badge (client-hydrated). */
   availableTodayLabel?: string | null;
+  /** High completeness trust signal for claimed companies (client-hydrated). */
+  completenessLabel?: string | null;
 };
 
 function CompactLiveRating({ summary }: { summary: ReviewSummary }) {
@@ -43,6 +45,7 @@ export function CompanyCard({
   hasSpecialOffer = false,
   responseBadgeLabel = null,
   availableTodayLabel = null,
+  completenessLabel = null,
 }: CompanyCardProps) {
   const resolvedQuoteHref =
     quoteHref ??
@@ -79,7 +82,8 @@ export function CompanyCard({
       {company.featured ||
       hasSpecialOffer ||
       responseBadgeLabel ||
-      availableTodayLabel ? (
+      availableTodayLabel ||
+      completenessLabel ? (
         <div className="mb-3.5 flex flex-wrap items-center gap-2">
           {company.featured ? (
             <>
@@ -106,6 +110,14 @@ export function CompanyCard({
               title="Based on how quickly this claimed pro responds to recent quote requests"
             >
               {responseBadgeLabel}
+            </span>
+          ) : null}
+          {completenessLabel ? (
+            <span
+              className="rounded-md border border-[#C5D4C8] bg-[#F3F8F4] px-2 py-1 text-[11px] font-extrabold text-[#2F5D3A]"
+              title="Based on how complete this claimed pro's public listing profile is"
+            >
+              {completenessLabel}
             </span>
           ) : null}
         </div>

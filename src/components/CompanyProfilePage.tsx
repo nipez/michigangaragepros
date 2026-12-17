@@ -25,6 +25,7 @@ import { CompareAddButton } from "./CompareAddButton";
 import { CompanyAvailableTodayBadge } from "./CompanyAvailableTodayBadge";
 import { CompanyClaimBadge } from "./CompanyClaimBadge";
 import { CompanyClaimPrompt } from "./CompanyClaimPrompt";
+import { CompanyCompletenessBadge } from "./CompanyCompletenessBadge";
 import { CompanyResponseBadge } from "./CompanyResponseBadge";
 import { CompanyTrustBadges } from "./CompanyTrustBadges";
 import { CompanyClaimCard } from "./CompanyClaimCard";
@@ -208,6 +209,7 @@ export function CompanyProfilePage({ company: seed }: { company: Company }) {
                   <CompanyClaimBadge companySlug={company.slug} />
                   <CompanyAvailableTodayBadge companySlug={company.slug} />
                   <CompanyResponseBadge companySlug={company.slug} />
+                  <CompanyCompletenessBadge companySlug={company.slug} />
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-[15px]">
                   <span className="text-muted">{company.city}</span>
