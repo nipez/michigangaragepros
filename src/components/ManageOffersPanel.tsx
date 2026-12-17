@@ -9,6 +9,7 @@ import {
   MAX_OFFER_DAYS,
   MAX_TITLE_LEN,
   countsTowardActiveCap,
+  isOfferPubliclyLive,
 } from "@/lib/company-offers";
 import type { OfferCompanyPerformance } from "@/lib/offer-stats";
 import { percentChange } from "@/lib/listing-stats";
@@ -42,7 +43,14 @@ function statusLabel(status: string): string {
   }
 }
 
-export function ManageOffersPanel({ token }: { token: string }) {
+export function ManageOffersPanel({
+  token,
+  onLiveOfferChange,
+}: {
+  token: string;
+  /** Fires when approved live-offer presence changes (profile completeness). */
+  onLiveOfferChange?: (hasLiveOffer: boolean) => void;
+}) {
   const [offers, setOffers] = useState<CompanyOffer[]>([]);
   const [performance, setPerformance] = useState<OfferCompanyPerformance | null>(
     null,
@@ -64,15 +72,20 @@ export function ManageOffersPanel({ token }: { token: string }) {
       today?: string;
       maxEndsOn?: string;
     }) => {
-      setOffers(data.offers ?? []);
+      const nextOffers = data.offers ?? [];
+      const day = data.today ?? "";
+      setOffers(nextOffers);
       setPerformance(data.performance ?? null);
-      setToday(data.today ?? "");
+      setToday(day);
       setMaxEndsOn(data.maxEndsOn ?? "");
       if (!editingId) {
         setForm(emptyForm(data.maxEndsOn ?? ""));
       }
+      onLiveOfferChange?.(
+        nextOffers.some((o) => isOfferPubliclyLive(o, day || undefined)),
+      );
     },
-    [editingId],
+    [editingId, onLiveOfferChange],
   );
 
   useEffect(() => {

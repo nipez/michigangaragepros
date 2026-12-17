@@ -66,6 +66,11 @@ import {
   getCompanyLeadPreferences,
   type CompanyLeadPreferences,
 } from "@/lib/lead-preferences";
+import {
+  isOfferPubliclyLive,
+  listCompanyOffers,
+} from "@/lib/company-offers";
+import { utcDay } from "@/lib/listing-stats";
 import { getWeeklyDigestOptOut } from "@/lib/weekly-digest";
 
 export const dynamic = "force-dynamic";
@@ -118,6 +123,8 @@ type LoadedManage = {
   leadPreferences: CompanyLeadPreferences;
   availableToday: CompanyAvailableToday;
   reviewLinkVisits: number;
+  hasActiveOffer: boolean;
+  badgeImpressions: number;
 };
 
 function emptyBilling(stripeConfigured: boolean): ManageBillingProps {
@@ -349,6 +356,34 @@ async function loadManagePage(token: string): Promise<LoadedManage | null> {
     reviewLinkVisits = 0;
   }
 
+  let hasActiveOffer = false;
+  try {
+    const offers = await listCompanyOffers(db, company.slug);
+    const today = utcDay();
+    hasActiveOffer = offers.some((o) => isOfferPubliclyLive(o, today));
+  } catch (err) {
+    console.error("manage active offer load failed", err);
+    hasActiveOffer = false;
+  }
+
+  let badgeImpressions = 0;
+  try {
+    const row = await db
+      .prepare(
+        `SELECT COALESCE(SUM(impressions), 0) AS n
+         FROM badge_stats_daily WHERE company_slug = ?`,
+      )
+      .bind(company.slug)
+      .first<{ n: number }>();
+    badgeImpressions = Number(row?.n ?? 0);
+  } catch (err) {
+    // Prefer lifetime sum; fall back to recent windows already loaded.
+    console.error("manage badge impressions load failed", err);
+    badgeImpressions =
+      (badgePerformance?.current.impressions ?? 0) +
+      (badgePerformance?.previous.impressions ?? 0);
+  }
+
   return {
     token,
     companyName: company.name,
@@ -375,6 +410,8 @@ async function loadManagePage(token: string): Promise<LoadedManage | null> {
     leadPreferences,
     availableToday,
     reviewLinkVisits,
+    hasActiveOffer,
+    badgeImpressions,
   };
 }
 
@@ -418,6 +455,8 @@ export default async function ManageListingPage({ params }: PageProps) {
       initialLeadPreferences={loaded.leadPreferences}
       initialAvailableToday={loaded.availableToday}
       initialReviewLinkVisits={loaded.reviewLinkVisits}
+      initialHasActiveOffer={loaded.hasActiveOffer}
+      initialBadgeImpressions={loaded.badgeImpressions}
     />
   );
 }

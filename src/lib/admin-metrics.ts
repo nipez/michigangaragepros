@@ -64,6 +64,10 @@ import {
   loadResponsivenessMetricsReport,
   type ResponsivenessMetricsReport,
 } from "@/lib/responsiveness";
+import {
+  loadCompletenessDistribution,
+  type CompletenessDistribution,
+} from "@/lib/listing-completeness";
 
 export const METRICS_WINDOW_OPTIONS = [7, 30, 90] as const;
 export type MetricsWindowDays = (typeof METRICS_WINDOW_OPTIONS)[number];
@@ -179,6 +183,8 @@ export type AdminMetricsReport = {
   responsiveness: ResponsivenessMetricsReport | null;
   /** Same-day / emergency available-today usage (migration 0044). */
   availableToday: AvailableTodayMetrics | null;
+  /** Claimed-pro profile completeness distribution (no migration). */
+  completeness: CompletenessDistribution | null;
   /** Metrics that could not be computed from current schema/data. */
   unavailable: string[];
 };
@@ -917,6 +923,7 @@ export async function loadAdminMetricsReport(
     offers,
     responsiveness,
     availableToday,
+    completeness,
     previous,
   ] = await Promise.all([
       loadLeadMetrics(
@@ -966,6 +973,10 @@ export async function loadAdminMetricsReport(
         endDay: bounds.endDay,
       }).catch((err) => {
         console.error("admin metrics available-today failed", err);
+        return null;
+      }),
+      loadCompletenessDistribution(db).catch((err) => {
+        console.error("admin metrics completeness failed", err);
         return null;
       }),
       Promise.all([
@@ -1031,6 +1042,7 @@ export async function loadAdminMetricsReport(
   if (!offers) unavailable.push("offer_stats_daily");
   if (!responsiveness) unavailable.push("company_responsiveness_summary");
   if (!availableToday) unavailable.push("available_today");
+  if (!completeness) unavailable.push("listing_completeness");
 
   return {
     windowDays: days,
@@ -1060,6 +1072,7 @@ export async function loadAdminMetricsReport(
     supply,
     responsiveness,
     availableToday,
+    completeness,
     unavailable,
   };
 }

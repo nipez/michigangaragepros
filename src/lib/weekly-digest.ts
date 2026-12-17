@@ -201,7 +201,7 @@ export function formatWeeklyDigestNotify(digest: CompanyDigest): DigestPayload {
   ];
 
   const missing = completeness
-    ? topMissingCompletenessItems(completeness, 3)
+    ? topMissingCompletenessItems(completeness, 2)
     : [];
   const completenessManageUrl = `${digest.managePageUrl}#profile-completeness`;
 

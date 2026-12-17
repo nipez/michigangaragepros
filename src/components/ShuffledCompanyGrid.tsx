@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Company } from "@/data/companies";
 import { fairShuffleCompanies } from "@/lib/companyOrder";
 import {
@@ -9,6 +9,7 @@ import {
   type QuoteSourcePage,
 } from "@/lib/quote-links";
 import { useCompanyAvailableTodayBadges } from "@/hooks/useCompanyAvailableToday";
+import { useCompanyCompletenessBadges } from "@/hooks/useCompanyCompleteness";
 import { useCompanyMedia } from "@/hooks/useCompanyMedia";
 import { useCompanyOffers } from "@/hooks/useCompanyOffers";
 import { useCompanyResponsivenessBadges } from "@/hooks/useCompanyResponsiveness";
@@ -49,12 +50,32 @@ function hrefForCompany(
   return buildQuoteHref(params);
 }
 
+function responsivenessOrderScore(
+  badge:
+    | {
+        responseRate?: number;
+        withinHours?: number;
+      }
+    | null
+    | undefined,
+): number {
+  if (!badge) return 0;
+  const rate = Math.min(1, Math.max(0, Number(badge.responseRate) || 0));
+  const withinHours = Number(badge.withinHours);
+  const medianBoost =
+    Number.isFinite(withinHours) && withinHours > 0
+      ? 1 / (1 + withinHours)
+      : 0;
+  return rate * 1000 + medianBoost;
+}
+
 /**
  * Renders company cards with a fresh random order on each visit.
- * Paid featured listings stay at the front; everyone else rotates fairly.
+ * Paid featured listings stay at the front; organic listings shuffle, then
+ * soft-sort by responsiveness and profile completeness (Featured unchanged).
  *
  * Server and first client paint use the incoming order (hydration-safe),
- * then we shuffle once after mount so each visit gets a fair rotation.
+ * then we reorder once after mount / when live scores arrive.
  */
 export function ShuffledCompanyGrid({
   companies,
@@ -71,13 +92,40 @@ export function ShuffledCompanyGrid({
   const trust = useCompanyTrust(slugs);
   const offers = useCompanyOffers(slugs);
   const responseBadges = useCompanyResponsivenessBadges(slugs);
+  const completenessBadges = useCompanyCompletenessBadges(slugs);
   const availableToday = useCompanyAvailableTodayBadges(slugs);
 
+  const scoreKey = useMemo(() => {
+    const resp = Object.entries(responseBadges)
+      .map(([slug, b]) => `${slug}:${responsivenessOrderScore(b)}`)
+      .sort()
+      .join("|");
+    const complete = Object.entries(completenessBadges)
+      .map(([slug, b]) => `${slug}:${b.score}`)
+      .sort()
+      .join("|");
+    return `${resp}::${complete}`;
+  }, [responseBadges, completenessBadges]);
+
   useEffect(() => {
-    // Intentional: randomize after hydration so SSR HTML matches the first paint.
+    const responsivenessBySlug: Record<string, number> = {};
+    for (const [slug, badge] of Object.entries(responseBadges)) {
+      responsivenessBySlug[slug] = responsivenessOrderScore(badge);
+    }
+    const completenessBySlug: Record<string, number> = {};
+    for (const [slug, badge] of Object.entries(completenessBadges)) {
+      completenessBySlug[slug] = badge.score;
+    }
+    // Intentional: randomize after hydration so SSR HTML matches the first paint,
+    // then apply soft score tie-breakers without moving Featured.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- fair rotation per visit
-    setOrdered(fairShuffleCompanies(companies));
-  }, [companies]);
+    setOrdered(
+      fairShuffleCompanies(companies, {
+        responsivenessBySlug,
+        completenessBySlug,
+      }),
+    );
+  }, [companies, scoreKey, responseBadges, completenessBadges]);
 
   const hasPaidFeatured = ordered.some((c) => c.featured);
   const availableCount = Object.keys(availableToday).length;
@@ -137,6 +185,7 @@ export function ShuffledCompanyGrid({
               hasSpecialOffer={liveOffers.length > 0}
               responseBadgeLabel={responseBadges[c.slug]?.label ?? null}
               availableTodayLabel={availableToday[c.slug]?.label ?? null}
+              completenessLabel={completenessBadges[c.slug]?.label ?? null}
               quoteHref={offerAwareHref}
             />
           );

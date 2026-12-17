@@ -1,7 +1,8 @@
 /**
  * Listing profile completeness score for claimed companies.
- * Pure scoring + optional D1 loaders for manage / digest / admin.
- * Does not affect public ranking.
+ * Pure scoring + optional D1 loaders for manage / digest / admin / public cards.
+ * Public directory order may use the score as a soft tie-breaker after Featured
+ * and responsiveness — Featured priority is never changed.
  */
 
 import type { D1Database } from "@cloudflare/workers-types";
@@ -11,9 +12,13 @@ import {
   listingFieldsFromCompany,
   type ListingFields,
 } from "@/lib/listing-manage";
+import { utcDay } from "@/lib/listing-stats";
 
 /** Minimum trimmed about length to count as filled. */
 export const MIN_ABOUT_LENGTH = 40;
+
+/** Claimed listings at or above this score may show a public trust signal. */
+export const PUBLIC_STRONG_PROFILE_THRESHOLD = 80;
 
 export type CompletenessItemId =
   | "about"
@@ -26,8 +31,9 @@ export type CompletenessItemId =
   | "photo"
   | "trust"
   | "review"
-  | "reviewLinkUsed"
-  | "notifyEmail";
+  | "notifyEmail"
+  | "activeOffer"
+  | "badgeInstalled";
 
 export type CompletenessInput = {
   about: string;
@@ -44,6 +50,10 @@ export type CompletenessInput = {
   /** Lifetime review-request link visits (listing_stats_daily). */
   reviewLinkVisits: number;
   notifyEmail: string | null | undefined;
+  /** Approved, unexpired special / offer. */
+  hasActiveOffer: boolean;
+  /** Lifetime review-badge impressions (badge_stats_daily). */
+  badgeImpressions: number;
 };
 
 export type CompletenessChecklistItem = {
@@ -80,14 +90,14 @@ type ItemDef = {
 
 /**
  * Weighted checklist. Weights sum to 100.
- * Ordered by conversion impact (about / phone / services first).
+ * Review counts when a visible review exists OR the review-request link was used.
  */
 export const COMPLETENESS_ITEM_DEFS: readonly ItemDef[] = [
   {
     id: "about",
     label: "About / description",
     action: "Add a company description homeowners can read",
-    weight: 15,
+    weight: 14,
     sectionId: "details-about",
     isFilled: (i) => i.about.trim().length >= MIN_ABOUT_LENGTH,
   },
@@ -95,25 +105,9 @@ export const COMPLETENESS_ITEM_DEFS: readonly ItemDef[] = [
     id: "phone",
     label: "Phone number",
     action: "Add a primary phone number",
-    weight: 12,
+    weight: 11,
     sectionId: "details-phone",
     isFilled: (i) => i.phone.trim().length > 0,
-  },
-  {
-    id: "services",
-    label: "Services",
-    action: "List the services you offer",
-    weight: 10,
-    sectionId: "details-services",
-    isFilled: (i) => i.services.some((s) => s.trim().length > 0),
-  },
-  {
-    id: "serviceAreas",
-    label: "Service areas",
-    action: "Add the cities / areas you serve",
-    weight: 10,
-    sectionId: "details-service-areas",
-    isFilled: (i) => i.serviceAreas.some((a) => a.trim().length > 0),
   },
   {
     id: "logo",
@@ -132,6 +126,30 @@ export const COMPLETENESS_ITEM_DEFS: readonly ItemDef[] = [
     isFilled: (i) => i.hasTrust,
   },
   {
+    id: "review",
+    label: "Customer review or request sent",
+    action: "Collect a review or share your review request link",
+    weight: 10,
+    sectionId: "review-link",
+    isFilled: (i) => i.approvedReviewCount > 0 || i.reviewLinkVisits > 0,
+  },
+  {
+    id: "services",
+    label: "Services",
+    action: "List the services you offer",
+    weight: 8,
+    sectionId: "details-services",
+    isFilled: (i) => i.services.some((s) => s.trim().length > 0),
+  },
+  {
+    id: "serviceAreas",
+    label: "Service areas",
+    action: "Add the cities / areas you serve",
+    weight: 8,
+    sectionId: "details-service-areas",
+    isFilled: (i) => i.serviceAreas.some((a) => a.trim().length > 0),
+  },
+  {
     id: "photo",
     label: "Profile photo",
     action: "Upload a profile photo",
@@ -140,36 +158,36 @@ export const COMPLETENESS_ITEM_DEFS: readonly ItemDef[] = [
     isFilled: (i) => i.hasPhoto,
   },
   {
-    id: "review",
-    label: "Customer review",
-    action: "Collect at least one customer review",
-    weight: 7,
-    sectionId: "review-link",
-    isFilled: (i) => i.approvedReviewCount > 0,
-  },
-  {
     id: "website",
     label: "Website",
     action: "Add your website URL",
-    weight: 6,
+    weight: 5,
     sectionId: "details-website",
     isFilled: (i) => i.website.trim().length > 0,
+  },
+  {
+    id: "activeOffer",
+    label: "Active special / offer",
+    action: "Publish an approved special or offer",
+    weight: 5,
+    sectionId: "offers",
+    isFilled: (i) => i.hasActiveOffer,
   },
   {
     id: "hours",
     label: "Business hours",
     action: "Add your business hours",
-    weight: 5,
+    weight: 4,
     sectionId: "details-hours",
     isFilled: (i) => i.hours.trim().length > 0,
   },
   {
-    id: "reviewLinkUsed",
-    label: "Review request link shared",
-    action: "Share your review request link with customers",
+    id: "badgeInstalled",
+    label: "Review badge installed",
+    action: "Install the review badge on your site",
     weight: 4,
-    sectionId: "review-link",
-    isFilled: (i) => i.reviewLinkVisits > 0,
+    sectionId: "review-badge",
+    isFilled: (i) => i.badgeImpressions > 0,
   },
   {
     id: "notifyEmail",
@@ -203,6 +221,8 @@ export function emptyCompletenessInput(): CompletenessInput {
     approvedReviewCount: 0,
     reviewLinkVisits: 0,
     notifyEmail: null,
+    hasActiveOffer: false,
+    badgeImpressions: 0,
   };
 }
 
@@ -220,6 +240,8 @@ export function completenessInputFromManageState(state: {
   approvedReviewCount: number;
   reviewLinkVisits: number;
   notifyEmail: string | null | undefined;
+  hasActiveOffer?: boolean;
+  badgeImpressions?: number;
 }): CompletenessInput {
   return {
     about: state.fields.about ?? "",
@@ -234,6 +256,8 @@ export function completenessInputFromManageState(state: {
     approvedReviewCount: Math.max(0, Number(state.approvedReviewCount) || 0),
     reviewLinkVisits: Math.max(0, Number(state.reviewLinkVisits) || 0),
     notifyEmail: state.notifyEmail,
+    hasActiveOffer: Boolean(state.hasActiveOffer),
+    badgeImpressions: Math.max(0, Number(state.badgeImpressions) || 0),
   };
 }
 
@@ -273,10 +297,23 @@ export function computeListingCompleteness(
   };
 }
 
+/**
+ * Honest public trust label for claimed listings.
+ * "Complete profile" only at 100%; "Strong profile" at >= threshold.
+ */
+export function publicCompletenessLabel(
+  result: Pick<ListingCompleteness, "score" | "complete">,
+  threshold: number = PUBLIC_STRONG_PROFILE_THRESHOLD,
+): string | null {
+  if (result.complete || result.score >= 100) return "Complete profile";
+  if (result.score >= threshold) return "Strong profile";
+  return null;
+}
+
 /** Top N missing items (already weight-sorted). */
 export function topMissingCompletenessItems(
   result: ListingCompleteness,
-  limit = 3,
+  limit = 2,
 ): CompletenessChecklistItem[] {
   const n = Math.max(0, Math.floor(limit));
   return result.missing.slice(0, n);
@@ -292,6 +329,102 @@ export function formatCompletenessAdminSummary(
     .map((m) => m.label.toLowerCase())
     .join(", ");
   return tops ? `${result.score}% · missing ${tops}` : `${result.score}%`;
+}
+
+export type CompletenessBucket = {
+  key: string;
+  label: string;
+  min: number;
+  max: number;
+  count: number;
+};
+
+export type CompletenessDistribution = {
+  claimedScored: number;
+  averageScore: number | null;
+  completeCount: number;
+  strongCount: number;
+  buckets: CompletenessBucket[];
+  /** Most common missing checklist items across claimed pros. */
+  topMissing: Array<{ id: CompletenessItemId; label: string; count: number }>;
+  /** Lowest-scoring claimed companies (for admin drill-down). */
+  lowest: Array<{
+    slug: string;
+    score: number;
+    summary: string;
+  }>;
+};
+
+const DISTRIBUTION_BUCKETS: ReadonlyArray<
+  Omit<CompletenessBucket, "count">
+> = [
+  { key: "0-24", label: "0–24%", min: 0, max: 24 },
+  { key: "25-49", label: "25–49%", min: 25, max: 49 },
+  { key: "50-79", label: "50–79%", min: 50, max: 79 },
+  { key: "80-99", label: "80–99%", min: 80, max: 99 },
+  { key: "100", label: "100%", min: 100, max: 100 },
+];
+
+/** Pure helper: build distribution from already-scored claimed companies. */
+export function buildCompletenessDistribution(
+  scored: Array<{ slug: string; result: ListingCompleteness }>,
+  lowestLimit = 15,
+): CompletenessDistribution {
+  const buckets: CompletenessBucket[] = DISTRIBUTION_BUCKETS.map((b) => ({
+    ...b,
+    count: 0,
+  }));
+  const missingCounts = new Map<
+    CompletenessItemId,
+    { label: string; count: number }
+  >();
+  let sum = 0;
+  let completeCount = 0;
+  let strongCount = 0;
+
+  for (const { result } of scored) {
+    sum += result.score;
+    if (result.complete) completeCount += 1;
+    if (result.score >= PUBLIC_STRONG_PROFILE_THRESHOLD) strongCount += 1;
+    const bucket = buckets.find(
+      (b) => result.score >= b.min && result.score <= b.max,
+    );
+    if (bucket) bucket.count += 1;
+    for (const item of result.missing) {
+      const prev = missingCounts.get(item.id);
+      if (prev) prev.count += 1;
+      else missingCounts.set(item.id, { label: item.label, count: 1 });
+    }
+  }
+
+  const topMissing = [...missingCounts.entries()]
+    .map(([id, v]) => ({ id, label: v.label, count: v.count }))
+    .sort((a, b) => b.count - a.count || a.id.localeCompare(b.id))
+    .slice(0, 8);
+
+  const lowest = scored
+    .slice()
+    .sort(
+      (a, b) =>
+        a.result.score - b.result.score || a.slug.localeCompare(b.slug),
+    )
+    .slice(0, Math.max(0, lowestLimit))
+    .map(({ slug, result }) => ({
+      slug,
+      score: result.score,
+      summary: formatCompletenessAdminSummary(result, 2),
+    }));
+
+  return {
+    claimedScored: scored.length,
+    averageScore:
+      scored.length === 0 ? null : Math.round((sum / scored.length) * 10) / 10,
+    completeCount,
+    strongCount,
+    buckets,
+    topMissing,
+    lowest,
+  };
 }
 
 function mergeFieldsWithSeed(
@@ -455,8 +588,63 @@ async function loadReviewLinkVisitsBySlugs(
   return out;
 }
 
+async function loadBadgeImpressionsBySlugs(
+  db: D1Database,
+  slugs: string[],
+): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  if (slugs.length === 0) return out;
+  const placeholders = slugs.map(() => "?").join(",");
+  try {
+    const { results } = await db
+      .prepare(
+        `SELECT company_slug, COALESCE(SUM(impressions), 0) AS n
+         FROM badge_stats_daily
+         WHERE company_slug IN (${placeholders})
+         GROUP BY company_slug`,
+      )
+      .bind(...slugs)
+      .all<{ company_slug: string; n: number }>();
+    for (const row of results ?? []) {
+      out.set(row.company_slug, Number(row.n) || 0);
+    }
+  } catch (err) {
+    console.error("listing-completeness badge impressions load failed", err);
+  }
+  return out;
+}
+
+async function loadActiveOfferSlugs(
+  db: D1Database,
+  slugs: string[],
+  today: string = utcDay(),
+): Promise<Set<string>> {
+  const out = new Set<string>();
+  if (slugs.length === 0) return out;
+  const placeholders = slugs.map(() => "?").join(",");
+  try {
+    const { results } = await db
+      .prepare(
+        `SELECT DISTINCT company_slug
+         FROM company_offers
+         WHERE company_slug IN (${placeholders})
+           AND status = 'approved'
+           AND ended_at IS NULL
+           AND ends_on >= ?`,
+      )
+      .bind(...slugs, today)
+      .all<{ company_slug: string }>();
+    for (const row of results ?? []) {
+      if (row.company_slug?.trim()) out.add(row.company_slug.trim());
+    }
+  } catch (err) {
+    console.error("listing-completeness active offers load failed", err);
+  }
+  return out;
+}
+
 /**
- * Load completeness inputs for many company slugs (admin claims list).
+ * Load completeness inputs for many company slugs (admin / digest / public).
  * Merges D1 live fields with seed data the same way the manage page does.
  */
 export async function loadCompletenessInputsBySlugs(
@@ -526,17 +714,15 @@ export async function loadCompletenessInputsBySlugs(
   }
 
   const ids = rows.map((r) => r.id);
-  const [related, reviewCounts, linkVisits] = await Promise.all([
-    loadServicesAndAreasByCompanyIds(db, ids),
-    loadReviewCountsBySlugs(
-      db,
-      rows.map((r) => r.slug),
-    ),
-    loadReviewLinkVisitsBySlugs(
-      db,
-      rows.map((r) => r.slug),
-    ),
-  ]);
+  const rowSlugs = rows.map((r) => r.slug);
+  const [related, reviewCounts, linkVisits, badgeImpressions, activeOffers] =
+    await Promise.all([
+      loadServicesAndAreasByCompanyIds(db, ids),
+      loadReviewCountsBySlugs(db, rowSlugs),
+      loadReviewLinkVisitsBySlugs(db, rowSlugs),
+      loadBadgeImpressionsBySlugs(db, rowSlugs),
+      loadActiveOfferSlugs(db, rowSlugs),
+    ]);
 
   const out: Record<string, CompletenessInput> = {};
   for (const row of rows) {
@@ -561,6 +747,8 @@ export async function loadCompletenessInputsBySlugs(
       approvedReviewCount: reviewCounts.get(row.slug) ?? 0,
       reviewLinkVisits: linkVisits.get(row.slug) ?? 0,
       notifyEmail: row.notify_email?.trim() || null,
+      hasActiveOffer: activeOffers.has(row.slug),
+      badgeImpressions: badgeImpressions.get(row.slug) ?? 0,
     };
   }
   return out;
@@ -577,4 +765,36 @@ export async function loadListingCompleteness(
   const input = map[trimmed];
   if (!input) return null;
   return computeListingCompleteness(input);
+}
+
+/**
+ * Score many claimed companies and return a distribution for admin metrics.
+ */
+export async function loadCompletenessDistribution(
+  db: D1Database,
+): Promise<CompletenessDistribution> {
+  let slugs: string[] = [];
+  try {
+    const { results } = await db
+      .prepare(
+        `SELECT slug FROM companies
+         WHERE COALESCE(claimed, 0) = 1
+         ORDER BY slug ASC
+         LIMIT 200`,
+      )
+      .all<{ slug: string }>();
+    slugs = (results ?? []).map((r) => r.slug.trim()).filter(Boolean);
+  } catch (err) {
+    console.error("listing-completeness claimed slug load failed", err);
+    return buildCompletenessDistribution([]);
+  }
+
+  const inputs = await loadCompletenessInputsBySlugs(db, slugs);
+  const scored = slugs
+    .filter((slug) => inputs[slug])
+    .map((slug) => ({
+      slug,
+      result: computeListingCompleteness(inputs[slug]!),
+    }));
+  return buildCompletenessDistribution(scored);
 }
