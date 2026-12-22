@@ -32,6 +32,22 @@ export const metadata: Metadata = {
   description:
     "Compare local Michigan garage-door companies, see services and coverage, and request a free quote. Free for homeowners.",
   metadataBase: new URL("https://michigangaragepros.com"),
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      {
+        url: "/favicon-48x48.png",
+        type: "image/png",
+        sizes: "48x48",
+      },
+      {
+        url: "/favicon-192x192.png",
+        type: "image/png",
+        sizes: "192x192",
+      },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
   openGraph: {
     siteName: SITE_NAME,
     locale: "en_US",

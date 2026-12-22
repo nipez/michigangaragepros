@@ -117,6 +117,7 @@ export function organizationJsonLd() {
     "@id": `${SITE_URL}/#organization`,
     name: SITE_NAME,
     url: SITE_URL,
+    logo: `${SITE_URL}/favicon-192x192.png`,
     description:
       "Michigan Garage Pros is a statewide directory that helps homeowners compare local garage door companies and helps pros claim or feature their listings.",
     areaServed: {
