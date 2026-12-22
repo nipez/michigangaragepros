@@ -48,6 +48,7 @@ assert.equal(normalizeLeadSourceKey("COMPARE"), "compare");
 assert.equal(normalizeLeadSourceKey("weird"), "other");
 
 assert.equal(sourcePageLabel("diagnose"), "Door diagnoser");
+assert.equal(sourcePageLabel("reminder"), "Seasonal reminders");
 assert.equal(sourcePageLabel("unknown"), "Unknown / unset");
 
 const merged = mergeLeadSourceCounts([

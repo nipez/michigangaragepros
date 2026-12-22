@@ -16,6 +16,7 @@
     "test:available-today": "npx tsx scripts/test-available-today.mjs",
     "test:lead-fallback": "npx tsx scripts/test-lead-fallback.mjs",
     "test:homeowner-checkin": "npx tsx scripts/test-homeowner-checkin.mjs",
+    "test:maintenance-reminders": "npx tsx scripts/test-maintenance-reminders.mjs",
     "test:request-tracker": "npx tsx scripts/test-request-tracker.mjs",
     "test:lead-quote-responses": "npx tsx scripts/test-lead-quote-responses.mjs",
     "test:lead-messages": "npx tsx scripts/test-lead-messages.mjs",

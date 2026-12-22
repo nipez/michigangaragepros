@@ -118,12 +118,14 @@ ${urls
   // /badge/ is the company embed-snippet UI (noindex + disallow).
   // /compare/ is the homeowner shortlist tool (noindex + query-string state).
   // /request/ is the private homeowner request tracker (tokenized, noindex).
+  // /reminders/ is double opt-in confirm + unsubscribe confirmation (noindex).
   const robots = `User-Agent: *
 Allow: /
 Disallow: /api/
 Disallow: /manage/
 Disallow: /review/
 Disallow: /request/
+Disallow: /reminders/
 Disallow: /badge/
 Disallow: /compare/
 Disallow: /admin/

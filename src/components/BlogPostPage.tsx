@@ -9,12 +9,14 @@ import {
   isCityServiceRoutable,
 } from "@/lib/indexability";
 import { absoluteUrl, breadcrumbJsonLd, faqPageJsonLd } from "@/lib/seo";
+import { isMaintenanceReminderBlogPost } from "@/lib/maintenance-reminders";
 import { BlogPostImage } from "./BlogPostImage";
 import { CompactFooter } from "./Footer";
 import { Header } from "./Header";
 import { CtaBand } from "./CtaBand";
 import { JsonLd } from "./JsonLd";
 import { LinkedText } from "./LinkedText";
+import { MaintenanceReminderSignup } from "./MaintenanceReminderSignup";
 
 /** Priority hubs first, then other indexable cities — only indexable city×service paths. */
 const BLOG_LINK_CITY_PRIORITY = [
@@ -372,6 +374,12 @@ export function BlogPostPage({ post }: { post: BlogPost }) {
           ))}
         </div>
       </section>
+
+      {isMaintenanceReminderBlogPost(post) ? (
+        <section className="container-site mb-8">
+          <MaintenanceReminderSignup sourcePage="blog" variant="card" />
+        </section>
+      ) : null}
 
       <section className="container-site mb-[88px]">
         <CtaBand

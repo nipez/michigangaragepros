@@ -68,6 +68,10 @@ import {
   loadCompletenessDistribution,
   type CompletenessDistribution,
 } from "@/lib/listing-completeness";
+import {
+  loadReminderMetrics,
+  type ReminderMetrics,
+} from "@/lib/maintenance-reminders";
 
 export const METRICS_WINDOW_OPTIONS = [7, 30, 90] as const;
 export type MetricsWindowDays = (typeof METRICS_WINDOW_OPTIONS)[number];
@@ -185,6 +189,8 @@ export type AdminMetricsReport = {
   availableToday: AvailableTodayMetrics | null;
   /** Claimed-pro profile completeness distribution (no migration). */
   completeness: CompletenessDistribution | null;
+  /** Seasonal maintenance reminder subscribers (migration 0045). */
+  reminders: ReminderMetrics | null;
   /** Metrics that could not be computed from current schema/data. */
   unavailable: string[];
 };
@@ -255,6 +261,8 @@ export function sourcePageLabel(source: string): string {
       return "Door diagnoser";
     case "compare":
       return "Compare pros";
+    case "reminder":
+      return "Seasonal reminders";
     case "unknown":
       return "Unknown / unset";
     case "other":
@@ -924,6 +932,7 @@ export async function loadAdminMetricsReport(
     responsiveness,
     availableToday,
     completeness,
+    reminders,
     previous,
   ] = await Promise.all([
       loadLeadMetrics(
@@ -977,6 +986,10 @@ export async function loadAdminMetricsReport(
       }),
       loadCompletenessDistribution(db).catch((err) => {
         console.error("admin metrics completeness failed", err);
+        return null;
+      }),
+      loadReminderMetrics(db, bounds.startDay, bounds.endDay).catch((err) => {
+        console.error("admin metrics reminders failed", err);
         return null;
       }),
       Promise.all([
@@ -1043,6 +1056,7 @@ export async function loadAdminMetricsReport(
   if (!responsiveness) unavailable.push("company_responsiveness_summary");
   if (!availableToday) unavailable.push("available_today");
   if (!completeness) unavailable.push("listing_completeness");
+  if (!reminders) unavailable.push("maintenance_reminders");
 
   return {
     windowDays: days,
@@ -1073,6 +1087,7 @@ export async function loadAdminMetricsReport(
     responsiveness,
     availableToday,
     completeness,
+    reminders,
     unavailable,
   };
 }

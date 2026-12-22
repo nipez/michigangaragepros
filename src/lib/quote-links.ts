@@ -15,6 +15,7 @@ export const QUOTE_SOURCE_PAGES = [
   "home",
   "diagnose",
   "compare",
+  "reminder",
   "other",
 ] as const;
 

@@ -15,6 +15,7 @@ import { CompactFooter } from "./Footer";
 import { Header } from "./Header";
 import { CtaBand } from "./CtaBand";
 import { JsonLd } from "./JsonLd";
+import { MaintenanceReminderSignup } from "./MaintenanceReminderSignup";
 import { MobileCta } from "./MobileCta";
 
 export function CostGuidePage({ guide }: { guide: CostGuideData }) {
@@ -173,6 +174,10 @@ export function CostGuidePage({ guide }: { guide: CostGuideData }) {
             </details>
           ))}
         </div>
+      </section>
+
+      <section className="container-site mt-10 mb-6">
+        <MaintenanceReminderSignup sourcePage="cost" variant="card" />
       </section>
 
       <section className="container-site my-[72px] mb-[88px]">

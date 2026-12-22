@@ -23,6 +23,7 @@ import {
 } from "@/lib/diagnose";
 import { recordDiagnoseFunnelEvent } from "@/lib/diagnose-funnel-client";
 import { trackGrowth } from "@/lib/analytics";
+import { MaintenanceReminderSignup } from "@/components/MaintenanceReminderSignup";
 
 type Step = "symptom" | "details" | "urgency" | "result";
 
@@ -371,6 +372,14 @@ export function DiagnoseWizard({ cities }: { cities: City[] }) {
             >
               Start over
             </button>
+          </div>
+
+          <div className="mt-5">
+            <MaintenanceReminderSignup
+              sourcePage="diagnose"
+              initialLocation={selectedCity?.name ?? ""}
+              variant="compact"
+            />
           </div>
         </div>
       ) : null}

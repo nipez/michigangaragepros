@@ -16,6 +16,7 @@ assert.equal(normalizeQuoteService("Garage Door Openers"), "Garage Door Opener")
 assert.equal(normalizeQuoteService("Garage Door Repair"), "Garage Door Repair");
 assert.equal(normalizeQuoteService(""), "");
 assert.equal(isQuoteSourcePage("city"), true);
+assert.equal(isQuoteSourcePage("reminder"), true);
 assert.equal(isQuoteSourcePage("nope"), false);
 assert.equal(normalizeQuoteSourcePage("CITY_SERVICE"), "city_service");
 assert.equal(normalizeQuoteSourcePage("city_service"), "city_service");
@@ -58,6 +59,15 @@ const costHref = buildQuoteHref({
   source: "cost",
 });
 assert.match(costHref, /service=Garage\+Door\+Opener/);
+
+const reminderHref = buildQuoteHref({
+  service: "Maintenance",
+  city: "detroit",
+  source: "reminder",
+});
+assert.match(reminderHref, /src=reminder/);
+assert.match(reminderHref, /service=Maintenance/);
+assert.match(reminderHref, /city=detroit/);
 assert.match(costHref, /src=cost/);
 assert.doesNotMatch(costHref, /city=/);
 
