@@ -2418,6 +2418,176 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: "garage-door-tune-up-michigan",
+    title: "Garage Door Tune-Up in Michigan: What Pros Actually Do",
+    description:
+      "What a professional garage door tune-up in Michigan includes — springs and balance, cables, rollers, opener limits, safety tests, lubrication — plus typical cost, red flags, and how it differs from DIY checklists.",
+    date: "2026-12-22",
+    readMinutes: 10,
+    category: "Maintenance",
+    relatedServiceSlugs: [
+      "maintenance",
+      "garage-door-repair",
+      "broken-springs",
+      "garage-door-openers",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "Search results for “garage door tune-up,” “tuneup,” or “residential garage door maintenance” often mix DIY tips with sales pitches. A professional tune-up is a paid service visit: a technician inspects, lubricates, tests safety systems, and adjusts what the opener and hardware need — then quotes separately if parts must be replaced.",
+          "This guide explains what that visit should include in Michigan, how often freeze-thaw and road salt make it worth scheduling, typical planning ranges from our shared cost data, what is not included, upsell tactics to push back on, and where DIY still helps. It is not another seasonal checklist — keep the [fall garage door maintenance checklist](/blog/fall-garage-door-maintenance-checklist-michigan/) and [winter garage door maintenance checklist](/blog/winter-garage-door-maintenance-checklist-michigan/) for safe homeowner walkarounds.",
+          "Michigan Garage Pros is a directory: we help you compare local [garage door maintenance](/maintenance/) companies; we do not service doors ourselves.",
+        ],
+      },
+      {
+        heading: "What a professional garage door tune-up includes",
+        paragraphs: [
+          "A solid residential tune-up is a structured inspection and adjustment, not a five-minute spray of oil. Ask the company what is on the checklist before they arrive. At minimum, expect these points:",
+        ],
+        table: {
+          headers: ["Inspection point", "What the tech is checking"],
+          rows: [
+            [
+              "Springs & balance test",
+              "Door weight with opener disconnected; mid-travel hold; spring wear or coil gaps from a safe distance",
+            ],
+            [
+              "Lift cables & drums",
+              "Fraying, rust, cable seating on drums, equal tension left/right",
+            ],
+            [
+              "Rollers, hinges & tracks",
+              "Cracked or flat rollers, loose hinges, track alignment and debris (tracks wiped, not greased)",
+            ],
+            [
+              "Opener force & travel limits",
+              "Correct open/close stops and force settings — not “turned up” to hide a heavy door",
+            ],
+            [
+              "Photo eyes & auto-reverse",
+              "Sensor alignment/cleanliness and a real obstruction / reverse safety test",
+            ],
+            [
+              "Lubrication & fasteners",
+              "Garage-door-safe lube on hinges, bearings, and steel roller stems; hardware torque",
+            ],
+            [
+              "Weatherseal",
+              "Bottom seal and perimeter stop condition; gaps that invite drafts and salt slush",
+            ],
+          ],
+        },
+      },
+      {
+        heading: "Springs and the balance test (non-negotiable)",
+        paragraphs: [
+          "The balance test is the heart of a real tune-up. With the opener disconnected, a healthy door should lift by hand and hold roughly halfway. Extremely heavy, shooting upward, or dropping hard usually means spring trouble — not an opener that needs more force.",
+          "Michigan cold snaps add stress: metal contracts, seals drag, and tired springs fail more often after the first hard freeze. A tech who skips the balance test and jumps to “your springs are about to fail — we should replace them today” without demonstrating weight and mid-travel behavior is selling, not inspecting. For failure signs and pair-replacement logic, see [7 signs your garage door spring is failing](/blog/broken-garage-door-spring-signs/) and [garage door spring repair cost in Michigan](/blog/garage-door-spring-repair-cost-michigan/). Planning bands for spring work live on the [broken springs cost guide](/cost/broken-springs/).",
+        ],
+      },
+      {
+        heading: "Cables, rollers, hinges, and tracks",
+        paragraphs: [
+          "Lift cables should sit neatly on the drums. Fraying, rust-through, or a cable off the drum is urgent — stop using the door until it is fixed. Rollers with cracked wheels, flat spots, or stems that no longer turn cause rumbling and track wear. Loose hinges and track brackets that have shifted (settling slabs are common on older Michigan garages) throw the door out of square.",
+          "Tracks should be cleaned, not greased. Lubricant on the track surface collects grit and can make rollers slide instead of roll. Deeper wear patterns: [rollers, cables, and hinges](/blog/garage-door-rollers-cables-hinges-wear/). Noise that persists after lubrication: [noisy, grinding, or squeaking garage doors](/blog/garage-door-noisy-grinding-squeaking/).",
+        ],
+      },
+      {
+        heading: "Opener force, limits, photo eyes, and auto-reverse",
+        paragraphs: [
+          "Travel limits tell the opener where fully open and fully closed are. Force settings control how hard the motor pushes before it stops or reverses. Raising force to “fix” a binding or unbalanced door hides the real problem and can make the door unsafe if it hits a person or object.",
+          "Photo-eye sensors near the floor must stay aligned and clean; snow, salt crust, and bright low sun cause nuisance reverses. A tune-up should include cleaning/alignment and a documented auto-reverse or obstruction test — not just a remote click. If reversing is the main complaint, pair this visit with [garage door reverses before closing](/blog/garage-door-reverses-before-closing/). Opener drive and backup choices for Michigan winters: [chain vs belt vs wall-mount openers](/blog/chain-vs-belt-vs-wall-mount-garage-door-opener-michigan/) and [opener battery backup](/blog/garage-door-opener-battery-backup-michigan/).",
+        ],
+      },
+      {
+        heading: "Lubrication, fasteners, and weatherseal",
+        paragraphs: [
+          "Pros use a garage-door-safe lubricant on hinge pivots, bearings, and steel roller stems as the manufacturer allows, then wipe excess so grit does not cake on. Nylon roller wheels often need little or no oil. Fasteners on hinges, tracks, and brackets get checked so vibration does not walk them out over a season of freeze-thaw.",
+          "Weatherseal — bottom astragal and side/top stop molding — is inspected for cracks, flattening, and daylight gaps. Seal replacement may be quoted as an add-on; profile and DIY-vs-pro detail live in [garage door weatherstripping and bottom seals for Michigan winters](/blog/garage-door-weatherstripping-bottom-seal-michigan/).",
+        ],
+      },
+      {
+        heading: "How often Michigan homeowners should get a tune-up",
+        paragraphs: [
+          "For most residential doors that see daily use, once a year is a practical baseline — ideally in early fall before freeze-thaw and polar vortex mornings stack failures. High-cycle households (busy families treating the garage as the main entrance), coastal or lakeshore homes that see heavy road salt, and doors that were never serviced after install may benefit from a spring-and-fall cadence.",
+          "Michigan-specific stressors: freeze-thaw that bonds seals to the slab and racks hardware, road salt that grinds into rollers and corrodes cables, and cold-weather spring stress when an unbalanced door fights the opener every morning. Between pro visits, use the seasonal DIY checklists linked above for seals, sensors, batteries, and visual checks — they complement a tune-up; they do not replace balance, cable, or torsion-spring work.",
+          "If the door already will not move, start with [cold-weather garage door failures](/blog/cold-weather-garage-door-failures-michigan/) or [garage door won't open in a Michigan winter](/blog/garage-door-wont-open-winter-michigan/) rather than booking a routine tune-up.",
+        ],
+      },
+      {
+        heading: "Typical Michigan tune-up price range",
+        paragraphs: [
+          "Use this directory’s shared maintenance table as planning language — not a quote. On the [maintenance cost guide](/cost/maintenance/), a standard residential tune-up commonly plans around $80–$175. A tune-up that includes minor parts often plans around $150–$300. A two-door property visit commonly plans around $140–$280. Multi-door properties and commercial doors cost more; Northern Michigan and Upper Peninsula travel can add trip cost versus Metro Detroit or West Michigan weekday routes.",
+          "Ask whether the visit fee applies toward approved repairs the same day, and get worn parts priced as separate line items before work starts. Broader repair framing: [garage door repair cost in Michigan](/blog/garage-door-repair-cost-michigan/) and the [repair cost guide](/cost/garage-door-repair/).",
+        ],
+      },
+      {
+        heading: "What a tune-up does not include",
+        paragraphs: [
+          "A tune-up is inspection, lubrication, adjustment, and safety testing. Part replacement is usually priced separately: spring pairs, cables and drums, roller sets, hinges, weatherseal kits, photo-eye assemblies, and opener gears or logic boards are repair or replacement line items — not “included free” unless the written scope says otherwise.",
+          "Same-day emergency response, after-hours calls, and stuck-open security visits are different products; see the [emergency service cost guide](/cost/emergency-service/). A full door or opener replacement is an install scope — compare [repair vs replace](/blog/repair-vs-replace-garage-door-michigan/) if the tech finds end-of-life panels or a failing motor.",
+        ],
+      },
+      {
+        heading: "Red flags and upsell tactics to watch for",
+        paragraphs: [
+          "Pressure without a balance test. “Your springs are about to fail” should come with a demonstrated heavy door, failed mid-travel hold, visible coil gaps, or clear cycle-life context — not a glance from the driveway.",
+          "Turning opener force way up instead of fixing balance or binding. That masks danger and shortens opener life.",
+          "Vague “we replaced everything” invoices. Ask for itemized parts (springs as a matched pair, roller count, seal type) and whether old parts can be shown.",
+          "Scare language about “the door could kill someone tomorrow” used only to close a same-hour sale, with no written estimate or time to compare. Safety concerns are real — demand the test results and a clear scope.",
+          "Skipping photo-eye and auto-reverse tests. A lube-only visit that never verifies safety systems is incomplete.",
+          "For how to compare companies without guessing, see [how to choose a garage door company in Michigan](/blog/how-to-choose-garage-door-company-michigan/) and [questions to ask a garage door dealer](/blog/questions-to-ask-garage-door-dealer-michigan/).",
+        ],
+      },
+      {
+        heading: "Tune-up vs DIY maintenance",
+        paragraphs: [
+          "DIY is right for cleaning photo eyes, clearing ice and salt from the threshold, light lubrication of hinges and steel roller stems, checking remote batteries, and a careful visual look at seals and hardware — exactly what the fall and winter checklists cover.",
+          "Leave to a pro: torsion spring winding or replacement, cable and drum work, off-track recovery, opener limit/force calibration when the door is unbalanced, and any repair that requires supporting a door under spring tension. If a DIY balance check already shows a heavy or dropping door, stop and schedule [broken spring repair](/broken-springs/) rather than another homeowner cycle.",
+        ],
+      },
+      {
+        heading: "Book a tune-up near you",
+        paragraphs: [
+          "Browse statewide [garage door maintenance](/maintenance/) listings, or jump to city pages with local coverage such as [Grand Rapids maintenance](/cities/grand-rapids/maintenance/), [Holland maintenance](/cities/holland/maintenance/), [Traverse City maintenance](/cities/traverse-city/maintenance/), [Detroit maintenance](/cities/detroit/maintenance/), and [Ann Arbor maintenance](/cities/ann-arbor/maintenance/). For opener-specific issues, use [garage door openers](/garage-door-openers/); for springs, use [broken springs](/broken-springs/).",
+          "Then [request a free quote](/get-a-quote/) with your ZIP, door type if you know it (single vs double, torsion vs extension), and whether you want a routine tune-up or already hear grinding, see a crooked door, or failed a mid-travel balance check. Planning numbers stay on the [maintenance cost guide](/cost/maintenance/) until you have a written local estimate.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "What does a professional garage door tune-up include?",
+        answer:
+          "A proper tune-up covers a spring balance test, cables and drums, rollers, hinges, tracks, opener travel limits and force settings, photo-eye and auto-reverse safety tests, lubrication, fastener check, and weatherseal inspection. Worn parts are usually quoted separately.",
+      },
+      {
+        question: "How much does a garage door tune-up cost in Michigan?",
+        answer:
+          "On this site’s shared maintenance cost guide, a standard residential tune-up commonly plans around $80–$175, a tune-up with minor parts around $150–$300, and a two-door visit around $140–$280. Those are planning ranges, not quotes — get a written local estimate.",
+      },
+      {
+        question: "How often should Michigan homeowners get a garage door tune-up?",
+        answer:
+          "Once a year works for many daily-use residential doors, ideally before freeze-thaw season. High-cycle homes, heavy road-salt exposure, and doors that have never been serviced may need spring-and-fall visits. Use DIY seasonal checklists between pro appointments.",
+      },
+      {
+        question: "Is a tune-up the same as fall or winter DIY maintenance?",
+        answer:
+          "No. DIY checklists cover safe homeowner tasks like seals, sensors, batteries, and light lubrication. A professional tune-up adds balance testing, opener calibration, safety reverse verification, and hardware inspection under spring tension that homeowners should not DIY.",
+      },
+      {
+        question: "Does a tune-up include spring or roller replacement?",
+        answer:
+          "Usually not. Inspection can reveal worn springs, cables, or rollers, but replacement is typically a separate line item. Ask for itemized pricing before approving parts.",
+      },
+      {
+        question: "What are red flags during a garage door tune-up sales pitch?",
+        answer:
+          "Watch for spring-replacement pressure without a balance test, cranking opener force instead of fixing balance, non-itemized invoices, and skipped photo-eye or auto-reverse tests. Ask the tech to show mid-travel balance results and list recommended parts in writing.",
+      },
+    ],
+  },
 ];
 
 
