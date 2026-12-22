@@ -2423,7 +2423,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "Garage Door Tune-Up in Michigan: What Pros Actually Do",
     description:
       "What a professional garage door tune-up in Michigan includes — springs and balance, cables, rollers, opener limits, safety tests, lubrication — plus typical cost, red flags, and how it differs from DIY checklists.",
-    date: "2026-03-22",
+    date: "2026-12-22",
     readMinutes: 10,
     category: "Maintenance",
     relatedServiceSlugs: [
