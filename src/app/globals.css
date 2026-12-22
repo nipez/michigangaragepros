@@ -240,15 +240,15 @@
   display: block;
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: 8px;
   padding: 26px;
   color: var(--text);
-  transition: box-shadow 0.15s ease, transform 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .service-card:hover {
-  box-shadow: 0 14px 34px rgba(16, 42, 67, 0.1);
-  transform: translateY(-2px);
+  border-color: #9bb8d4;
+  background: #fbfcfe;
   color: var(--text);
 }
 
@@ -297,7 +297,7 @@
 }
 
 .hero-gradient {
-  background: linear-gradient(160deg, #0c2135 0%, #102a43 55%, #123b5e 100%);
+  background: var(--navy);
   color: #fff;
 }
 
