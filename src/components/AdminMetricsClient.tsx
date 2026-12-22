@@ -1001,6 +1001,53 @@ export function AdminMetricsClient({
 
           <section className="mb-8">
             <h2 className="mb-3 text-lg font-extrabold text-navy">
+              Seasonal maintenance reminders
+            </h2>
+            <p className="mb-3 text-[13px] text-muted">
+              Homeowner double opt-in list for spring / fall emails. Quote
+              requests attributed via <code>src=reminder</code>.
+            </p>
+            {report.reminders ? (
+              <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                <StatCard
+                  label="Confirmed"
+                  value={report.reminders.confirmed}
+                />
+                <StatCard label="Pending" value={report.reminders.pending} />
+                <StatCard
+                  label="Unsubscribed"
+                  value={report.reminders.unsubscribed}
+                />
+                <StatCard
+                  label="Reminder → quotes"
+                  value={report.reminders.reminderQuoteRequests}
+                  hint={`in last ${report.windowDays}d`}
+                />
+                <StatCard
+                  label="Last send"
+                  value={
+                    report.reminders.lastSend
+                      ? report.reminders.lastSend.seasonKey
+                      : "—"
+                  }
+                  hint={
+                    report.reminders.lastSend
+                      ? `${report.reminders.lastSend.emailed} emailed · ${report.reminders.lastSend.sentAt.slice(0, 10)}`
+                      : "No seasonal sends yet"
+                  }
+                />
+              </div>
+            ) : (
+              <p className="mb-2 text-sm text-muted">
+                {report.unavailable.includes("maintenance_reminders")
+                  ? "Reminder tables not available (apply migration 0045)."
+                  : "No reminder data yet."}
+              </p>
+            )}
+          </section>
+
+          <section className="mb-8">
+            <h2 className="mb-3 text-lg font-extrabold text-navy">
               Profile completeness
             </h2>
             <p className="mb-3 text-[13px] text-muted">
@@ -1130,6 +1177,8 @@ function sourceLabel(source: string): string {
       return "Door diagnoser";
     case "compare":
       return "Compare pros";
+    case "reminder":
+      return "Seasonal reminders";
     default:
       return source || "Other";
   }

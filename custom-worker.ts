@@ -4,7 +4,7 @@
  * OpenNext's generated `.open-next/worker.js` only exports `fetch`. Cron
  * triggers need a `scheduled` handler alongside it, so this wrapper re-uses
  * the generated fetch handler and runs scheduled jobs (weekly digest +
- * unanswered lead fallback + homeowner check-in).
+ * unanswered lead fallback + homeowner check-in + seasonal reminders).
  *
  * @see https://opennext.js.org/cloudflare/howtos/custom-worker
  */
@@ -24,6 +24,10 @@ import {
   LEAD_PHOTO_CLEANUP_CRON,
   LEAD_PHOTO_RETENTION_DAYS,
 } from "./src/lib/lead-photos";
+import {
+  MAINTENANCE_REMINDER_CRON,
+  runMaintenanceReminders,
+} from "./src/lib/maintenance-reminders";
 import {
   refreshResponsivenessSummaries,
 } from "./src/lib/responsiveness";
@@ -57,15 +61,28 @@ export default {
           }
 
           // Hourly trigger shared by unanswered-fallback + homeowner check-in
-          // + lead photo retention cleanup (180-day window) + responsiveness
-          // summary cache refresh.
+          // + seasonal maintenance reminders + lead photo retention cleanup
+          // (180-day window) + responsiveness summary cache refresh.
           if (
             cron === UNANSWERED_LEAD_FALLBACK_CRON ||
             cron === HOMEOWNER_CHECKIN_CRON ||
+            cron === MAINTENANCE_REMINDER_CRON ||
             cron === LEAD_PHOTO_CLEANUP_CRON
           ) {
             await runUnansweredLeadFallback(env);
             await runHomeownerCheckins(env);
+            try {
+              const reminderResult = await runMaintenanceReminders(env);
+              if (
+                reminderResult.sent > 0 ||
+                reminderResult.errors > 0 ||
+                reminderResult.scanned > 0
+              ) {
+                console.log("maintenance reminders", reminderResult);
+              }
+            } catch (reminderErr) {
+              console.error("maintenance reminders failed", reminderErr);
+            }
             if (env.MEDIA) {
               try {
                 const result = await cleanupExpiredLeadPhotos({

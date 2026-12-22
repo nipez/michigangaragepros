@@ -10,6 +10,7 @@ import {
   TIMING_OPTIONS,
 } from "@/data/site";
 import { LeadPhotoAttach } from "@/components/LeadPhotoAttach";
+import { MaintenanceReminderSignup } from "@/components/MaintenanceReminderSignup";
 import { emptyLead, isStepValid, type Lead } from "@/lib/lead";
 import { trackGrowth } from "@/lib/analytics";
 import { recordQuoteFunnelEvent } from "@/lib/quote-funnel-client";
@@ -205,6 +206,13 @@ export function LeadForm({
               Back to Home
             </Link>
           )}
+        </div>
+        <div className="mx-auto mt-6 max-w-[520px] text-left">
+          <MaintenanceReminderSignup
+            sourcePage="quote"
+            initialLocation={lead.zip || ""}
+            variant="compact"
+          />
         </div>
       </div>
     );

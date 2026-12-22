@@ -4,6 +4,7 @@ Disallow: /api/
 Disallow: /manage/
 Disallow: /review/
 Disallow: /request/
+Disallow: /reminders/
 Disallow: /badge/
 Disallow: /compare/
 Disallow: /admin/
