@@ -6,11 +6,13 @@ import type { BadgeStatsReport } from "@/lib/badge-stats";
 import type { ClaimFunnelReport } from "@/lib/claim-funnel";
 import type { CompareFunnelReport } from "@/lib/compare-funnel";
 import type { DiagnoseFunnelReport } from "@/lib/diagnose-funnel";
+import type { EstimateFunnelReport } from "@/lib/estimate-funnel";
 import type { QuoteFunnelReport } from "@/lib/quote-funnel";
 
 type FunnelPayload = QuoteFunnelReport & {
   claimFunnel?: ClaimFunnelReport | null;
   diagnoseFunnel?: DiagnoseFunnelReport | null;
+  estimateFunnel?: EstimateFunnelReport | null;
   badgeStats?: BadgeStatsReport | null;
   compareFunnel?: CompareFunnelReport | null;
 };
@@ -38,6 +40,8 @@ function sourceLabel(source: string): string {
       return "Homepage";
     case "diagnose":
       return "Door diagnoser";
+    case "estimator":
+      return "Cost estimator";
     case "compare":
       return "Compare pros";
     default:
@@ -176,6 +180,7 @@ export function AdminFunnelClient({
   const totals = report?.totals;
   const claim = report?.claimFunnel;
   const diagnose = report?.diagnoseFunnel;
+  const estimate = report?.estimateFunnel;
   const badge = report?.badgeStats;
   const compare = report?.compareFunnel;
 
@@ -191,7 +196,7 @@ export function AdminFunnelClient({
           </h1>
           <p className="mt-2 m-0 text-sm text-muted">
             Privacy-light first-party counters · quote + claim + diagnoser +
-            compare + review badge
+            estimator + compare + review badge
             {report
               ? ` · ${report.startDay} → ${report.endDay} (${report.windowDays}d)`
               : ""}
@@ -320,6 +325,29 @@ export function AdminFunnelClient({
           ) : (
             <p className="mb-8 text-sm text-muted">
               Diagnoser funnel table not available yet — apply migration 0034.
+            </p>
+          )}
+
+          <h2 className="mb-3 text-lg font-extrabold text-navy">
+            Cost estimator (/garage-door-cost-estimator/)
+          </h2>
+          {estimate ? (
+            <div className="mb-8 grid gap-3 sm:grid-cols-3">
+              <StatCard label="Starts" value={estimate.totals.starts} />
+              <StatCard
+                label="Estimates shown"
+                value={estimate.totals.completes}
+                hint={pct(estimate.startToCompleteRate)}
+              />
+              <StatCard
+                label="Quote CTAs"
+                value={estimate.totals.ctas}
+                hint={pct(estimate.completeToCtaRate)}
+              />
+            </div>
+          ) : (
+            <p className="mb-8 text-sm text-muted">
+              Estimator funnel table not available yet — apply migration 0046.
             </p>
           )}
 
@@ -514,8 +542,9 @@ export function AdminFunnelClient({
             counters come from{" "}
             <code className="text-[12px]">claim_funnel_daily</code>; diagnoser
             from <code className="text-[12px]">diagnose_funnel_daily</code>;
-            badge embeds from{" "}
-            <code className="text-[12px]">badge_stats_daily</code>.
+            estimator from{" "}
+            <code className="text-[12px]">estimate_funnel_daily</code>; badge
+            embeds from <code className="text-[12px]">badge_stats_daily</code>.
           </p>
         </>
       )}

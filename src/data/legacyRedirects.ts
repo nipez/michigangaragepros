@@ -56,6 +56,7 @@ export const RESERVED_TOP_LEVEL_SEGMENTS: ReadonlySet<string> = new Set([
   "cost",
   "emergency-service",
   "for-companies",
+  "garage-door-cost-estimator",
   "garage-door-installation",
   "garage-door-openers",
   "garage-door-repair",

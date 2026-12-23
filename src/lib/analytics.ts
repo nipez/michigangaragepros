@@ -13,7 +13,10 @@ type GrowthEvent =
   | "pro_claim_start"
   | "diagnose_started"
   | "diagnose_completed"
-  | "diagnose_cta";
+  | "diagnose_cta"
+  | "estimate_started"
+  | "estimate_completed"
+  | "estimate_cta";
 
 /** GA4 Measurement ID — env override, production fallback is G-ZCS84QFFJP. */
 export const GA_MEASUREMENT_ID =

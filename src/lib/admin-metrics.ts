@@ -29,6 +29,12 @@ import {
   type DiagnoseFunnelReport,
   type DiagnoseFunnelTotals,
 } from "@/lib/diagnose-funnel";
+import {
+  loadEstimateFunnelReport,
+  summarizeEstimateFunnelRows,
+  type EstimateFunnelReport,
+  type EstimateFunnelTotals,
+} from "@/lib/estimate-funnel";
 import { addUtcDays, utcDay } from "@/lib/listing-stats";
 import {
   loadOfferStatsReport,
@@ -159,6 +165,7 @@ export type FunnelPeriodTotals = {
   quote: QuoteFunnelTotals;
   claim: ClaimFunnelTotals | null;
   diagnose: DiagnoseFunnelTotals | null;
+  estimate: EstimateFunnelTotals | null;
   compare: CompareFunnelTotals | null;
   badge: { impressions: number; clicks: number } | null;
   offers: OfferStatTotals | null;
@@ -176,6 +183,7 @@ export type AdminMetricsReport = {
       quote: QuoteFunnelReport;
       claim: ClaimFunnelReport | null;
       diagnose: DiagnoseFunnelReport | null;
+      estimate: EstimateFunnelReport | null;
       compare: CompareFunnelReport | null;
       badge: BadgeStatsReport | null;
       offers: OfferStatsReport | null;
@@ -259,6 +267,8 @@ export function sourcePageLabel(source: string): string {
       return "Homepage";
     case "diagnose":
       return "Door diagnoser";
+    case "estimator":
+      return "Cost estimator";
     case "compare":
       return "Compare pros";
     case "reminder":
@@ -868,6 +878,26 @@ async function loadDiagnoseTotalsForRange(
   }
 }
 
+async function loadEstimateTotalsForRange(
+  db: D1Database,
+  startDay: string,
+  endDay: string,
+): Promise<EstimateFunnelTotals | null> {
+  try {
+    const { results } = await db
+      .prepare(
+        `SELECT starts, completes, ctas
+         FROM estimate_funnel_daily
+         WHERE day >= ? AND day <= ?`,
+      )
+      .bind(startDay, endDay)
+      .all<{ starts: number; completes: number; ctas: number }>();
+    return summarizeEstimateFunnelRows(results ?? []);
+  } catch {
+    return null;
+  }
+}
+
 async function loadCompareTotalsForRange(
   db: D1Database,
   startDay: string,
@@ -926,6 +956,7 @@ export async function loadAdminMetricsReport(
     quote,
     claim,
     diagnose,
+    estimate,
     compare,
     badge,
     offers,
@@ -959,6 +990,10 @@ export async function loadAdminMetricsReport(
       }),
       loadDiagnoseFunnelReport(db, days).catch((err) => {
         console.error("admin metrics diagnose funnel failed", err);
+        return null;
+      }),
+      loadEstimateFunnelReport(db, days).catch((err) => {
+        console.error("admin metrics estimate funnel failed", err);
         return null;
       }),
       loadCompareFunnelReport(db, days).catch((err) => {
@@ -1008,6 +1043,11 @@ export async function loadAdminMetricsReport(
           bounds.previousStartDay,
           bounds.previousEndDay,
         ),
+        loadEstimateTotalsForRange(
+          db,
+          bounds.previousStartDay,
+          bounds.previousEndDay,
+        ),
         loadCompareTotalsForRange(
           db,
           bounds.previousStartDay,
@@ -1030,6 +1070,7 @@ export async function loadAdminMetricsReport(
     prevQuote,
     prevClaim,
     prevDiagnose,
+    prevEstimate,
     prevCompare,
     prevBadge,
     prevOffers,
@@ -1050,6 +1091,7 @@ export async function loadAdminMetricsReport(
   if (!quote) unavailable.push("quote_funnel_daily");
   if (!claim) unavailable.push("claim_funnel_daily");
   if (!diagnose) unavailable.push("diagnose_funnel_daily");
+  if (!estimate) unavailable.push("estimate_funnel_daily");
   if (!compare) unavailable.push("compare_funnel_daily");
   if (!badge) unavailable.push("badge_stats_daily");
   if (!offers) unavailable.push("offer_stats_daily");
@@ -1070,6 +1112,7 @@ export async function loadAdminMetricsReport(
         quote: quoteReport,
         claim,
         diagnose,
+        estimate,
         compare,
         badge,
         offers,
@@ -1078,6 +1121,7 @@ export async function loadAdminMetricsReport(
         quote: prevQuote,
         claim: prevClaim,
         diagnose: prevDiagnose,
+        estimate: prevEstimate,
         compare: prevCompare,
         badge: prevBadge,
         offers: prevOffers,

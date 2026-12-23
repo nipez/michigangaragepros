@@ -97,6 +97,7 @@ pushSitemap("/blog/");
 pushSitemap("/for-companies/");
 pushSitemap("/get-a-quote/");
 pushSitemap("/diagnose/");
+pushSitemap("/garage-door-cost-estimator/");
 for (const s of SERVICES) pushSitemap(`/${s.slug}/`);
 pushSitemap("/cost/");
 for (const slug of COST_GUIDE_SLUGS) pushSitemap(`/cost/${slug}/`);
@@ -181,6 +182,7 @@ const internalLinks = new Set([
   "/for-companies/",
   "/get-a-quote/",
   "/diagnose/",
+  "/garage-door-cost-estimator/",
   "/about/",
   "/contact/",
   "/privacy/",

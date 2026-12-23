@@ -202,7 +202,8 @@ const REGION_COST_ADJ: Record<
   },
 };
 
-function roundToNice(n: number): number {
+/** Round adjusted ranges to readable dollar bands (shared by cost guides + estimator). */
+export function roundToNice(n: number): number {
   if (n >= 1000) return Math.round(n / 50) * 50;
   if (n >= 200) return Math.round(n / 25) * 25;
   return Math.round(n / 5) * 5;
