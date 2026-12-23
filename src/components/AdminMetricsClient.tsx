@@ -763,6 +763,38 @@ export function AdminMetricsClient({
             )}
 
             <h3 className="mb-2 text-[15px] font-extrabold text-navy">
+              Cost estimator (/garage-door-cost-estimator/)
+            </h3>
+            {funnels.current.estimate ? (
+              <div className="mb-6 grid gap-3 sm:grid-cols-3">
+                <StatCard
+                  label="Starts"
+                  value={funnels.current.estimate.totals.starts}
+                  hint={formatFunnelDelta(
+                    funnels.current.estimate.totals.starts,
+                    funnels.previous.estimate?.starts,
+                  )}
+                />
+                <StatCard
+                  label="Estimates shown"
+                  value={funnels.current.estimate.totals.completes}
+                  hint={pct(funnels.current.estimate.startToCompleteRate)}
+                  hintSuffix="of starts"
+                />
+                <StatCard
+                  label="Quote CTAs"
+                  value={funnels.current.estimate.totals.ctas}
+                  hint={pct(funnels.current.estimate.completeToCtaRate)}
+                  hintSuffix="of estimates"
+                />
+              </div>
+            ) : (
+              <p className="mb-6 text-sm text-muted">
+                Estimator funnel table not available.
+              </p>
+            )}
+
+            <h3 className="mb-2 text-[15px] font-extrabold text-navy">
               Compare pros (/compare/)
             </h3>
             {funnels.current.compare ? (
@@ -1175,6 +1207,8 @@ function sourceLabel(source: string): string {
       return "Homepage";
     case "diagnose":
       return "Door diagnoser";
+    case "estimator":
+      return "Cost estimator";
     case "compare":
       return "Compare pros";
     case "reminder":

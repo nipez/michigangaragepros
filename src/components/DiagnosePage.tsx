@@ -23,7 +23,7 @@ const FAQS = [
   {
     question: "Do you show prices?",
     answer:
-      "We only reuse the site's existing Michigan planning ranges from our cost guides — never invented quotes. Your final price comes from a written estimate for your door.",
+      "We only reuse the site's existing Michigan planning ranges from our cost guides — never invented quotes. For a guided low–high range by job type, use the garage door cost estimator. Your final price comes from a written estimate for your door.",
   },
 ];
 
@@ -112,8 +112,15 @@ export function DiagnosePage() {
           >
             cold-weather garage door failures in Michigan
           </Link>{" "}
-          for springs that snap, openers that struggle, and frozen seals — then
-          come back here if you still need a matched quote path.
+          for springs that snap, openers that struggle, and frozen seals — or
+          try the{" "}
+          <Link
+            href="/garage-door-cost-estimator/"
+            className="font-bold text-michigan-blue"
+          >
+            cost estimator
+          </Link>{" "}
+          for a typical planning range before you request quotes.
         </div>
         <h2 className="mb-6 text-[clamp(26px,2.8vw,34px)] font-extrabold tracking-[-0.7px] text-navy">
           Diagnoser FAQ

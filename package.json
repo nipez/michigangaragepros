@@ -30,6 +30,8 @@
     "test:middleware-cache": "npx tsx scripts/test-middleware-cache.mjs",
     "test:diagnose": "npx tsx scripts/test-diagnose.mjs",
     "test:diagnose-funnel": "npx tsx scripts/test-diagnose-funnel.mjs",
+    "test:estimate": "npx tsx scripts/test-estimate.mjs",
+    "test:estimate-funnel": "npx tsx scripts/test-estimate-funnel.mjs",
     "test:compare-shortlist": "npx tsx scripts/test-compare-shortlist.mjs",
     "test:compare-funnel": "npx tsx scripts/test-compare-funnel.mjs",
     "test:admin-metrics": "npx tsx scripts/test-admin-metrics.mjs",

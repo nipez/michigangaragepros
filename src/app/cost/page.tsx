@@ -74,8 +74,14 @@ export default function CostHubPage() {
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
-              href={quoteHref}
+              href="/garage-door-cost-estimator/"
               className="on-dark-solid inline-block rounded-xl bg-bright-blue px-[26px] py-3.5 text-[15.5px] font-extrabold text-white hover:bg-cta-hover"
+            >
+              Cost Estimator →
+            </Link>
+            <Link
+              href={quoteHref}
+              className="on-dark-link inline-block rounded-xl border-[1.5px] border-white/35 px-[26px] py-3.5 text-[15.5px] font-bold text-white hover:bg-white/8"
             >
               Get a Free Quote →
             </Link>

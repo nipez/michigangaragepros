@@ -329,6 +329,13 @@ export function DiagnoseWizard({ cities }: { cities: City[] }) {
               >
                 See cost guide →
               </Link>
+              {" · "}
+              <Link
+                href="/garage-door-cost-estimator/"
+                className="font-bold text-michigan-blue hover:underline"
+              >
+                Cost estimator →
+              </Link>
             </p>
           ) : null}
 

@@ -95,7 +95,13 @@ export function CostGuidePage({ guide }: { guide: CostGuideData }) {
             Typical Michigan Ranges
           </h2>
           <p className="mb-6 max-w-[68ch] text-[15px] leading-[1.6] text-muted text-pretty">
-            {costGuide.disclaimer}
+            {costGuide.disclaimer} Prefer a guided range for your job options?{" "}
+            <Link
+              href="/garage-door-cost-estimator/"
+              className="font-bold text-michigan-blue"
+            >
+              Try the cost estimator →
+            </Link>
           </p>
           <div className="overflow-x-auto rounded-2xl border border-border bg-white">
             <table className="w-full min-w-[320px] border-collapse text-left text-[14.5px]">

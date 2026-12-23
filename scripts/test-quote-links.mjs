@@ -73,9 +73,22 @@ assert.doesNotMatch(costHref, /city=/);
 
 assert.equal(isQuoteSourcePage("diagnose"), true);
 assert.equal(normalizeQuoteSourcePage("diagnose"), "diagnose");
+assert.equal(isQuoteSourcePage("estimator"), true);
+assert.equal(normalizeQuoteSourcePage("estimator"), "estimator");
+assert.equal(normalizeQuoteSourcePage("ESTIMATOR"), "estimator");
 assert.equal(isQuoteSourcePage("compare"), true);
 assert.equal(normalizeQuoteSourcePage("compare"), "compare");
 assert.equal(normalizeQuoteSourcePage("COMPARE"), "compare");
+
+const estimatorHref = buildQuoteHref({
+  service: "Broken Spring",
+  issue: "Spring replacement — typical estimate $250–$450",
+  timing: "This week",
+  source: "estimator",
+});
+assert.match(estimatorHref, /src=estimator/);
+assert.match(estimatorHref, /service=Broken\+Spring/);
+assert.match(estimatorHref, /issue=Spring\+replacement/);
 
 const diagnoseHref = buildQuoteHref({
   service: "Broken Spring",

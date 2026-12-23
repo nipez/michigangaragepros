@@ -1,0 +1,188 @@
+import type { D1Database } from "@cloudflare/workers-types";
+import { addUtcDays, utcDay } from "@/lib/listing-stats";
+
+export const ESTIMATE_FUNNEL_EVENTS = ["start", "complete", "cta"] as const;
+export type EstimateFunnelEvent = (typeof ESTIMATE_FUNNEL_EVENTS)[number];
+
+export type EstimateFunnelTotals = {
+  starts: number;
+  completes: number;
+  ctas: number;
+};
+
+export type EstimateFunnelReport = {
+  windowDays: number;
+  startDay: string;
+  endDay: string;
+  totals: EstimateFunnelTotals;
+  /** completes / starts when starts > 0 */
+  startToCompleteRate: number | null;
+  /** ctas / completes when completes > 0 */
+  completeToCtaRate: number | null;
+  /** ctas / starts when starts > 0 */
+  startToCtaRate: number | null;
+};
+
+const EMPTY: EstimateFunnelTotals = {
+  starts: 0,
+  completes: 0,
+  ctas: 0,
+};
+
+const EVENT_COLUMN: Record<EstimateFunnelEvent, keyof EstimateFunnelTotals> = {
+  start: "starts",
+  complete: "completes",
+  cta: "ctas",
+};
+
+export function isEstimateFunnelEvent(
+  value: string,
+): value is EstimateFunnelEvent {
+  return (ESTIMATE_FUNNEL_EVENTS as readonly string[]).includes(value);
+}
+
+/**
+ * In-memory per-IP throttle for the public estimate-funnel beacon.
+ * Same isolate-local pattern as diagnose-funnel.
+ */
+export const ESTIMATE_FUNNEL_RATE_LIMIT_WINDOW_MS = 60_000;
+export const ESTIMATE_FUNNEL_RATE_LIMIT_MAX = 40;
+export const ESTIMATE_FUNNEL_MAX_BODY_BYTES = 256;
+
+const estimateFunnelHits = new Map<string, number[]>();
+
+export function resetEstimateFunnelRateLimitForTests(): void {
+  estimateFunnelHits.clear();
+}
+
+export function consumeEstimateFunnelRateLimit(
+  ipKey: string,
+  now = Date.now(),
+  windowMs = ESTIMATE_FUNNEL_RATE_LIMIT_WINDOW_MS,
+  max = ESTIMATE_FUNNEL_RATE_LIMIT_MAX,
+): boolean {
+  const key = ipKey.trim() || "unknown";
+  const prior = estimateFunnelHits.get(key) ?? [];
+  const recent = prior.filter((t) => now - t < windowMs);
+  if (recent.length >= max) {
+    estimateFunnelHits.set(key, recent);
+    return true;
+  }
+  recent.push(now);
+  estimateFunnelHits.set(key, recent);
+  if (estimateFunnelHits.size > 5_000) {
+    for (const [k, times] of estimateFunnelHits) {
+      const keep = times.filter((t) => now - t < windowMs);
+      if (keep.length === 0) estimateFunnelHits.delete(k);
+      else estimateFunnelHits.set(k, keep);
+    }
+  }
+  return false;
+}
+
+export function clientIpFromEstimateFunnelRequest(request: Request): string {
+  const forwarded =
+    request.headers.get("cf-connecting-ip") ??
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    "";
+  return forwarded || "unknown";
+}
+
+export async function hashEstimateFunnelIp(ip: string): Promise<string> {
+  const data = new TextEncoder().encode(ip.trim() || "unknown");
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+export function emptyEstimateFunnelTotals(): EstimateFunnelTotals {
+  return { ...EMPTY };
+}
+
+export function estimateFunnelRate(
+  numerator: number,
+  denominator: number,
+): number | null {
+  if (denominator <= 0) return null;
+  return numerator / denominator;
+}
+
+export function withEstimateFunnelRates(
+  totals: EstimateFunnelTotals,
+): Omit<EstimateFunnelReport, "windowDays" | "startDay" | "endDay"> {
+  return {
+    totals,
+    startToCompleteRate: estimateFunnelRate(totals.completes, totals.starts),
+    completeToCtaRate: estimateFunnelRate(totals.ctas, totals.completes),
+    startToCtaRate: estimateFunnelRate(totals.ctas, totals.starts),
+  };
+}
+
+export function summarizeEstimateFunnelRows(
+  rows: Array<{
+    starts: number;
+    completes: number;
+    ctas: number;
+  }>,
+): EstimateFunnelTotals {
+  const totals = emptyEstimateFunnelTotals();
+  for (const row of rows) {
+    totals.starts += Number(row.starts) || 0;
+    totals.completes += Number(row.completes) || 0;
+    totals.ctas += Number(row.ctas) || 0;
+  }
+  return totals;
+}
+
+export async function bumpEstimateFunnel(
+  db: D1Database,
+  event: EstimateFunnelEvent,
+  day: string = utcDay(),
+): Promise<void> {
+  const column = EVENT_COLUMN[event];
+
+  await db
+    .prepare(
+      `INSERT INTO estimate_funnel_daily (day, starts, completes, ctas)
+       VALUES (?, ?, ?, ?)
+       ON CONFLICT(day) DO UPDATE SET
+         ${column} = ${column} + 1`,
+    )
+    .bind(
+      day,
+      event === "start" ? 1 : 0,
+      event === "complete" ? 1 : 0,
+      event === "cta" ? 1 : 0,
+    )
+    .run();
+}
+
+export async function loadEstimateFunnelReport(
+  db: D1Database,
+  windowDays = 30,
+): Promise<EstimateFunnelReport> {
+  const endDay = utcDay();
+  const startDay = addUtcDays(endDay, -(Math.max(1, windowDays) - 1));
+
+  const { results } = await db
+    .prepare(
+      `SELECT starts, completes, ctas
+       FROM estimate_funnel_daily
+       WHERE day >= ? AND day <= ?`,
+    )
+    .bind(startDay, endDay)
+    .all<{
+      starts: number;
+      completes: number;
+      ctas: number;
+    }>();
+
+  const totals = summarizeEstimateFunnelRows(results ?? []);
+  return {
+    windowDays,
+    startDay,
+    endDay,
+    ...withEstimateFunnelRates(totals),
+  };
+}
