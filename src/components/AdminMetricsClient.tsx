@@ -795,6 +795,44 @@ export function AdminMetricsClient({
             )}
 
             <h3 className="mb-2 text-[15px] font-extrabold text-navy">
+              ZIP finder (/pros/?q=)
+            </h3>
+            {funnels.current.zipSearch ? (
+              <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <StatCard
+                  label="Searches"
+                  value={funnels.current.zipSearch.totals.searches}
+                  hint={formatFunnelDelta(
+                    funnels.current.zipSearch.totals.searches,
+                    funnels.previous.zipSearch?.searches,
+                  )}
+                />
+                <StatCard
+                  label="Results shown"
+                  value={funnels.current.zipSearch.totals.results}
+                  hint={pct(funnels.current.zipSearch.searchToResultsRate)}
+                  hintSuffix="of searches"
+                />
+                <StatCard
+                  label="No match"
+                  value={funnels.current.zipSearch.totals.noMatch}
+                  hint={pct(funnels.current.zipSearch.searchToNoMatchRate)}
+                  hintSuffix="of searches"
+                />
+                <StatCard
+                  label="Quote CTAs"
+                  value={funnels.current.zipSearch.totals.ctas}
+                  hint={pct(funnels.current.zipSearch.resultsToCtaRate)}
+                  hintSuffix="of results"
+                />
+              </div>
+            ) : (
+              <p className="mb-6 text-sm text-muted">
+                ZIP search funnel table not available — apply migration 0047.
+              </p>
+            )}
+
+            <h3 className="mb-2 text-[15px] font-extrabold text-navy">
               Compare pros (/compare/)
             </h3>
             {funnels.current.compare ? (
@@ -1203,6 +1241,8 @@ function sourceLabel(source: string): string {
       return "Service pages";
     case "pros":
       return "Find Pros";
+    case "zip":
+      return "ZIP finder";
     case "home":
       return "Homepage";
     case "diagnose":

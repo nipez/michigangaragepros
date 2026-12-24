@@ -333,3 +333,14 @@ export function representativeZipForCitySlug(
   }
   return undefined;
 }
+
+/**
+ * All curated ZIPs mapped to a directory city slug (stable Object.entries order).
+ */
+export function zipsForCitySlug(citySlug: string): string[] {
+  const slug = citySlug.trim().toLowerCase();
+  if (!slug) return [];
+  return Object.entries(ZIP_TO_CITY_SLUG)
+    .filter(([, mapped]) => mapped === slug)
+    .map(([zip]) => zip);
+}

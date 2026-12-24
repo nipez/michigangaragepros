@@ -35,6 +35,12 @@ import {
   type EstimateFunnelReport,
   type EstimateFunnelTotals,
 } from "@/lib/estimate-funnel";
+import {
+  loadZipSearchFunnelReport,
+  summarizeZipSearchFunnelRows,
+  type ZipSearchFunnelReport,
+  type ZipSearchFunnelTotals,
+} from "@/lib/zip-search-funnel";
 import { addUtcDays, utcDay } from "@/lib/listing-stats";
 import {
   loadOfferStatsReport,
@@ -166,6 +172,7 @@ export type FunnelPeriodTotals = {
   claim: ClaimFunnelTotals | null;
   diagnose: DiagnoseFunnelTotals | null;
   estimate: EstimateFunnelTotals | null;
+  zipSearch: ZipSearchFunnelTotals | null;
   compare: CompareFunnelTotals | null;
   badge: { impressions: number; clicks: number } | null;
   offers: OfferStatTotals | null;
@@ -184,6 +191,7 @@ export type AdminMetricsReport = {
       claim: ClaimFunnelReport | null;
       diagnose: DiagnoseFunnelReport | null;
       estimate: EstimateFunnelReport | null;
+      zipSearch: ZipSearchFunnelReport | null;
       compare: CompareFunnelReport | null;
       badge: BadgeStatsReport | null;
       offers: OfferStatsReport | null;
@@ -263,6 +271,8 @@ export function sourcePageLabel(source: string): string {
       return "Service pages";
     case "pros":
       return "Find Pros";
+    case "zip":
+      return "ZIP finder";
     case "home":
       return "Homepage";
     case "diagnose":
@@ -898,6 +908,31 @@ async function loadEstimateTotalsForRange(
   }
 }
 
+async function loadZipSearchTotalsForRange(
+  db: D1Database,
+  startDay: string,
+  endDay: string,
+): Promise<ZipSearchFunnelTotals | null> {
+  try {
+    const { results } = await db
+      .prepare(
+        `SELECT searches, results, no_match, ctas
+         FROM zip_search_funnel_daily
+         WHERE day >= ? AND day <= ?`,
+      )
+      .bind(startDay, endDay)
+      .all<{
+        searches: number;
+        results: number;
+        no_match: number;
+        ctas: number;
+      }>();
+    return summarizeZipSearchFunnelRows(results ?? []);
+  } catch {
+    return null;
+  }
+}
+
 async function loadCompareTotalsForRange(
   db: D1Database,
   startDay: string,
@@ -957,6 +992,7 @@ export async function loadAdminMetricsReport(
     claim,
     diagnose,
     estimate,
+    zipSearch,
     compare,
     badge,
     offers,
@@ -994,6 +1030,10 @@ export async function loadAdminMetricsReport(
       }),
       loadEstimateFunnelReport(db, days).catch((err) => {
         console.error("admin metrics estimate funnel failed", err);
+        return null;
+      }),
+      loadZipSearchFunnelReport(db, days).catch((err) => {
+        console.error("admin metrics zip search funnel failed", err);
         return null;
       }),
       loadCompareFunnelReport(db, days).catch((err) => {
@@ -1048,6 +1088,11 @@ export async function loadAdminMetricsReport(
           bounds.previousStartDay,
           bounds.previousEndDay,
         ),
+        loadZipSearchTotalsForRange(
+          db,
+          bounds.previousStartDay,
+          bounds.previousEndDay,
+        ),
         loadCompareTotalsForRange(
           db,
           bounds.previousStartDay,
@@ -1071,6 +1116,7 @@ export async function loadAdminMetricsReport(
     prevClaim,
     prevDiagnose,
     prevEstimate,
+    prevZipSearch,
     prevCompare,
     prevBadge,
     prevOffers,
@@ -1092,6 +1138,7 @@ export async function loadAdminMetricsReport(
   if (!claim) unavailable.push("claim_funnel_daily");
   if (!diagnose) unavailable.push("diagnose_funnel_daily");
   if (!estimate) unavailable.push("estimate_funnel_daily");
+  if (!zipSearch) unavailable.push("zip_search_funnel_daily");
   if (!compare) unavailable.push("compare_funnel_daily");
   if (!badge) unavailable.push("badge_stats_daily");
   if (!offers) unavailable.push("offer_stats_daily");
@@ -1113,6 +1160,7 @@ export async function loadAdminMetricsReport(
         claim,
         diagnose,
         estimate,
+        zipSearch,
         compare,
         badge,
         offers,
@@ -1122,6 +1170,7 @@ export async function loadAdminMetricsReport(
         claim: prevClaim,
         diagnose: prevDiagnose,
         estimate: prevEstimate,
+        zipSearch: prevZipSearch,
         compare: prevCompare,
         badge: prevBadge,
         offers: prevOffers,

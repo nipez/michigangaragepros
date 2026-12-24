@@ -30,6 +30,7 @@ import { CtaBand } from "./CtaBand";
 import { JsonLd } from "./JsonLd";
 import { LinkedText } from "./LinkedText";
 import { MobileCta } from "./MobileCta";
+import { ProsSearchForm } from "./ProsSearchForm";
 import { ShuffledCompanyGrid } from "./ShuffledCompanyGrid";
 
 export function CityPage({ city }: { city: City }) {
@@ -121,6 +122,12 @@ export function CityPage({ city }: { city: City }) {
             >
               Diagnose My Door
             </Link>
+          </div>
+          <div className="mt-6 max-w-[720px] rounded-2xl bg-white p-[22px] shadow-[0_24px_60px_rgba(4,16,28,0.45)]">
+            <p className="mb-3 text-[13.5px] font-bold text-navy">
+              Not sure if you&apos;re in {city.name}? Find pros near your ZIP
+            </p>
+            <ProsSearchForm compact />
           </div>
         </div>
       </section>

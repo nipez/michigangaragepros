@@ -10,6 +10,7 @@ import { PinIcon } from "./Icons";
 import { CtaBand } from "./CtaBand";
 import { JsonLd } from "./JsonLd";
 import { MichiganRegionMap } from "./MichiganRegionMap";
+import { ProsSearchForm } from "./ProsSearchForm";
 
 export function CitiesIndexPage() {
   const byRegion = getCitiesByRegion();
@@ -60,13 +61,13 @@ export function CitiesIndexPage() {
                 coverage sits across the state ({CITIES.length} markets in our
                 directory overall).
               </p>
+              <div className="mb-5 max-w-[560px] rounded-2xl bg-white p-[22px] shadow-[0_24px_60px_rgba(4,16,28,0.45)]">
+                <p className="mb-3 text-[13.5px] font-bold text-navy">
+                  Find pros near your ZIP
+                </p>
+                <ProsSearchForm compact />
+              </div>
               <div className="flex flex-wrap gap-3">
-                <Link
-                  href="/pros/"
-                  className="on-dark-solid inline-block rounded-xl bg-bright-blue px-[26px] py-3.5 text-[15.5px] font-extrabold text-white hover:bg-cta-hover"
-                >
-                  Find Pros by ZIP →
-                </Link>
                 <Link
                   href="#regions"
                   className="on-dark-link inline-block rounded-xl border-[1.5px] border-white/35 px-[26px] py-3.5 text-[15.5px] font-bold text-white hover:bg-white/8"

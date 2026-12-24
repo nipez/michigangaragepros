@@ -50,7 +50,9 @@ assert.equal(normalizeLeadSourceKey("weird"), "other");
 assert.equal(sourcePageLabel("diagnose"), "Door diagnoser");
 assert.equal(sourcePageLabel("estimator"), "Cost estimator");
 assert.equal(sourcePageLabel("reminder"), "Seasonal reminders");
+assert.equal(sourcePageLabel("zip"), "ZIP finder");
 assert.equal(normalizeLeadSourceKey("estimator"), "estimator");
+assert.equal(normalizeLeadSourceKey("zip"), "zip");
 assert.equal(sourcePageLabel("unknown"), "Unknown / unset");
 
 const merged = mergeLeadSourceCounts([

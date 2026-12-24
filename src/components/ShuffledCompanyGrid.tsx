@@ -33,6 +33,13 @@ type ShuffledCompanyGridProps = {
   /** Static href for every card, or a client-only builder. */
   quoteHref?: string | ((company: Company) => string);
   className?: string;
+  /**
+   * Keep the incoming company order (e.g. ZIP finder distance ranking).
+   * Skips Featured-pin shuffle / soft score reorder.
+   */
+  preserveOrder?: boolean;
+  /** Optional miles-from-origin map keyed by company slug (ZIP finder). */
+  distanceBySlug?: Record<string, number>;
 };
 
 function hrefForCompany(
@@ -83,8 +90,10 @@ export function ShuffledCompanyGrid({
   quoteContext,
   quoteHref,
   className = "grid grid-cols-1 gap-4 md:grid-cols-2",
+  preserveOrder = false,
+  distanceBySlug,
 }: ShuffledCompanyGridProps) {
-  const [ordered, setOrdered] = useState(companies);
+  const [shuffled, setShuffled] = useState(companies);
   const [onlyAvailableToday, setOnlyAvailableToday] = useState(false);
   const slugs = companies.map((c) => c.slug);
   const summaries = useCompanyReviewSummaries(slugs);
@@ -108,6 +117,7 @@ export function ShuffledCompanyGrid({
   }, [responseBadges, completenessBadges]);
 
   useEffect(() => {
+    if (preserveOrder) return;
     const responsivenessBySlug: Record<string, number> = {};
     for (const [slug, badge] of Object.entries(responseBadges)) {
       responsivenessBySlug[slug] = responsivenessOrderScore(badge);
@@ -119,14 +129,15 @@ export function ShuffledCompanyGrid({
     // Intentional: randomize after hydration so SSR HTML matches the first paint,
     // then apply soft score tie-breakers without moving Featured.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- fair rotation per visit
-    setOrdered(
+    setShuffled(
       fairShuffleCompanies(companies, {
         responsivenessBySlug,
         completenessBySlug,
       }),
     );
-  }, [companies, scoreKey, responseBadges, completenessBadges]);
+  }, [companies, scoreKey, responseBadges, completenessBadges, preserveOrder]);
 
+  const ordered = preserveOrder ? companies : shuffled;
   const hasPaidFeatured = ordered.some((c) => c.featured);
   const availableCount = Object.keys(availableToday).length;
   const visible = onlyAvailableToday
@@ -186,6 +197,7 @@ export function ShuffledCompanyGrid({
               responseBadgeLabel={responseBadges[c.slug]?.label ?? null}
               availableTodayLabel={availableToday[c.slug]?.label ?? null}
               completenessLabel={completenessBadges[c.slug]?.label ?? null}
+              distanceMiles={distanceBySlug?.[c.slug] ?? null}
               quoteHref={offerAwareHref}
             />
           );

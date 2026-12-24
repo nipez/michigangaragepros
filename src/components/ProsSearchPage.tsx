@@ -7,6 +7,7 @@ import { Header } from "./Header";
 import { PinIcon } from "./Icons";
 import { ProsSearchForm } from "./ProsSearchForm";
 import { ShuffledCompanyGrid } from "./ShuffledCompanyGrid";
+import { ZipSearchMetricsBeacon } from "./ZipSearchMetricsBeacon";
 
 type ProsSearchPageProps = {
   query: string;
@@ -32,11 +33,22 @@ export function ProsSearchPage({ query, service }: ProsSearchPageProps) {
     service: service || undefined,
     city: city?.slug,
     cityName: city?.name,
-    source: "pros",
+    source: hasQuery ? "zip" : "pros",
   });
+
+  const distanceBySlug: Record<string, number> = {};
+  for (const c of companies) {
+    if (Number.isFinite(c.distanceMiles)) {
+      distanceBySlug[c.slug] = c.distanceMiles;
+    }
+  }
 
   return (
     <>
+      <ZipSearchMetricsBeacon
+        active={hasQuery}
+        resultCount={companies.length}
+      />
       <Header active="pros" quoteHref={quoteHref} />
 
       <section className="hero-gradient">
@@ -54,8 +66,8 @@ export function ProsSearchPage({ query, service }: ProsSearchPageProps) {
               : "Find Local Garage Door Pros"}
           </h1>
           <p className="mb-8 max-w-[54ch] text-lg leading-[1.55] text-hero-muted text-pretty">
-            Enter your ZIP or city to see companies serving your area — no quote
-            form required.
+            Enter your Michigan ZIP or city to see the nearest garage door
+            companies we list — sorted by distance, with a one-tap quote.
           </p>
           <div className="max-w-[720px] rounded-2xl bg-white p-[22px] shadow-[0_24px_60px_rgba(4,16,28,0.45)]">
             <ProsSearchForm
@@ -101,8 +113,8 @@ export function ProsSearchPage({ query, service }: ProsSearchPageProps) {
             <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
               <div>
                 <h2 className="m-0 text-[clamp(26px,2.8vw,34px)] font-extrabold tracking-[-0.7px] text-navy">
-                  {city
-                    ? `Companies Serving ${city.name}`
+                  {companies.length > 0
+                    ? "Nearest Companies"
                     : "Search Results"}
                 </h2>
                 <p className="mt-2 mb-0 text-[15px] text-muted">
@@ -116,8 +128,16 @@ export function ProsSearchPage({ query, service }: ProsSearchPageProps) {
                   ) : null}
                   {result?.matchType === "zip-prefix" && city ? (
                     <span className="block mt-1 text-[13.5px] text-faint">
-                      Approximate match for this ZIP — listing companies near{" "}
-                      {city.name}.
+                      Approximate ZIP match — ranking companies near {city.name}
+                      .
+                    </span>
+                  ) : null}
+                  {companies.length > 0 && result?.origin ? (
+                    <span className="block mt-1 text-[13.5px] text-faint">
+                      Sorted by straight-line distance from your ZIP/city
+                      (Census ZCTA centroids). Listing coordinates come from
+                      address ZIPs when available, otherwise the company&apos;s
+                      home city.
                     </span>
                   ) : null}
                 </p>
@@ -132,28 +152,51 @@ export function ProsSearchPage({ query, service }: ProsSearchPageProps) {
               <ShuffledCompanyGrid
                 companies={companies}
                 cityName={city?.name}
+                preserveOrder
+                distanceBySlug={distanceBySlug}
                 quoteContext={{
                   zip: result?.zip || undefined,
                   service: service || undefined,
                   city: city?.slug,
                   cityName: city?.name,
-                  source: "pros",
+                  source: "zip",
                 }}
               />
             ) : (
               <div className="rounded-2xl border border-border bg-white p-8 text-[15.5px] leading-[1.6] text-muted">
-                We couldn&apos;t find companies for that location yet.{" "}
-                <Link
-                  href={quoteHref}
-                  className="font-bold text-michigan-blue"
-                >
-                  Request a free quote
-                </Link>{" "}
-                and we&apos;ll match you with pros nearby, or{" "}
-                <Link href="/companies/" className="font-bold text-michigan-blue">
-                  browse all Michigan companies
-                </Link>
-                .
+                {result?.outOfMichigan ? (
+                  <>
+                    That ZIP looks like it&apos;s outside Michigan. We list
+                    garage door pros across Michigan —{" "}
+                    <Link
+                      href={quoteHref}
+                      className="font-bold text-michigan-blue"
+                    >
+                      request a free quote
+                    </Link>{" "}
+                    with your location and we&apos;ll help if we can, or try a
+                    Michigan ZIP / city above.
+                  </>
+                ) : (
+                  <>
+                    We couldn&apos;t match that location to a Michigan ZIP or
+                    city yet.{" "}
+                    <Link
+                      href={quoteHref}
+                      className="font-bold text-michigan-blue"
+                    >
+                      Request a free quote
+                    </Link>{" "}
+                    and we&apos;ll match you with pros nearby, or{" "}
+                    <Link
+                      href="/companies/"
+                      className="font-bold text-michigan-blue"
+                    >
+                      browse all Michigan companies
+                    </Link>
+                    .
+                  </>
+                )}
               </div>
             )}
 
@@ -163,13 +206,11 @@ export function ProsSearchPage({ query, service }: ProsSearchPageProps) {
                   Want quotes without browsing?
                 </div>
                 <div className="text-[14.5px] text-muted">
-                  Tell us what you need — we&apos;ll connect you with local pros.
+                  Tell us what you need — we&apos;ll connect you with local
+                  pros.
                 </div>
               </div>
-              <Link
-                href={quoteHref}
-                className="btn-primary !px-5 !py-3"
-              >
+              <Link href={quoteHref} className="btn-primary !px-5 !py-3">
                 Get a Free Quote →
               </Link>
             </div>
