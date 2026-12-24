@@ -8,11 +8,13 @@ import type { CompareFunnelReport } from "@/lib/compare-funnel";
 import type { DiagnoseFunnelReport } from "@/lib/diagnose-funnel";
 import type { EstimateFunnelReport } from "@/lib/estimate-funnel";
 import type { QuoteFunnelReport } from "@/lib/quote-funnel";
+import type { ZipSearchFunnelReport } from "@/lib/zip-search-funnel";
 
 type FunnelPayload = QuoteFunnelReport & {
   claimFunnel?: ClaimFunnelReport | null;
   diagnoseFunnel?: DiagnoseFunnelReport | null;
   estimateFunnel?: EstimateFunnelReport | null;
+  zipSearchFunnel?: ZipSearchFunnelReport | null;
   badgeStats?: BadgeStatsReport | null;
   compareFunnel?: CompareFunnelReport | null;
 };
@@ -36,6 +38,8 @@ function sourceLabel(source: string): string {
       return "Service pages";
     case "pros":
       return "Find Pros";
+    case "zip":
+      return "ZIP finder";
     case "home":
       return "Homepage";
     case "diagnose":
@@ -181,6 +185,7 @@ export function AdminFunnelClient({
   const claim = report?.claimFunnel;
   const diagnose = report?.diagnoseFunnel;
   const estimate = report?.estimateFunnel;
+  const zipSearch = report?.zipSearchFunnel;
   const badge = report?.badgeStats;
   const compare = report?.compareFunnel;
 
@@ -196,7 +201,7 @@ export function AdminFunnelClient({
           </h1>
           <p className="mt-2 m-0 text-sm text-muted">
             Privacy-light first-party counters · quote + claim + diagnoser +
-            estimator + compare + review badge
+            estimator + ZIP finder + compare + review badge
             {report
               ? ` · ${report.startDay} → ${report.endDay} (${report.windowDays}d)`
               : ""}
@@ -348,6 +353,35 @@ export function AdminFunnelClient({
           ) : (
             <p className="mb-8 text-sm text-muted">
               Estimator funnel table not available yet — apply migration 0046.
+            </p>
+          )}
+
+          <h2 className="mb-3 text-lg font-extrabold text-navy">
+            ZIP finder (/pros/?q=)
+          </h2>
+          {zipSearch ? (
+            <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <StatCard label="Searches" value={zipSearch.totals.searches} />
+              <StatCard
+                label="Results shown"
+                value={zipSearch.totals.results}
+                hint={pct(zipSearch.searchToResultsRate)}
+              />
+              <StatCard
+                label="No match"
+                value={zipSearch.totals.noMatch}
+                hint={pct(zipSearch.searchToNoMatchRate)}
+              />
+              <StatCard
+                label="Quote CTAs"
+                value={zipSearch.totals.ctas}
+                hint={pct(zipSearch.resultsToCtaRate)}
+                hintSuffix="of results"
+              />
+            </div>
+          ) : (
+            <p className="mb-8 text-sm text-muted">
+              ZIP search funnel table not available yet — apply migration 0047.
             </p>
           )}
 
@@ -543,8 +577,12 @@ export function AdminFunnelClient({
             <code className="text-[12px]">claim_funnel_daily</code>; diagnoser
             from <code className="text-[12px]">diagnose_funnel_daily</code>;
             estimator from{" "}
-            <code className="text-[12px]">estimate_funnel_daily</code>; badge
-            embeds from <code className="text-[12px]">badge_stats_daily</code>.
+            <code className="text-[12px]">estimate_funnel_daily</code>; ZIP
+            finder from{" "}
+            <code className="text-[12px]">zip_search_funnel_daily</code> (quote
+            submits also appear under source <code className="text-[12px]">zip</code>
+            ); badge embeds from{" "}
+            <code className="text-[12px]">badge_stats_daily</code>.
           </p>
         </>
       )}

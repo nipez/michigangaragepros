@@ -21,6 +21,8 @@ type CompanyCardProps = {
   availableTodayLabel?: string | null;
   /** High completeness trust signal for claimed companies (client-hydrated). */
   completenessLabel?: string | null;
+  /** Straight-line miles from the homeowner ZIP/city origin (ZIP finder). */
+  distanceMiles?: number | null;
 };
 
 function CompactLiveRating({ summary }: { summary: ReviewSummary }) {
@@ -36,6 +38,12 @@ function CompactLiveRating({ summary }: { summary: ReviewSummary }) {
   );
 }
 
+function formatDistanceMiles(miles: number): string {
+  if (!Number.isFinite(miles) || miles < 0) return "";
+  if (miles < 10) return `≈ ${miles.toFixed(1)} mi`;
+  return `≈ ${Math.round(miles)} mi`;
+}
+
 export function CompanyCard({
   company,
   onQuoteClick,
@@ -46,6 +54,7 @@ export function CompanyCard({
   responseBadgeLabel = null,
   availableTodayLabel = null,
   completenessLabel = null,
+  distanceMiles = null,
 }: CompanyCardProps) {
   const resolvedQuoteHref =
     quoteHref ??
@@ -137,7 +146,17 @@ export function CompanyCard({
           {company.name}
         </div>
       </div>
-      <div className="mb-1 text-[13.5px] text-muted">{company.city}</div>
+      <div className="mb-1 text-[13.5px] text-muted">
+        {company.city}
+        {distanceMiles != null &&
+        Number.isFinite(distanceMiles) &&
+        distanceMiles !== Number.POSITIVE_INFINITY ? (
+          <span className="text-faint">
+            {" "}
+            · {formatDistanceMiles(distanceMiles)}
+          </span>
+        ) : null}
+      </div>
       {reviewSummary && reviewSummary.count > 0 ? (
         <CompactLiveRating summary={reviewSummary} />
       ) : null}

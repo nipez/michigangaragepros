@@ -7,6 +7,7 @@ import { loadDiagnoseFunnelReport } from "@/lib/diagnose-funnel";
 import { loadEstimateFunnelReport } from "@/lib/estimate-funnel";
 import { getDb, getEnv } from "@/lib/db";
 import { loadQuoteFunnelReport } from "@/lib/quote-funnel";
+import { loadZipSearchFunnelReport } from "@/lib/zip-search-funnel";
 
 export const runtime = "nodejs";
 
@@ -30,6 +31,7 @@ export async function GET(request: Request) {
       claimFunnel,
       diagnoseFunnel,
       estimateFunnel,
+      zipSearchFunnel,
       badgeStats,
       compareFunnel,
     ] = await Promise.all([
@@ -46,6 +48,10 @@ export async function GET(request: Request) {
           console.error("admin estimate funnel load failed", err);
           return null;
         }),
+        loadZipSearchFunnelReport(db, windowDays).catch((err) => {
+          console.error("admin zip search funnel load failed", err);
+          return null;
+        }),
         loadBadgeStatsReport(db, windowDays).catch((err) => {
           console.error("admin badge stats load failed", err);
           return null;
@@ -60,6 +66,7 @@ export async function GET(request: Request) {
       claimFunnel,
       diagnoseFunnel,
       estimateFunnel,
+      zipSearchFunnel,
       badgeStats,
       compareFunnel,
     });

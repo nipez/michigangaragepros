@@ -79,6 +79,21 @@ assert.equal(normalizeQuoteSourcePage("ESTIMATOR"), "estimator");
 assert.equal(isQuoteSourcePage("compare"), true);
 assert.equal(normalizeQuoteSourcePage("compare"), "compare");
 assert.equal(normalizeQuoteSourcePage("COMPARE"), "compare");
+assert.equal(isQuoteSourcePage("zip"), true);
+assert.equal(normalizeQuoteSourcePage("zip"), "zip");
+assert.equal(normalizeQuoteSourcePage("ZIP"), "zip");
+
+const zipFinderHref = buildQuoteHref({
+  zip: "48201",
+  city: "detroit",
+  cityName: "Detroit",
+  service: "Broken Spring",
+  source: "zip",
+});
+assert.match(zipFinderHref, /src=zip/);
+assert.match(zipFinderHref, /zip=48201/);
+assert.match(zipFinderHref, /city=detroit/);
+assert.match(zipFinderHref, /service=Broken\+Spring/);
 
 const estimatorHref = buildQuoteHref({
   service: "Broken Spring",

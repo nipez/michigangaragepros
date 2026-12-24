@@ -21,6 +21,7 @@ import { LineIcon, PinIcon } from "./Icons";
 import { LeadModal } from "./LeadModal";
 import { MobileCta } from "./MobileCta";
 import type { Lead } from "@/lib/lead";
+import { trackGrowth } from "@/lib/analytics";
 
 type HomePageProps = {
   topCompanies: Company[];
@@ -48,6 +49,10 @@ export function HomePage({ topCompanies, homepageCities }: HomePageProps) {
     const params = new URLSearchParams();
     params.set("q", heroLoc.trim());
     if (heroService) params.set("service", heroService);
+    trackGrowth("pros_search", {
+      q: heroLoc.trim(),
+      service: heroService || "any",
+    });
     router.push(`/pros/?${params.toString()}`);
   };
 

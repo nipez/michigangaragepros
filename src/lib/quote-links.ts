@@ -12,6 +12,7 @@ export const QUOTE_SOURCE_PAGES = [
   "cost",
   "service",
   "pros",
+  "zip",
   "home",
   "diagnose",
   "compare",

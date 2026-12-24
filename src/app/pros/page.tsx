@@ -2,17 +2,35 @@ import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo";
 import { ProsSearchPage } from "@/components/ProsSearchPage";
 
-export const metadata: Metadata = buildPageMetadata({
-  title: "Find Local Garage Door Pros",
-  description:
-    "Enter your Michigan ZIP code or city to browse local garage door companies — compare services and service areas.",
-  path: "/pros/",
-});
+type ProsSearchParams = {
+  q?: string;
+  zip?: string;
+  service?: string;
+};
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<ProsSearchParams>;
+}): Promise<Metadata> {
+  const sp = await searchParams;
+  const hasQuery = !!(sp.q ?? sp.zip)?.trim();
+  return buildPageMetadata({
+    title: "Find Local Garage Door Pros",
+    description:
+      "Enter your Michigan ZIP code or city to browse the nearest garage door companies — compare services and request a quote.",
+    path: "/pros/",
+    // Result URLs (/pros/?q=…) are thin query variants — keep the hub indexable,
+    // but noindex personalized result pages so they never enter the sitemap.
+    noIndex: hasQuery,
+    followWhenNoIndex: true,
+  });
+}
 
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; zip?: string; service?: string }>;
+  searchParams: Promise<ProsSearchParams>;
 }) {
   const sp = await searchParams;
   const query = (sp.q ?? sp.zip ?? "").trim();
