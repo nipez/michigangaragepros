@@ -6,6 +6,7 @@ export type NotifyPayload = {
     | "claim-approved"
     | "claim-verify"
     | "manage-recover"
+    | "request-recover"
     | "notify-email-changed"
     | "lead"
     | "featured"

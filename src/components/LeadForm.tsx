@@ -207,6 +207,15 @@ export function LeadForm({
             </Link>
           )}
         </div>
+        <p className="mx-auto mt-4 max-w-[40ch] text-[13.5px] leading-[1.5] text-muted">
+          Lost your link later?{" "}
+          <Link
+            href="/request/find/"
+            className="font-semibold text-michigan-blue underline-offset-2 hover:underline"
+          >
+            Find my request
+          </Link>
+        </p>
         <div className="mx-auto mt-6 max-w-[520px] text-left">
           <MaintenanceReminderSignup
             sourcePage="quote"

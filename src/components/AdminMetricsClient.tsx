@@ -338,6 +338,72 @@ export function AdminMetricsClient({
               />
             </div>
 
+            <div className="mb-6">
+              <h3 className="mb-2 text-[15px] font-extrabold text-navy">
+                Find my request recovery
+              </h3>
+              <p className="mb-3 text-[13px] text-muted">
+                Homeowners resending private tracker links by email (last{" "}
+                {report.windowDays}d). Responses never reveal whether an email
+                exists.
+              </p>
+              {leads.tracker?.recover ? (
+                <>
+                  <div className="mb-3 grid gap-3 sm:grid-cols-3">
+                    <StatCard
+                      label="Recovery attempts"
+                      value={leads.tracker.recover.attempts}
+                    />
+                    <StatCard
+                      label="Matched emails"
+                      value={leads.tracker.recover.matched}
+                    />
+                    <StatCard
+                      label="Recovery emails sent"
+                      value={leads.tracker.recover.emailed}
+                    />
+                  </div>
+                  {leads.tracker.recover.daily.length > 0 ? (
+                    <div className="overflow-x-auto rounded-[12px] border border-border">
+                      <table className="min-w-full text-left text-[13px]">
+                        <thead className="bg-[#F5F8FC] text-navy">
+                          <tr>
+                            <th className="px-3 py-2 font-bold">Day</th>
+                            <th className="px-3 py-2 font-bold">Attempts</th>
+                            <th className="px-3 py-2 font-bold">Matched</th>
+                            <th className="px-3 py-2 font-bold">Emailed</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {leads.tracker.recover.daily.map((row) => (
+                            <tr
+                              key={row.day}
+                              className="border-t border-border text-muted"
+                            >
+                              <td className="px-3 py-2 font-semibold text-navy">
+                                {row.day}
+                              </td>
+                              <td className="px-3 py-2">{row.attempts}</td>
+                              <td className="px-3 py-2">{row.matched}</td>
+                              <td className="px-3 py-2">{row.emailed}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <p className="text-[13px] text-muted">
+                      No recovery attempts in this window yet.
+                    </p>
+                  )}
+                </>
+              ) : (
+                <p className="text-[13px] text-muted">
+                  Recovery stats unavailable (apply migration 0048).
+                </p>
+              )}
+            </div>
+
             <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <StatCard
                 label="Pro response rate"

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import { LeadForm } from "./LeadForm";
 import { QuoteHeader } from "./Header";
 import { recordQuoteFunnelEvent } from "@/lib/quote-funnel-client";
@@ -96,6 +97,15 @@ export function QuoteFlow({
             <span className="font-extrabold text-success">✓</span> Local companies
           </span>
         </div>
+        <p className="mt-4 text-center text-[13px] text-muted">
+          Already submitted?{" "}
+          <Link
+            href="/request/find/"
+            className="font-semibold text-michigan-blue underline-offset-2 hover:underline"
+          >
+            Find my request
+          </Link>
+        </p>
       </div>
     </>
   );

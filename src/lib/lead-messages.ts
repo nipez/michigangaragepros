@@ -12,6 +12,10 @@ import {
 import { isValidHomeownerEmail } from "@/lib/lead-review-request";
 import { getCompanyNotifyEmail } from "@/lib/notify-email";
 import { manageUrl } from "@/lib/listing-manage";
+import {
+  requestFindEmailFooterHtml,
+  requestFindEmailFooterText,
+} from "@/lib/request-recover";
 
 export const MAX_MESSAGE_BODY_LEN = 1000;
 export const MESSAGE_SENDERS = ["homeowner", "company"] as const;
@@ -748,6 +752,8 @@ export function formatHomeownerMessageNotify(input: {
     "Reply on your request page:",
     input.trackUrl,
     "",
+    requestFindEmailFooterText(),
+    "",
     "— Michigan Garage Pros",
     SITE_URL,
   ];
@@ -758,6 +764,7 @@ export function formatHomeownerMessageNotify(input: {
     `<blockquote style="margin:0;padding:12px 16px;border-left:3px solid #0B3D91;background:#F5F8FC">${escapeHtml(preview)}</blockquote>`,
     `<p style="margin:1.25rem 0"><a href="${escapeHtml(input.trackUrl)}" style="display:inline-block;background:#0B3D91;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:10px">View &amp; reply</a></p>`,
     `<p style="color:#667085;font-size:13px">Or open this link: <a href="${escapeHtml(input.trackUrl)}">${escapeHtml(input.trackUrl)}</a></p>`,
+    requestFindEmailFooterHtml(),
     `<p>— Michigan Garage Pros<br/><a href="${escapeHtml(SITE_URL)}">${escapeHtml(SITE_URL)}</a></p>`,
   ].join("\n");
 

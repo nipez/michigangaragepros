@@ -31,6 +31,10 @@ import {
   type LeadQuoteResponse,
 } from "@/lib/lead-quote-responses";
 import { generateManageToken } from "@/lib/listing-manage";
+import {
+  requestFindEmailFooterHtml,
+  requestFindEmailFooterText,
+} from "@/lib/request-recover";
 
 export const REQUEST_TRACKER_TOKEN_BYTES = 32;
 /** 64 hex chars — same format as manage / review tokens. */
@@ -866,6 +870,8 @@ export function formatHomeownerLeadConfirmation(input: {
     "",
     `Track your request any time: ${input.trackUrl}`,
     "",
+    requestFindEmailFooterText(),
+    "",
     "— Michigan Garage Pros",
     SITE_URL,
   ];
@@ -876,6 +882,7 @@ export function formatHomeownerLeadConfirmation(input: {
     `<p>${escapeHtml(matchLine)}</p>`,
     `<p style="margin:1.25rem 0"><a href="${escapeHtml(input.trackUrl)}" style="display:inline-block;background:#0B3D91;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:10px">Track your request</a></p>`,
     `<p style="color:#667085;font-size:13px">Or open this link: <a href="${escapeHtml(input.trackUrl)}">${escapeHtml(input.trackUrl)}</a></p>`,
+    requestFindEmailFooterHtml(),
     `<p>— Michigan Garage Pros<br/><a href="${escapeHtml(SITE_URL)}">${escapeHtml(SITE_URL)}</a></p>`,
   ].join("\n");
 

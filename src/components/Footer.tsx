@@ -119,6 +119,9 @@ export function Footer() {
               <Link href="/#how" className={FOOTER_LINK}>
                 How It Works
               </Link>
+              <Link href="/request/find/" className={FOOTER_LINK}>
+                Find My Request
+              </Link>
               <Link href="/privacy/" className={FOOTER_LINK}>
                 Privacy
               </Link>
@@ -166,6 +169,9 @@ export function CompactFooter() {
             </Link>
             <Link href="/contact/" className={FOOTER_LINK}>
               Contact
+            </Link>
+            <Link href="/request/find/" className={FOOTER_LINK}>
+              Find My Request
             </Link>
             <Link href="/privacy/" className={FOOTER_LINK}>
               Privacy

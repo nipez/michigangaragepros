@@ -15,6 +15,10 @@ import { isValidHomeownerEmail } from "@/lib/lead-review-request";
 import { getCompanyNotifyEmail } from "@/lib/notify-email";
 import type { NotifyPayload } from "@/lib/notify";
 import {
+  requestFindEmailFooterHtml,
+  requestFindEmailFooterText,
+} from "@/lib/request-recover";
+import {
   triggerHomeownerFallbackReroute,
   type CheckinLeadRow,
 } from "@/lib/homeowner-checkin";
@@ -739,6 +743,8 @@ export function formatHomeownerQuoteResponseNotify(input: {
     `Compare responses and choose a pro here:`,
     input.trackUrl,
     "",
+    requestFindEmailFooterText(),
+    "",
     "— Michigan Garage Pros",
     SITE_URL,
   ].filter((line): line is string => line !== null);
@@ -752,6 +758,7 @@ export function formatHomeownerQuoteResponseNotify(input: {
       : "",
     `<p style="margin:1.25rem 0"><a href="${escapeHtml(input.trackUrl)}" style="display:inline-block;background:#0B3D91;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:10px">View responses</a></p>`,
     `<p style="color:#667085;font-size:13px">Or open this link: <a href="${escapeHtml(input.trackUrl)}">${escapeHtml(input.trackUrl)}</a></p>`,
+    requestFindEmailFooterHtml(),
     `<p>— Michigan Garage Pros<br/><a href="${escapeHtml(SITE_URL)}">${escapeHtml(SITE_URL)}</a></p>`,
   ]
     .filter(Boolean)
