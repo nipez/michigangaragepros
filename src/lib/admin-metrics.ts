@@ -67,6 +67,10 @@ import {
   type LeadQuoteResponseMetrics,
 } from "@/lib/lead-quote-responses";
 import { loadRequestTrackerStats } from "@/lib/request-tracker";
+import {
+  loadRequestRecoverMetrics,
+  type RequestRecoverMetrics,
+} from "@/lib/request-recover";
 import { normalizeQuoteSourcePage } from "@/lib/quote-links";
 import {
   loadAvailableTodayMetrics,
@@ -119,6 +123,8 @@ export type RequestTrackerMetrics = {
   hired: number;
   stillNeedHelp: number;
   closed: number;
+  /** "Find my request" recovery attempts / emails (migration 0048). */
+  recover: RequestRecoverMetrics | null;
 };
 
 export type DailyLeadTotal = {
@@ -572,13 +578,31 @@ async function loadRequestTrackerMetrics(
   startDay: string,
   endDay: string,
 ): Promise<RequestTrackerMetrics> {
+  let viewed = 0;
+  let hired = 0;
+  let stillNeedHelp = 0;
+  let closed = 0;
   try {
-    return await loadRequestTrackerStats(db, startDay, endDay);
+    const stats = await loadRequestTrackerStats(db, startDay, endDay);
+    viewed = stats.viewed;
+    hired = stats.hired;
+    stillNeedHelp = stats.stillNeedHelp;
+    closed = stats.closed;
   } catch (err) {
     // Column missing until migration 0038 is applied.
     console.error("admin metrics request tracker failed", err);
-    return { viewed: 0, hired: 0, stillNeedHelp: 0, closed: 0 };
   }
+
+  let recover: RequestRecoverMetrics | null = null;
+  try {
+    recover = await loadRequestRecoverMetrics(db, startDay, endDay);
+  } catch (err) {
+    // Table missing until migration 0048 is applied.
+    console.error("admin metrics request recover failed", err);
+    recover = null;
+  }
+
+  return { viewed, hired, stillNeedHelp, closed, recover };
 }
 
 async function loadLeadMetrics(

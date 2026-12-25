@@ -32,6 +32,10 @@ import {
   resolveCheckinSigningSecret,
   signCheckinToken,
 } from "@/lib/homeowner-checkin-sign";
+import {
+  requestFindEmailFooterHtml,
+  requestFindEmailFooterText,
+} from "@/lib/request-recover";
 
 /** Hours after lead submit before the homeowner check-in email. ~2.5 days. */
 export const HOMEOWNER_CHECKIN_HOURS = 60;
@@ -298,6 +302,8 @@ export function formatHomeownerCheckinNotify(input: {
       ? ["", `Track your request any time: ${trackUrl}`]
       : []),
     "",
+    requestFindEmailFooterText(),
+    "",
     "— Michigan Garage Pros",
     SITE_URL,
     "",
@@ -317,6 +323,7 @@ export function formatHomeownerCheckinNotify(input: {
           `<p style="margin:1rem 0"><a href="${escapeHtml(trackUrl)}" style="display:inline-block;background:#F2F4F7;color:#102A43;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px">Track your request</a></p>`,
         ]
       : []),
+    requestFindEmailFooterHtml(),
     `<p>— Michigan Garage Pros<br/><a href="${escapeHtml(SITE_URL)}">${escapeHtml(SITE_URL)}</a></p>`,
     `<p style="color:#667085;font-size:13px">Prefer not to get these follow-ups? <a href="${escapeHtml(input.unsubUrl)}">Unsubscribe</a>.</p>`,
   ].join("\n");

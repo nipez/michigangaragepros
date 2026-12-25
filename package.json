@@ -42,6 +42,7 @@
     "test:lead-review-request": "npx tsx scripts/test-lead-review-request.mjs",
     "test:review-replies": "npx tsx scripts/test-review-replies.mjs",
     "test:manage-recover": "npx tsx scripts/test-manage-recover.mjs",
+    "test:request-recover": "npx tsx scripts/test-request-recover.mjs",
     "test:company-media": "npx tsx scripts/test-company-media.mjs",
     "test:lead-photos": "npx tsx scripts/test-lead-photos.mjs",
     "test:company-trust": "npx tsx scripts/test-company-trust.mjs",
