@@ -882,23 +882,35 @@ export const CITIES: City[] = [
   }
 ];
 
-/** Cities shown in the homepage grid (full list lives on /cities/). */
+/**
+ * Cities shown in the homepage grid (full list lives on /cities/).
+ * Lead with GSC top-impression repair markets, then other coverage hubs.
+ */
 export const HOMEPAGE_CITY_SLUGS = [
-  "detroit",
+  "holland",
+  "traverse-city",
+  "kalamazoo",
   "grand-rapids",
+  "detroit",
   "lansing",
   "ann-arbor",
   "warren",
   "sterling-heights",
   "troy",
-  "kalamazoo",
   "flint",
   "muskegon",
-  "holland",
-  "traverse-city",
   "saginaw",
   "midland",
   "bay-city",
+] as const;
+
+/** High-demand repair markets featured with descriptive homepage anchors. */
+export const HOMEPAGE_REPAIR_HUB_SLUGS = [
+  "holland",
+  "traverse-city",
+  "kalamazoo",
+  "grand-rapids",
+  "detroit",
 ] as const;
 
 export function getCityBySlug(slug: string): City | undefined {
@@ -914,6 +926,12 @@ export function citySlug(name: string): string {
 
 export function getHomepageCities(): City[] {
   return HOMEPAGE_CITY_SLUGS.map((slug) => getCityBySlug(slug)).filter(
+    (c): c is City => Boolean(c),
+  );
+}
+
+export function getHomepageRepairHubs(): City[] {
+  return HOMEPAGE_REPAIR_HUB_SLUGS.map((slug) => getCityBySlug(slug)).filter(
     (c): c is City => Boolean(c),
   );
 }

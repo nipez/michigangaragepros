@@ -26,9 +26,14 @@ import { trackGrowth } from "@/lib/analytics";
 type HomePageProps = {
   topCompanies: Company[];
   homepageCities: City[];
+  repairHubs: City[];
 };
 
-export function HomePage({ topCompanies, homepageCities }: HomePageProps) {
+export function HomePage({
+  topCompanies,
+  homepageCities,
+  repairHubs,
+}: HomePageProps) {
   const router = useRouter();
   const [heroService, setHeroService] = useState("");
   const [heroLoc, setHeroLoc] = useState("");
@@ -230,9 +235,9 @@ export function HomePage({ topCompanies, homepageCities }: HomePageProps) {
               Find Garage Door Pros by City
             </h2>
             <p className="mb-6 text-[16.5px] leading-[1.6] text-muted text-pretty">
-              From Detroit to Traverse City, Michigan Garage Pros covers markets
-              across the state. Choose your city to see companies serving your
-              area.
+              Start with high-demand repair markets — Holland, Traverse City,
+              Kalamazoo, Grand Rapids, and Detroit — then browse other Michigan
+              cities for companies that serve your ZIP.
             </p>
             <Link href="/cities/" className="btn-navy !px-5 !py-3 !text-[14.5px]">
               View All Michigan Cities →
@@ -251,6 +256,28 @@ export function HomePage({ topCompanies, homepageCities }: HomePageProps) {
             ))}
           </div>
         </div>
+        {repairHubs.length > 0 ? (
+          <div className="mt-10 max-w-[72ch]">
+            <h3 className="mb-3 text-[18px] font-extrabold tracking-[-0.3px] text-navy">
+              Garage door repair in top Michigan markets
+            </h3>
+            <p className="m-0 text-[15.5px] leading-[1.65] text-muted text-pretty">
+              Compare local repair listings for{" "}
+              {repairHubs.map((city, index) => (
+                <span key={city.slug}>
+                  {index > 0 ? (index === repairHubs.length - 1 ? ", and " : ", ") : null}
+                  <Link
+                    href={`/cities/${city.slug}/garage-door-repair/`}
+                    className="font-bold text-michigan-blue hover:underline"
+                  >
+                    {city.name} garage door repair
+                  </Link>
+                </span>
+              ))}
+              , or open each city hub above for springs, openers, and installation.
+            </p>
+          </div>
+        ) : null}
       </section>
 
       <section id="how" className="container-site pt-[88px]">

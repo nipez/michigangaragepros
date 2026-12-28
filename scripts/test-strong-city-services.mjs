@@ -29,8 +29,11 @@ const {
 } = await import("../src/data/serviceCosts.ts");
 
 const STRONG_CITY_SERVICES = [
-  ["grand-rapids", "garage-door-repair"],
+  ["holland", "garage-door-repair"],
   ["traverse-city", "garage-door-repair"],
+  ["kalamazoo", "garage-door-repair"],
+  ["grand-rapids", "garage-door-repair"],
+  ["detroit", "garage-door-repair"],
 ];
 
 for (const [citySlug, serviceSlug] of STRONG_CITY_SERVICES) {

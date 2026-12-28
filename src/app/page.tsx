@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { HomePage } from "@/components/HomePage";
-import { getHomepageCities } from "@/data/cities";
+import { getHomepageCities, getHomepageRepairHubs } from "@/data/cities";
 import { getTopCompanies } from "@/data/companies";
 import { isCityIndexable } from "@/lib/indexability";
 import { buildPageMetadata } from "@/lib/seo";
@@ -16,10 +16,14 @@ export default function Page() {
   const homepageCities = getHomepageCities().filter((c) =>
     isCityIndexable(c.slug),
   );
+  const repairHubs = getHomepageRepairHubs().filter((c) =>
+    isCityIndexable(c.slug),
+  );
   return (
     <HomePage
       topCompanies={getTopCompanies(3)}
       homepageCities={homepageCities}
+      repairHubs={repairHubs}
     />
   );
 }

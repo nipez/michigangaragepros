@@ -16,12 +16,26 @@ const { isCityIndexable, countProsForCity } = await import(
 const { buildCityFaqs } = await import("../src/lib/localPageContent.ts");
 const { plainTextFromLinkedMarkdown } = await import("../src/lib/seo.ts");
 
+/** Top GSC impression markets (Nov 29–Dec 26, 2026) plus established strong hubs. */
 const STRONG_HUBS = [
+  "holland",
+  "traverse-city",
+  "kalamazoo",
   "grand-rapids",
+  "detroit",
   "sterling-heights",
   "warren",
   "novi",
   "troy",
+];
+
+/** GSC top-5 repair markets — must stay in commercial + winter/cost deep links. */
+const GSC_TOP5_HUBS = [
+  "holland",
+  "traverse-city",
+  "kalamazoo",
+  "grand-rapids",
+  "detroit",
 ];
 
 for (const slug of STRONG_HUBS) {
@@ -71,23 +85,54 @@ assert.equal(
   "See Warren pros.",
 );
 
-// Ensure commercial guide still deep-links the strong hubs.
+// Ensure commercial guide still deep-links established Macomb/Oakland hubs.
 const { getBlogPost } = await import("../src/data/blog.ts");
 const commercial = getBlogPost("commercial-garage-door-repair-michigan");
 assert.ok(commercial, "commercial blog post missing");
-const body = commercial.sections
+const commercialBody = commercial.sections
   .flatMap((s) => s.paragraphs)
   .join("\n");
-for (const slug of STRONG_HUBS) {
+for (const slug of [
+  "grand-rapids",
+  "sterling-heights",
+  "warren",
+  "novi",
+  "troy",
+]) {
   assert.match(
-    body,
+    commercialBody,
     new RegExp(`/cities/${slug}/`),
     `commercial post should link /cities/${slug}/`,
   );
 }
 
+// GSC top-5 hubs must be reachable from high-intent winter + cost guides.
+const winter = getBlogPost("winter-garage-door-maintenance-checklist-michigan");
+const cold = getBlogPost("cold-weather-garage-door-failures-michigan");
+const repairCost = getBlogPost("garage-door-repair-cost-michigan");
+const springCost = getBlogPost("garage-door-spring-repair-cost-michigan");
+const tuneUp = getBlogPost("garage-door-tune-up-michigan");
+assert.ok(winter && cold && repairCost && springCost && tuneUp);
+
+const linkCorpus = [winter, cold, repairCost, springCost, tuneUp]
+  .flatMap((post) => post.sections.flatMap((s) => s.paragraphs))
+  .join("\n");
+
+for (const slug of GSC_TOP5_HUBS) {
+  assert.match(
+    linkCorpus,
+    new RegExp(`/cities/${slug}/`),
+    `winter/cost/tune-up posts should deep-link /cities/${slug}/`,
+  );
+  assert.match(
+    linkCorpus,
+    new RegExp(`/cities/${slug}/garage-door-repair/`),
+    `winter/cost/tune-up posts should deep-link /cities/${slug}/garage-door-repair/`,
+  );
+}
+
 console.log(
-  `ok — strong hubs: ${STRONG_HUBS.join(", ")} (${STRONG_HUBS.length} cities)`,
+  `ok — strong hubs: ${STRONG_HUBS.join(", ")} (${STRONG_HUBS.length} cities); GSC top-5 linked from winter/cost/tune-up posts`,
 );
 
 // Silence unused require in environments that tree-shake differently.

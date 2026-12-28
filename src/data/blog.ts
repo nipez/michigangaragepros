@@ -120,7 +120,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "7. Your door is older than the spring's expected life",
         paragraphs: [
           "Many residential springs are rated for a set number of cycles. Daily use in a Michigan household can reach end-of-life in several years. Proactive replacement is cheaper than an emergency call at night.",
-          "Browse [broken spring repair](/broken-springs/) companies by ZIP on Michigan Garage Pros, or compare [Detroit spring pros](/cities/detroit/broken-springs/), [Grand Rapids](/cities/grand-rapids/broken-springs/), [Ann Arbor](/cities/ann-arbor/broken-springs/), and [Traverse City](/cities/traverse-city/broken-springs/). For planning ranges, see [garage door spring repair cost in Michigan](/blog/garage-door-spring-repair-cost-michigan/).",
+          "Browse [broken spring repair](/broken-springs/) companies by ZIP on Michigan Garage Pros, or compare [Holland spring pros](/cities/holland/broken-springs/), [Traverse City](/cities/traverse-city/broken-springs/), [Kalamazoo](/cities/kalamazoo/broken-springs/), [Grand Rapids](/cities/grand-rapids/broken-springs/), and [Detroit](/cities/detroit/broken-springs/). For planning ranges, see [garage door spring repair cost in Michigan](/blog/garage-door-spring-repair-cost-michigan/).",
         ],
       },
     ],
@@ -169,7 +169,7 @@ export const BLOG_POSTS: BlogPost[] = [
         paragraphs: [
           "Urban markets like Metro Detroit or Grand Rapids may have more competition. Remote Northern Michigan or Upper Peninsula visits can include travel time. Winter emergencies and commercial doors also push pricing higher.",
           "For spring-specific ranges, read [garage door spring repair cost in Michigan](/blog/garage-door-spring-repair-cost-michigan/). If you are weighing a full door swap, see [repair vs replace a garage door in Michigan](/blog/repair-vs-replace-garage-door-michigan/).",
-          "The best way to get a real number is to shortlist local pros on [garage door repair in Michigan](/garage-door-repair/) — including [Detroit](/cities/detroit/garage-door-repair/) and [Grand Rapids](/cities/grand-rapids/garage-door-repair/) — and request quotes with photos or a clear description of the problem.",
+          "The best way to get a real number is to shortlist local pros on [garage door repair in Michigan](/garage-door-repair/) — including [Holland](/cities/holland/garage-door-repair/), [Traverse City](/cities/traverse-city/garage-door-repair/), [Kalamazoo](/cities/kalamazoo/garage-door-repair/), [Grand Rapids](/cities/grand-rapids/garage-door-repair/), and [Detroit](/cities/detroit/garage-door-repair/) — and request quotes with photos or a clear description of the problem.",
         ],
       },
     ],
@@ -692,7 +692,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "What drives the price up or down",
         paragraphs: [
           "Door weight and height matter most: a tall double insulated door needs heavier springs than a lightweight single-layer door. High-cycle springs cost more upfront but last longer for households that open the door many times per day — useful for busy families and attached-garage homes that treat the door like a front entrance.",
-          "Metro markets like [Detroit](/cities/detroit/broken-springs/) and [Grand Rapids](/cities/grand-rapids/broken-springs/) often have more same-day competition. Ann Arbor and Oakland County routes are typically well covered; Northern Michigan routes — including [Traverse City](/cities/traverse-city/broken-springs/) — may include travel time. Weekend or midnight emergency visits cost more than weekday appointments.",
+          "Metro markets like [Detroit](/cities/detroit/broken-springs/) and [Grand Rapids](/cities/grand-rapids/broken-springs/) often have more same-day competition. West Michigan lakeshore routes through [Holland](/cities/holland/broken-springs/) and Southwest Michigan coverage around [Kalamazoo](/cities/kalamazoo/broken-springs/) are typically well served; Northern Michigan routes — including [Traverse City](/cities/traverse-city/broken-springs/) — may include travel time. Weekend or midnight emergency visits cost more than weekday appointments.",
           "Related hardware changes the number too. Frayed lift cables, worn drums, or bent bearing plates discovered during spring work should be priced as line items so you can approve them instead of getting a surprise total at the truck.",
         ],
       },
@@ -715,7 +715,7 @@ export const BLOG_POSTS: BlogPost[] = [
         paragraphs: [
           "Ask each company for spring type, cycle rating, whether both sides are included, warranty length on parts and labor, and whether balance testing and lubrication are in the price. Photos of the end bearing plates, door width/height, and the broken spring help pros arrive with the right parts.",
           "For broader repair budgeting context, see [garage door repair cost in Michigan](/blog/garage-door-repair-cost-michigan/). If the door panels are failing too, read [repair vs replace](/blog/repair-vs-replace-garage-door-michigan/) before you approve stacked hardware invoices.",
-          "Shortlist [broken springs](/broken-springs/) companies near you — including [Ann Arbor](/cities/ann-arbor/broken-springs/), [Detroit](/cities/detroit/broken-springs/), [Grand Rapids](/cities/grand-rapids/broken-springs/), and [Traverse City](/cities/traverse-city/broken-springs/) — or [request a free quote](/get-a-quote/) with your ZIP and a note that you heard a bang or the door will not lift.",
+          "Shortlist [broken springs](/broken-springs/) companies near you — including [Holland](/cities/holland/broken-springs/), [Traverse City](/cities/traverse-city/broken-springs/), [Kalamazoo](/cities/kalamazoo/broken-springs/), [Grand Rapids](/cities/grand-rapids/broken-springs/), and [Detroit](/cities/detroit/broken-springs/) — or [request a free quote](/get-a-quote/) with your ZIP and a note that you heard a bang or the door will not lift.",
         ],
       },
     ],
@@ -878,7 +878,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "6. When to call a Michigan pro",
         paragraphs: [
           "Stop DIY and call for [garage door repair](/garage-door-repair/) or [emergency service](/emergency-service/) if you heard a bang, the door is crooked, cables look damaged, or cleaning seals and sensors changed nothing. Stuck-open overnight is a security issue — move cars if you can and secure the house entry from the garage.",
-          "Compare local coverage on city hubs with enough directory pros — [Grand Rapids](/cities/grand-rapids/), [Warren](/cities/warren/), [Sterling Heights](/cities/sterling-heights/), [Troy](/cities/troy/), [Novi](/cities/novi/), and [Detroit](/cities/detroit/) — or jump to [Grand Rapids maintenance](/cities/grand-rapids/maintenance/), [Warren repair](/cities/warren/garage-door-repair/), and [Sterling Heights springs](/cities/sterling-heights/broken-springs/). Then [request a free quote](/get-a-quote/) with your ZIP, outdoor temperature, and what changed after the last cold snap.",
+          "Compare local coverage on city hubs with enough directory pros — [Holland](/cities/holland/), [Traverse City](/cities/traverse-city/), [Kalamazoo](/cities/kalamazoo/), [Grand Rapids](/cities/grand-rapids/), and [Detroit](/cities/detroit/) — or jump to [Holland garage door repair](/cities/holland/garage-door-repair/), [Traverse City repair](/cities/traverse-city/garage-door-repair/), [Kalamazoo repair](/cities/kalamazoo/garage-door-repair/), [Grand Rapids repair](/cities/grand-rapids/garage-door-repair/), and [Detroit repair](/cities/detroit/garage-door-repair/). Then [request a free quote](/get-a-quote/) with your ZIP, outdoor temperature, and what changed after the last cold snap.",
           "Use shared planning bands on [/cost/garage-door-repair/](/cost/garage-door-repair/), [/cost/maintenance/](/cost/maintenance/), and [/cost/emergency-service/](/cost/emergency-service/) before you book — they are estimates, not invoices.",
         ],
       },
@@ -1956,7 +1956,7 @@ export const BLOG_POSTS: BlogPost[] = [
         paragraphs: [
           "Call the same day if you heard a bang, the door will not lift, cables look frayed, the door is off-track, or the opener strains after ice and sensors are cleared. Same-day also makes sense when the door is stuck open for security or the only vehicle is trapped before a storm.",
           "Schedule non-emergency service soon if seals are torn, remotes keep dying after battery swaps, the balance test fails, or the door is noisy after every thaw. A short professional visit before the next cold snap is usually cheaper than an after-hours spring call.",
-          "Compare directory coverage on [Grand Rapids](/cities/grand-rapids/), [Warren](/cities/warren/), [Sterling Heights](/cities/sterling-heights/), [Troy](/cities/troy/), [Novi](/cities/novi/), and [Detroit](/cities/detroit/) — including [Grand Rapids emergency](/cities/grand-rapids/emergency-service/), [Warren springs](/cities/warren/broken-springs/), [Troy openers](/cities/troy/garage-door-openers/), and [Sterling Heights repair](/cities/sterling-heights/garage-door-repair/). Then [request a free quote](/get-a-quote/) with your ZIP, temperature, and symptoms.",
+          "Compare directory coverage on [Holland](/cities/holland/), [Traverse City](/cities/traverse-city/), [Kalamazoo](/cities/kalamazoo/), [Grand Rapids](/cities/grand-rapids/), and [Detroit](/cities/detroit/) — including [Holland garage door repair](/cities/holland/garage-door-repair/), [Traverse City repair](/cities/traverse-city/garage-door-repair/), [Kalamazoo repair](/cities/kalamazoo/garage-door-repair/), [Grand Rapids repair](/cities/grand-rapids/garage-door-repair/), and [Detroit repair](/cities/detroit/garage-door-repair/). Then [request a free quote](/get-a-quote/) with your ZIP, temperature, and symptoms.",
         ],
       },
     ],
@@ -1994,7 +1994,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         question: "Where can I find cold-weather garage door help near me in Michigan?",
         answer:
-          "Browse city hubs such as Grand Rapids, Warren, Sterling Heights, Troy, Novi, and Detroit, open the matching repair or emergency service pages, or submit one Get a Free Quote request with your ZIP and symptoms.",
+          "Browse city hubs such as Holland, Traverse City, Kalamazoo, Grand Rapids, and Detroit, open the matching garage door repair pages, or submit one Get a Free Quote request with your ZIP and symptoms.",
       },
     ],
   },
@@ -2550,7 +2550,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: "Book a tune-up near you",
         paragraphs: [
-          "Browse statewide [garage door maintenance](/maintenance/) listings, or jump to city pages with local coverage such as [Grand Rapids maintenance](/cities/grand-rapids/maintenance/), [Holland maintenance](/cities/holland/maintenance/), [Traverse City maintenance](/cities/traverse-city/maintenance/), [Detroit maintenance](/cities/detroit/maintenance/), and [Ann Arbor maintenance](/cities/ann-arbor/maintenance/). For opener-specific issues, use [garage door openers](/garage-door-openers/); for springs, use [broken springs](/broken-springs/).",
+          "Browse statewide [garage door maintenance](/maintenance/) listings, or jump to city pages with local coverage such as [Holland](/cities/holland/), [Traverse City](/cities/traverse-city/), [Kalamazoo](/cities/kalamazoo/), [Grand Rapids](/cities/grand-rapids/), and [Detroit](/cities/detroit/) — including [Holland garage door repair](/cities/holland/garage-door-repair/), [Traverse City repair](/cities/traverse-city/garage-door-repair/), [Kalamazoo repair](/cities/kalamazoo/garage-door-repair/), [Grand Rapids repair](/cities/grand-rapids/garage-door-repair/), and [Detroit repair](/cities/detroit/garage-door-repair/) when hardware already failed. For opener-specific issues, use [garage door openers](/garage-door-openers/); for springs, use [broken springs](/broken-springs/).",
           "Then [request a free quote](/get-a-quote/) with your ZIP, door type if you know it (single vs double, torsion vs extension), and whether you want a routine tune-up or already hear grinding, see a crooked door, or failed a mid-travel balance check. Planning numbers stay on the [maintenance cost guide](/cost/maintenance/) until you have a written local estimate.",
         ],
       },
