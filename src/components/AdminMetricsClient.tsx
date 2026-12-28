@@ -595,6 +595,49 @@ export function AdminMetricsClient({
 
           <section className="mb-10">
             <h2 className="mb-3 text-lg font-extrabold text-navy">
+              Business hours &amp; 24/7
+            </h2>
+            <p className="mb-3 text-[13px] text-muted">
+              Structured weekly hours and 24/7 emergency flags from claimed
+              manage pages. Open now is computed client-side in America/Detroit.
+              Filter clicks are privacy-light daily counters (no new indexable
+              URLs).
+            </p>
+            {report.businessHours ? (
+              <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <StatCard
+                  label="Companies with hours"
+                  value={report.businessHours.companiesWithSchedule}
+                  hint={`${report.businessHours.claimedWithSchedule} claimed`}
+                />
+                <StatCard
+                  label="24/7 emergency flag"
+                  value={report.businessHours.companiesEmergency24_7}
+                  hint={`${report.businessHours.claimedEmergency24_7} claimed`}
+                />
+                <StatCard
+                  label="Pros who edited hours"
+                  value={report.businessHours.uniqueProsEdited}
+                  hint={`${report.businessHours.editsInWindow} saves in window`}
+                />
+                <StatCard
+                  label="Filter clicks"
+                  value={`${report.businessHours.filterOpenNowClicks} / ${report.businessHours.filterEmergency24_7Clicks}`}
+                  hint="Open now / 24/7 in window"
+                />
+              </div>
+            ) : (
+              <p className="text-[13px] text-muted">
+                Business-hours metrics unavailable
+                {report.unavailable.includes("business_hours")
+                  ? " (apply migration 0049)."
+                  : "."}
+              </p>
+            )}
+          </section>
+
+          <section className="mb-10">
+            <h2 className="mb-3 text-lg font-extrabold text-navy">
               Available today
             </h2>
             <p className="mb-3 text-[13px] text-muted">

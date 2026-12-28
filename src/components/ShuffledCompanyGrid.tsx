@@ -9,12 +9,14 @@ import {
   type QuoteSourcePage,
 } from "@/lib/quote-links";
 import { useCompanyAvailableTodayBadges } from "@/hooks/useCompanyAvailableToday";
+import { useCompanyBusinessHoursBadges } from "@/hooks/useCompanyBusinessHours";
 import { useCompanyCompletenessBadges } from "@/hooks/useCompanyCompleteness";
 import { useCompanyMedia } from "@/hooks/useCompanyMedia";
 import { useCompanyOffers } from "@/hooks/useCompanyOffers";
 import { useCompanyResponsivenessBadges } from "@/hooks/useCompanyResponsiveness";
 import { useCompanyReviewSummaries } from "@/hooks/useCompanyReviewSummaries";
 import { useCompanyTrust } from "@/hooks/useCompanyTrust";
+import { recordHoursFilterFunnelEvent } from "@/lib/hours-filter-funnel-client";
 import { BeFeaturedCard, CompanyCard } from "./CompanyCard";
 
 export type QuoteContext = {
@@ -95,6 +97,8 @@ export function ShuffledCompanyGrid({
 }: ShuffledCompanyGridProps) {
   const [shuffled, setShuffled] = useState(companies);
   const [onlyAvailableToday, setOnlyAvailableToday] = useState(false);
+  const [onlyOpenNow, setOnlyOpenNow] = useState(false);
+  const [onlyEmergency24_7, setOnlyEmergency24_7] = useState(false);
   const slugs = companies.map((c) => c.slug);
   const summaries = useCompanyReviewSummaries(slugs);
   const media = useCompanyMedia(slugs);
@@ -103,6 +107,7 @@ export function ShuffledCompanyGrid({
   const responseBadges = useCompanyResponsivenessBadges(slugs);
   const completenessBadges = useCompanyCompletenessBadges(slugs);
   const availableToday = useCompanyAvailableTodayBadges(slugs);
+  const businessHours = useCompanyBusinessHoursBadges(slugs);
 
   const scoreKey = useMemo(() => {
     const resp = Object.entries(responseBadges)
@@ -140,28 +145,85 @@ export function ShuffledCompanyGrid({
   const ordered = preserveOrder ? companies : shuffled;
   const hasPaidFeatured = ordered.some((c) => c.featured);
   const availableCount = Object.keys(availableToday).length;
-  const visible = onlyAvailableToday
-    ? ordered.filter((c) => availableToday[c.slug])
-    : ordered;
+  const openNowCount = Object.values(businessHours).filter(
+    (h) => h.openNow,
+  ).length;
+  const emergency24Count = Object.values(businessHours).filter(
+    (h) => h.emergency24_7,
+  ).length;
+  const visible = ordered.filter((c) => {
+    if (onlyAvailableToday && !availableToday[c.slug]) return false;
+    if (onlyOpenNow && !businessHours[c.slug]?.openNow) return false;
+    if (onlyEmergency24_7 && !businessHours[c.slug]?.emergency24_7) {
+      return false;
+    }
+    return true;
+  });
+  const showFilters =
+    availableCount > 0 || openNowCount > 0 || emergency24Count > 0;
 
   return (
     <div>
-      {availableCount > 0 ? (
+      {showFilters ? (
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            className={`rounded-lg border px-3 py-1.5 text-[12.5px] font-bold transition-colors ${
-              onlyAvailableToday
-                ? "border-success bg-[#EAF8F0] text-success"
-                : "border-border bg-white text-muted hover:bg-bg"
-            }`}
-            onClick={() => setOnlyAvailableToday((v) => !v)}
-            aria-pressed={onlyAvailableToday}
-          >
-            {onlyAvailableToday
-              ? `Available today (${availableCount})`
-              : "Show available today"}
-          </button>
+          {availableCount > 0 ? (
+            <button
+              type="button"
+              className={`rounded-lg border px-3 py-1.5 text-[12.5px] font-bold transition-colors ${
+                onlyAvailableToday
+                  ? "border-success bg-[#EAF8F0] text-success"
+                  : "border-border bg-white text-muted hover:bg-bg"
+              }`}
+              onClick={() => setOnlyAvailableToday((v) => !v)}
+              aria-pressed={onlyAvailableToday}
+            >
+              {onlyAvailableToday
+                ? `Available today (${availableCount})`
+                : "Show available today"}
+            </button>
+          ) : null}
+          {openNowCount > 0 ? (
+            <button
+              type="button"
+              className={`rounded-lg border px-3 py-1.5 text-[12.5px] font-bold transition-colors ${
+                onlyOpenNow
+                  ? "border-success bg-[#EAF8F0] text-success"
+                  : "border-border bg-white text-muted hover:bg-bg"
+              }`}
+              onClick={() => {
+                setOnlyOpenNow((v) => {
+                  const next = !v;
+                  if (next) recordHoursFilterFunnelEvent("open_now");
+                  return next;
+                });
+              }}
+              aria-pressed={onlyOpenNow}
+            >
+              {onlyOpenNow ? `Open now (${openNowCount})` : "Open now"}
+            </button>
+          ) : null}
+          {emergency24Count > 0 ? (
+            <button
+              type="button"
+              className={`rounded-lg border px-3 py-1.5 text-[12.5px] font-bold transition-colors ${
+                onlyEmergency24_7
+                  ? "border-[#F0C987] bg-[#FFF8EB] text-[#8A5A00]"
+                  : "border-border bg-white text-muted hover:bg-bg"
+              }`}
+              onClick={() => {
+                setOnlyEmergency24_7((v) => {
+                  const next = !v;
+                  if (next) recordHoursFilterFunnelEvent("emergency_24_7");
+                  return next;
+                });
+              }}
+              aria-pressed={onlyEmergency24_7}
+            >
+              {onlyEmergency24_7
+                ? `24/7 emergency (${emergency24Count})`
+                : "24/7 emergency"}
+            </button>
+          ) : null}
         </div>
       ) : null}
       <div className={className}>
@@ -188,6 +250,7 @@ export function ShuffledCompanyGrid({
                   offer: liveOffers[0].id,
                 })
               : baseQuoteHref;
+          const bh = businessHours[c.slug];
           return (
             <CompanyCard
               key={c.slug}
@@ -198,14 +261,18 @@ export function ShuffledCompanyGrid({
               availableTodayLabel={availableToday[c.slug]?.label ?? null}
               completenessLabel={completenessBadges[c.slug]?.label ?? null}
               distanceMiles={distanceBySlug?.[c.slug] ?? null}
+              openNow={Boolean(bh?.openNow)}
+              openStatusLabel={bh?.openStatusLabel ?? null}
+              emergency24_7={Boolean(bh?.emergency24_7)}
               quoteHref={offerAwareHref}
             />
           );
         })}
       </div>
-      {onlyAvailableToday && visible.length === 0 ? (
+      {(onlyAvailableToday || onlyOpenNow || onlyEmergency24_7) &&
+      visible.length === 0 ? (
         <p className="mt-3 text-[13.5px] text-muted">
-          No pros are marked available today in this list right now.
+          No pros match this filter in this list right now.
         </p>
       ) : null}
     </div>

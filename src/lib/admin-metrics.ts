@@ -77,6 +77,10 @@ import {
   type AvailableTodayMetrics,
 } from "@/lib/available-today";
 import {
+  loadBusinessHoursMetrics,
+  type BusinessHoursAdminMetrics,
+} from "@/lib/business-hours";
+import {
   loadResponsivenessMetricsReport,
   type ResponsivenessMetricsReport,
 } from "@/lib/responsiveness";
@@ -209,6 +213,8 @@ export type AdminMetricsReport = {
   responsiveness: ResponsivenessMetricsReport | null;
   /** Same-day / emergency available-today usage (migration 0044). */
   availableToday: AvailableTodayMetrics | null;
+  /** Structured weekly hours + 24/7 emergency (migration 0049). */
+  businessHours: BusinessHoursAdminMetrics | null;
   /** Claimed-pro profile completeness distribution (no migration). */
   completeness: CompletenessDistribution | null;
   /** Seasonal maintenance reminder subscribers (migration 0045). */
@@ -1022,6 +1028,7 @@ export async function loadAdminMetricsReport(
     offers,
     responsiveness,
     availableToday,
+    businessHours,
     completeness,
     reminders,
     previous,
@@ -1081,6 +1088,13 @@ export async function loadAdminMetricsReport(
         endDay: bounds.endDay,
       }).catch((err) => {
         console.error("admin metrics available-today failed", err);
+        return null;
+      }),
+      loadBusinessHoursMetrics(db, {
+        startDay: bounds.startDay,
+        endDay: bounds.endDay,
+      }).catch((err) => {
+        console.error("admin metrics business-hours failed", err);
         return null;
       }),
       loadCompletenessDistribution(db).catch((err) => {
@@ -1168,6 +1182,7 @@ export async function loadAdminMetricsReport(
   if (!offers) unavailable.push("offer_stats_daily");
   if (!responsiveness) unavailable.push("company_responsiveness_summary");
   if (!availableToday) unavailable.push("available_today");
+  if (!businessHours) unavailable.push("business_hours");
   if (!completeness) unavailable.push("listing_completeness");
   if (!reminders) unavailable.push("maintenance_reminders");
 
@@ -1203,6 +1218,7 @@ export async function loadAdminMetricsReport(
     supply,
     responsiveness,
     availableToday,
+    businessHours,
     completeness,
     reminders,
     unavailable,
