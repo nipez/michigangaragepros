@@ -3,6 +3,7 @@ import type { Company } from "@/data/companies";
 import { trustHasAny } from "@/lib/company-trust";
 import type { ReviewSummary } from "@/lib/review";
 import { CompareAddButton } from "./CompareAddButton";
+import { CompanyHoursBadges } from "./CompanyOpenHours";
 import { CompanyTrustBadges } from "./CompanyTrustBadges";
 import { BoltIcon, Stars } from "./Icons";
 
@@ -23,6 +24,10 @@ type CompanyCardProps = {
   completenessLabel?: string | null;
   /** Straight-line miles from the homeowner ZIP/city origin (ZIP finder). */
   distanceMiles?: number | null;
+  /** Client-hydrated Open now / 24/7 from structured hours. */
+  openNow?: boolean;
+  openStatusLabel?: string | null;
+  emergency24_7?: boolean;
 };
 
 function CompactLiveRating({ summary }: { summary: ReviewSummary }) {
@@ -55,6 +60,9 @@ export function CompanyCard({
   availableTodayLabel = null,
   completenessLabel = null,
   distanceMiles = null,
+  openNow = false,
+  openStatusLabel = null,
+  emergency24_7 = false,
 }: CompanyCardProps) {
   const resolvedQuoteHref =
     quoteHref ??
@@ -92,7 +100,9 @@ export function CompanyCard({
       hasSpecialOffer ||
       responseBadgeLabel ||
       availableTodayLabel ||
-      completenessLabel ? (
+      completenessLabel ||
+      openNow ||
+      emergency24_7 ? (
         <div className="mb-3.5 flex flex-wrap items-center gap-2">
           {company.featured ? (
             <>
@@ -108,6 +118,11 @@ export function CompanyCard({
               {availableTodayLabel}
             </span>
           ) : null}
+          <CompanyHoursBadges
+            openNow={openNow}
+            openStatusLabel={openStatusLabel}
+            emergency24_7={emergency24_7}
+          />
           {hasSpecialOffer ? (
             <span className="rounded-md bg-[#FFF3D1] px-2 py-1 text-[11px] font-extrabold uppercase tracking-[0.5px] text-[#9A6B00]">
               Special offer

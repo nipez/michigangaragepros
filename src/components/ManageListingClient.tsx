@@ -25,6 +25,7 @@ import {
   AVAILABLE_TODAY_NOTE_MAX,
   type CompanyAvailableToday,
 } from "@/lib/available-today";
+import type { CompanyBusinessHours } from "@/lib/business-hours";
 import {
   LEAD_PREF_SERVICE_OPTIONS,
   type CompanyLeadPreferences,
@@ -44,6 +45,7 @@ import { CompanyReviewReplies } from "./CompanyReviewReplies";
 import { CompactFooter } from "./Footer";
 import { Header } from "./Header";
 import { ListingPerformancePanel } from "./ListingPerformancePanel";
+import { ManageBusinessHoursPanel } from "./ManageBusinessHoursPanel";
 import { ManageOffersPanel } from "./ManageOffersPanel";
 import { ResponsivenessPanel } from "./ResponsivenessPanel";
 import { ReviewBadgePanel } from "./ReviewBadgePanel";
@@ -82,6 +84,7 @@ type Props = {
   initialWeeklyDigestOptOut: boolean;
   initialLeadPreferences: CompanyLeadPreferences;
   initialAvailableToday: CompanyAvailableToday;
+  initialBusinessHours: CompanyBusinessHours;
   /** Lifetime review-request link visits (for completeness scoring). */
   initialReviewLinkVisits?: number;
   /** Approved live special/offer (for completeness scoring). */
@@ -114,6 +117,7 @@ export function ManageListingClient({
   initialWeeklyDigestOptOut,
   initialLeadPreferences,
   initialAvailableToday,
+  initialBusinessHours,
   initialReviewLinkVisits = 0,
   initialHasActiveOffer = false,
   initialBadgeImpressions = 0,
@@ -990,6 +994,11 @@ export function ManageListingClient({
             ) : null}
           </div>
 
+          <ManageBusinessHoursPanel
+            token={token}
+            initialHours={initialBusinessHours}
+          />
+
           <div
             id="lead-preferences"
             className="mt-5 scroll-mt-24 rounded-[12px] border border-border bg-bg px-4 py-4"
@@ -1601,7 +1610,7 @@ export function ManageListingClient({
               id="details-hours"
               className="grid scroll-mt-24 gap-5 sm:grid-cols-2"
             >
-              <Field label="Hours">
+              <Field label="Hours (short text)">
                 <input
                   className="field-input"
                   value={fields.hours}
@@ -1609,8 +1618,15 @@ export function ManageListingClient({
                   maxLength={120}
                   placeholder="Mon–Sat, 7am–8pm"
                 />
+                <p className="mt-1.5 mb-0 text-[12px] text-faint">
+                  Optional free-text fallback. For Open now status, use{" "}
+                  <a href="#business-hours" className="text-michigan-blue">
+                    Business hours
+                  </a>{" "}
+                  above.
+                </p>
               </Field>
-              <Field label="Emergency hours">
+              <Field label="Emergency hours (short text)">
                 <input
                   className="field-input"
                   value={fields.emergencyHours}

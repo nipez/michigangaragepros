@@ -62,6 +62,11 @@ import {
   type CompanyAvailableToday,
 } from "@/lib/available-today";
 import {
+  EMPTY_BUSINESS_HOURS,
+  getCompanyBusinessHours,
+  type CompanyBusinessHours,
+} from "@/lib/business-hours";
+import {
   EMPTY_LEAD_PREFERENCES,
   getCompanyLeadPreferences,
   type CompanyLeadPreferences,
@@ -122,6 +127,7 @@ type LoadedManage = {
   weeklyDigestOptOut: boolean;
   leadPreferences: CompanyLeadPreferences;
   availableToday: CompanyAvailableToday;
+  businessHours: CompanyBusinessHours;
   reviewLinkVisits: number;
   hasActiveOffer: boolean;
   badgeImpressions: number;
@@ -330,6 +336,16 @@ async function loadManagePage(token: string): Promise<LoadedManage | null> {
     availableToday = { ...EMPTY_AVAILABLE_TODAY };
   }
 
+  let businessHours: CompanyBusinessHours = { ...EMPTY_BUSINESS_HOURS };
+  try {
+    const hours = await getCompanyBusinessHours(db, company.slug);
+    if (hours) businessHours = hours;
+  } catch (err) {
+    // Business hours are additive (migration 0049) — never block the form.
+    console.error("manage business hours load failed", err);
+    businessHours = { ...EMPTY_BUSINESS_HOURS };
+  }
+
   let billing = emptyBilling(stripeConfigured);
   try {
     const info = await getCompanyBillingInfo(db, company.slug);
@@ -409,6 +425,7 @@ async function loadManagePage(token: string): Promise<LoadedManage | null> {
     weeklyDigestOptOut,
     leadPreferences,
     availableToday,
+    businessHours,
     reviewLinkVisits,
     hasActiveOffer,
     badgeImpressions,
@@ -454,6 +471,7 @@ export default async function ManageListingPage({ params }: PageProps) {
       initialWeeklyDigestOptOut={loaded.weeklyDigestOptOut}
       initialLeadPreferences={loaded.leadPreferences}
       initialAvailableToday={loaded.availableToday}
+      initialBusinessHours={loaded.businessHours}
       initialReviewLinkVisits={loaded.reviewLinkVisits}
       initialHasActiveOffer={loaded.hasActiveOffer}
       initialBadgeImpressions={loaded.badgeImpressions}

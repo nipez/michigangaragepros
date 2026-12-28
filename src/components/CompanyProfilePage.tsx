@@ -26,6 +26,7 @@ import { CompanyAvailableTodayBadge } from "./CompanyAvailableTodayBadge";
 import { CompanyClaimBadge } from "./CompanyClaimBadge";
 import { CompanyClaimPrompt } from "./CompanyClaimPrompt";
 import { CompanyCompletenessBadge } from "./CompanyCompletenessBadge";
+import { CompanyOpenHours } from "./CompanyOpenHours";
 import { CompanyResponseBadge } from "./CompanyResponseBadge";
 import { CompanyTrustBadges } from "./CompanyTrustBadges";
 import { CompanyClaimCard } from "./CompanyClaimCard";
@@ -92,6 +93,9 @@ function localBusinessJsonLd(company: Company) {
       addressCountry: "US",
     };
   }
+  // Free-text openingHours only when present. Structured
+  // openingHoursSpecification is added client-side by CompanyOpenHours when
+  // a claimed pro has saved weekly hours (never invent from free text).
   if (company.hours && company.hours.toLowerCase() !== "call for hours") {
     data.openingHours = company.hours;
   }
@@ -515,18 +519,11 @@ export function CompanyProfilePage({ company: seed }: { company: Company }) {
                   </a>
                 </div>
               )}
-              <div className="flex justify-between gap-3">
-                <span className="text-faint">Hours</span>
-                <span className="font-semibold">{company.hours}</span>
-              </div>
-              {company.emergencyHours && (
-                <div className="flex justify-between gap-3">
-                  <span className="text-faint">Emergency</span>
-                  <span className="font-semibold text-success">
-                    {company.emergencyHours}
-                  </span>
-                </div>
-              )}
+              <CompanyOpenHours
+                companySlug={company.slug}
+                fallbackHours={company.hours}
+                fallbackEmergencyHours={company.emergencyHours}
+              />
               {company.website && (
                 <div className="flex justify-between gap-3">
                   <span className="text-faint">Website</span>
