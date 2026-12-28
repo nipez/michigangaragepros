@@ -95,27 +95,70 @@ export type CitySeoCopy = {
 /** Unique copy for highest-volume city hubs (problem + place SEO). */
 export const CITY_SEO: Record<string, CitySeoCopy> = {
   detroit: {
-    title: "Detroit Garage Door Repair Pros Near You | Compare Quotes",
+    title: "Detroit Garage Door Repair Near You | Metro Pros & Quotes",
     description:
-      "Compare Metro Detroit garage door pros for repair, broken springs, opener installs, and new doors. Browse local companies and request quotes in one place.",
+      "Compare Detroit garage door repair near you — broken springs, openers, cables & emergency calls. Browse real Metro Detroit directory pros, typical costs, and free quotes.",
     h1: "Detroit Garage Door Repair Pros Near You",
     intro:
-      "Compare Metro Detroit garage door companies for repair, broken springs, opener installation, and new doors — then request quotes from multiple local pros on this statewide directory.",
+      "Detroit and inner-ring Metro homes — brick bungalows, alley and detached garages, and attached two-cars toward Dearborn, Warren, and Livonia — put doors through daily cycles plus sharp cold snaps, road salt, and freeze-thaw heave on older slabs. Broken torsion springs, frozen seals, and openers that strain after a polar vortex night are the searches that bring homeowners here. Compare real directory companies for repair, springs, openers, and new doors on Michigan Garage Pros, then shortlist by service tags, service area, and claimed profiles before you request a free quote.",
+    localSections: [
+      {
+        heading: "Neighborhoods and nearby Metro areas we cover",
+        paragraphs: [
+          "This hub serves Detroit city routes plus nearby demand toward [Dearborn](/cities/dearborn/), [Warren](/cities/warren/), [Livonia](/cities/livonia/), [Southfield](/cities/southfield/), and Royal Oak. Confirm whether your ZIP sits inside each company’s regular Metro route — alley and side-drive addresses especially for evening emergency calls.",
+          "Already know the job? Jump to [Detroit repair](/cities/detroit/garage-door-repair/), [broken springs](/cities/detroit/broken-springs/), [openers](/cities/detroit/garage-door-openers/), [installation](/cities/detroit/garage-door-installation/), [maintenance](/cities/detroit/maintenance/), or [emergency service](/cities/detroit/emergency-service/). Broader Metro coverage: [Southeast Michigan](/regions/southeast/).",
+        ],
+      },
+      {
+        heading: "Climate and housing stock that stress Detroit doors",
+        paragraphs: [
+          "Older detached and alley garages often run thin single-layer doors, aging extension or torsion springs, and openers without battery backup. Cold snaps bond weather seals to uneven slabs; forcing the opener then snaps springs or strips gears. Road salt and grit from plowed corridors accelerate roller, cable, and bottom-bracket corrosion.",
+          "Attached two-car doors in newer or renovated stock still fail when seals flatten, springs are unmatched to door weight, or photo eyes sit in plow piles. If the door already will not move, try the [diagnoser](/diagnose/) or read [cold-weather garage door failures](/blog/cold-weather-garage-door-failures-michigan/) before raising force settings.",
+        ],
+      },
+      {
+        heading: "Typical Detroit repair cost ranges",
+        paragraphs: [
+          "Southeast Michigan planning bands track our [/cost/](/cost/) guides with a modest Metro adjustment. Expect diagnosis commonly in a roughly $80–$160 band before parts, rollers/sensors often in the low-to-mid hundreds, cable or track work higher, and matched torsion spring pairs frequently planning in the mid-hundreds — with after-hours premiums when the door is stuck open overnight.",
+          "Cross-check the table on this page with [repair](/cost/garage-door-repair/), [springs](/cost/broken-springs/), [openers](/cost/garage-door-openers/), and [emergency](/cost/emergency-service/) guides. Michigan Garage Pros does not set prices — get written quotes with photos of your door.",
+        ],
+      },
+    ],
     faqs: [
       {
         question: "How do I find garage door repair near me in Detroit?",
         answer:
-          "Open the Detroit city page, filter by the service you need, or enter your ZIP on Find Pros. You’ll see companies that list Detroit or nearby suburbs in their service area.",
+          "Browse the Detroit companies listed below, open [Detroit garage door repair](/cities/detroit/garage-door-repair/), or enter your ZIP on Find Pros. You’ll see listings that name Detroit or nearby suburbs in their service area — confirm your exact address before you wait on a tech.",
+      },
+      {
+        question: "Why do Detroit garage doors fail more after cold snaps?",
+        answer:
+          "Older alley and detached garages, freeze-thaw on uneven slabs, salt-worn rollers, and ice-bonded seals raise the load on springs and openers. Clear ice gently and wipe photo eyes before assuming the motor failed — then call a pro if you heard a bang or the door hangs crooked.",
+      },
+      {
+        question: "How much does garage door spring replacement cost in Detroit?",
+        answer:
+          "Use the broken-springs cost guide for planning — matched residential torsion pairs often land in the mid-hundreds before urgency, with heavy or after-hours jobs higher. Photos of the spring type help pros quote parts accurately.",
       },
       {
         question: "Do Detroit garage door companies offer emergency service?",
         answer:
-          "Many Detroit-area listings note emergency or same-day options. Check each profile for emergency hours, or start a quote and mention urgency.",
+          "Many Metro Detroit listings note emergency or same-day options. Mention ASAP timing, whether the door is stuck open, and your cross streets so dispatch can confirm windows and after-hours rates.",
       },
       {
-        question: "Is Michigan Garage Pros a garage door company?",
+        question: "Which nearby cities do Detroit garage door pros cover?",
         answer:
-          "No — we’re a Michigan directory. We help homeowners compare local pros and help companies claim and feature their listings.",
+          "Many listings also serve Dearborn, Warren, Livonia, Southfield, and Royal Oak. Use the nearby community links and each profile’s service area — do not assume a Detroit-tagged company automatically routes every suburb every evening.",
+      },
+      {
+        question: "Can I get a free garage door quote in Detroit?",
+        answer:
+          "Yes. Use Get a Free Quote with your Metro Detroit ZIP and a short description of the problem, or call a company from its profile once you shortlist by service and coverage.",
+      },
+      {
+        question: "Is Michigan Garage Pros a garage door company in Detroit?",
+        answer:
+          "No — we are a statewide directory. We help homeowners compare local companies and help pros claim or feature their listings. Featured Pros are sponsored placements.",
       },
     ],
   },
@@ -434,23 +477,70 @@ export const CITY_SEO: Record<string, CitySeoCopy> = {
     ],
   },
   kalamazoo: {
+    title: "Kalamazoo Garage Door Repair Near You | Local Pros & Quotes",
+    description:
+      "Compare Kalamazoo garage door repair near you — springs, openers, cables & cold-weather failures. Browse Portage and Southwest MI directory pros, typical costs, and free quotes.",
+    h1: "Kalamazoo Garage Door Repair & Local Pros",
     intro:
-      "Kalamazoo and Portage garages deal with Southwest Michigan lake-effect snow, freeze-thaw heave on slabs, and a housing mix of older bungalows near downtown plus larger subdivision doors toward Portage and Texas Township. Springs and cables wear faster when doors bind on uneven floors; openers fail more often after storm-related outages. Use Michigan Garage Pros to compare repair, spring, opener, and installation companies serving Kalamazoo, Portage, Oshtemo, and nearby ZIPs — then shortlist by service coverage and request quotes instead of calling every truck on a search ad.",
+      "Kalamazoo and Portage garages deal with Southwest Michigan lake-effect snow, freeze-thaw heave on slabs, and a housing mix of older bungalows near downtown plus larger subdivision doors toward Portage, Oshtemo, and Texas Township. Springs and cables wear faster when doors bind on uneven floors; openers fail more often after storm-related outages. Compare real directory companies for repair, springs, openers, and installation on Michigan Garage Pros — then shortlist by service coverage and request quotes instead of calling every truck on a search ad.",
+    localSections: [
+      {
+        heading: "Neighborhoods and nearby Southwest Michigan routes",
+        paragraphs: [
+          "Homeowners use this hub for Kalamazoo proper plus Portage, Oshtemo, Texas Township, and routes toward [Battle Creek](/cities/battle-creek/) when a profile lists those ZIPs. Confirm whether your township address is on each company’s regular Southwest Michigan loop before booking evening work.",
+          "Known job type? Open [Kalamazoo repair](/cities/kalamazoo/garage-door-repair/), [broken springs](/cities/kalamazoo/broken-springs/), [openers](/cities/kalamazoo/garage-door-openers/), [installation](/cities/kalamazoo/garage-door-installation/), [maintenance](/cities/kalamazoo/maintenance/), or [emergency service](/cities/kalamazoo/emergency-service/). Region context: [Southwest Michigan](/regions/southwest/).",
+        ],
+      },
+      {
+        heading: "Local climate and housing-stock notes",
+        paragraphs: [
+          "Lake-effect snow and freeze-thaw heave make doors bind on older slabs; forcing the opener then snaps springs or strips gears. Storm outages kill remotes and expose openers without battery backup. Salt and grit from plowed arterials accelerate roller and hinge wear on high-mileage doors.",
+          "Downtown and near-campus stock often runs thinner single-layer doors; Portage and Texas Township subdivisions more often have insulated two-cars that still need healthy seals and balanced springs. For cold-season habits, see the [winter maintenance checklist](/blog/winter-garage-door-maintenance-checklist-michigan/) and [cold-weather failures](/blog/cold-weather-garage-door-failures-michigan/).",
+        ],
+      },
+      {
+        heading: "Typical Kalamazoo repair cost ranges",
+        paragraphs: [
+          "Southwest Michigan planning bands track our [/cost/](/cost/) guides closely. Expect diagnosis commonly in a roughly $75–$145 band before parts, rollers/sensors often in the low-to-mid hundreds, cable or track work higher, and matched torsion spring pairs frequently planning in the mid-hundreds — with after-hours premiums for stuck-open doors.",
+          "Compare the live table on this page with [repair](/cost/garage-door-repair/), [springs](/cost/broken-springs/), [openers](/cost/garage-door-openers/), and [emergency](/cost/emergency-service/) guides. Get written local estimates; the directory does not set prices.",
+        ],
+      },
+    ],
     faqs: [
+      {
+        question: "How do I find garage door repair near me in Kalamazoo?",
+        answer:
+          "Browse the companies listed on this page, open [Kalamazoo garage door repair](/cities/kalamazoo/garage-door-repair/), or enter your ZIP on Find Pros. Confirm Portage, Oshtemo, or your township ZIP is in each profile’s service area.",
+      },
+      {
+        question: "What winter issues hit Kalamazoo garage doors?",
+        answer:
+          "Seals freezing to the floor, weak remote batteries, snow-blocked photo eyes, and snapped springs after cold snaps are typical Southwest Michigan calls. Clear sensors of snow before assuming the opener failed.",
+      },
       {
         question: "Are there garage door installers in Kalamazoo?",
         answer:
           "Yes. Look for New Door Installation on local listings, or start a quote specifying installation, door size, and whether you want insulation upgrades.",
       },
       {
-        question: "What winter issues hit Kalamazoo garage doors?",
+        question: "How much does garage door repair cost in Kalamazoo?",
         answer:
-          "Seals freezing to the floor, weak remote batteries, and snapped springs after cold snaps are typical Southwest Michigan calls. Clear sensors of snow before assuming the opener failed.",
+          "Planning ranges follow our Southwest Michigan /cost/ guides — diagnosis often starts in the low hundreds, hardware repairs span a few hundred dollars, and spring pairs commonly plan in the mid-hundreds before urgency. Photos help pros quote accurately.",
+      },
+      {
+        question: "Do Kalamazoo pros also serve Portage and Texas Township?",
+        answer:
+          "Many Southwest Michigan listings cover Portage, Oshtemo, and Texas Township. Always confirm your exact ZIP — evening routes may prioritize one corridor over another.",
       },
       {
         question: "How do I choose a garage door pro in Kalamazoo?",
         answer:
-          "Confirm Portage or your township ZIP is in their route, match the service tag to your problem, and compare written estimates. Claimed profiles and clear service lists are useful signals on this directory.",
+          "Confirm your township ZIP is in their route, match the service tag to your problem, and compare written estimates. Claimed profiles and clear service lists are useful signals on this directory.",
+      },
+      {
+        question: "Is Michigan Garage Pros a garage door company in Kalamazoo?",
+        answer:
+          "No — we are a statewide directory. We help homeowners compare local companies and help pros claim or feature their listings.",
       },
     ],
   },
@@ -476,29 +566,138 @@ export const CITY_SEO: Record<string, CitySeoCopy> = {
     ],
   },
   "traverse-city": {
+    title: "Traverse City Garage Door Repair Near You | Local Pros",
+    description:
+      "Compare Traverse City garage door repair near you — springs, openers & cold-weather failures. Browse Grand Traverse directory pros, typical costs, and free local quotes.",
+    h1: "Traverse City Garage Door Repair & Local Pros",
     intro:
-      "Northern Michigan garage door help for Traverse City and nearby towns — compare repair and installation pros that serve the Grand Traverse area.",
+      "Traverse City and Grand Traverse–area doors take long Up North winters, bay-effect snow, and a mix of year-round homes plus seasonal cottages that sit unused for weeks then cycle hard on arrival weekend. Springs snap after deep freezes, seals bond to slabs overnight, and openers struggle when rural driveways and salted county roads wear rollers and cables. Compare real directory companies for repair, springs, openers, and installation on Michigan Garage Pros — then confirm your ZIP and travel window before you request a free quote.",
+    localSections: [
+      {
+        heading: "Neighborhoods and nearby Grand Traverse routes",
+        paragraphs: [
+          "This hub covers Traverse City proper plus Acme, Elk Rapids, Interlochen, Kingsley, and routes toward Cadillac and Petoskey when each profile includes those ZIPs. Northern Michigan travel windows matter — confirm evening or weekend coverage before you wait on a tech outside the core city route.",
+          "Service shortcuts: [Traverse City repair](/cities/traverse-city/garage-door-repair/), [broken springs](/cities/traverse-city/broken-springs/), [openers](/cities/traverse-city/garage-door-openers/), [installation](/cities/traverse-city/garage-door-installation/), [maintenance](/cities/traverse-city/maintenance/), and [emergency](/cities/traverse-city/emergency-service/). Region hub: [Northern Michigan](/regions/north/).",
+        ],
+      },
+      {
+        heading: "Climate and housing stock Up North",
+        paragraphs: [
+          "Bay-effect snow, deep freezes, and wind-driven ice bond bottom seals to slabs and bury photo eyes. Seasonal cottages that sit cold for weeks then get heavy weekend use are hard on springs already near end-of-life. Longer rural driveways and salted county roads accelerate roller and bottom-bracket corrosion.",
+          "Stock ranges from older single-layer doors on in-town lots to heavier insulated doors on peninsula and hillside builds. Thin doors sweat and freeze; insulated doors still fail when seals flatten. If the door will not open after a cold snap, use the [diagnoser](/diagnose/) or [cold-weather garage door failures](/blog/cold-weather-garage-door-failures-michigan/) before forcing the opener.",
+        ],
+      },
+      {
+        heading: "Typical Traverse City repair cost ranges",
+        paragraphs: [
+          "Northern Michigan planning bands track our [/cost/](/cost/) guides with a modest travel-market adjustment. Expect diagnosis commonly in a roughly $80–$160 band before parts, rollers/sensors often in the low-to-mid hundreds, and matched torsion spring pairs frequently planning in the mid-hundreds — with travel time and after-hours premiums when you are outside the core Traverse City route.",
+          "Cross-check the table on this page with [repair](/cost/garage-door-repair/), [springs](/cost/broken-springs/), [openers](/cost/garage-door-openers/), and [emergency](/cost/emergency-service/) guides. Always get a written estimate; the directory does not set prices.",
+        ],
+      },
+    ],
     faqs: [
+      {
+        question: "How do I find garage door repair near me in Traverse City?",
+        answer:
+          "Browse the companies listed below, open [Traverse City garage door repair](/cities/traverse-city/garage-door-repair/), or enter your Northern Michigan ZIP on Find Pros. Confirm Acme, Interlochen, Kingsley, or peninsula coverage on each profile.",
+      },
       {
         question: "Do Traverse City pros cover surrounding towns?",
         answer:
-          "Many listings include nearby North region communities. Check each profile’s service area or use Find Pros with your ZIP.",
+          "Many listings include Acme, Elk Rapids, Interlochen, Kingsley, Cadillac, or Petoskey. Always confirm your exact ZIP and whether evening travel is realistic for Northern Michigan routes.",
+      },
+      {
+        question: "Why won’t my Traverse City garage door open in the cold?",
+        answer:
+          "Frozen weather seals, snow-blocked sensors, weak remote batteries, and worn springs are the usual causes. Clear ice gently and try the wall button; stop and call a pro if you heard a bang or the door hangs crooked.",
+      },
+      {
+        question: "How much does garage door repair cost in Traverse City?",
+        answer:
+          "Use typical planning ranges only — diagnosis often plans in the low hundreds and common hardware repairs often span a few hundred dollars before parts and travel. Northern Michigan trips outside the core city can add travel time.",
+      },
+      {
+        question: "Is same-day garage door service available in Traverse City?",
+        answer:
+          "Several listings note emergency or flexible scheduling. Mention ASAP timing and your cross streets — same-day windows depend on weather and how far you sit from the tech’s regular Grand Traverse route.",
+      },
+      {
+        question: "Can I get a free garage door quote in Traverse City?",
+        answer:
+          "Yes. Use Get a Free Quote with your ZIP, urgency, and a short note about the symptoms, or call a company from its profile after you confirm service tags and coverage.",
+      },
+      {
+        question: "Is Michigan Garage Pros a Traverse City garage door company?",
+        answer:
+          "No — we are a statewide directory that helps homeowners compare local pros and helps companies claim or feature their listings.",
       },
     ],
   },
   holland: {
+    title: "Holland Garage Door Repair Near You | Ottawa County Pros",
+    description:
+      "Compare Holland garage door repair near you — springs, openers & lakeshore winter failures. Browse Ottawa County directory pros, typical costs, and free quotes.",
+    h1: "Holland Garage Door Repair & Ottawa County Pros",
     intro:
-      "Holland and Ottawa County homeowners can compare garage door repair, spring, opener, and installation companies serving Holland, Zeeland, and nearby lakeshore communities.",
+      "Holland and Ottawa County lakeshore homes take lake-effect snow, wind-driven ice off Lake Michigan, and freeze-thaw that bonds weather seals to slabs overnight. Springs snap after hard cold snaps, salt film from plowed corridors wears rollers and cables, and openers struggle on older doors toward Zeeland, Hudsonville, and Grand Haven. Compare real directory companies for repair, springs, openers, and installation on Michigan Garage Pros — then shortlist by service area and request a free quote.",
+    localSections: [
+      {
+        heading: "Neighborhoods and nearby lakeshore routes",
+        paragraphs: [
+          "This hub covers Holland city routes plus Zeeland, Hudsonville, and travel toward Grand Haven and [Grand Rapids](/cities/grand-rapids/) when each profile includes those ZIPs. Confirm lakeshore vs inland routing on each listing — evening emergency windows vary across Ottawa County.",
+          "Known job type? Open [Holland repair](/cities/holland/garage-door-repair/), [broken springs](/cities/holland/broken-springs/), [openers](/cities/holland/garage-door-openers/), [installation](/cities/holland/garage-door-installation/), [maintenance](/cities/holland/maintenance/), or [emergency service](/cities/holland/emergency-service/). Broader West Michigan coverage: [West Michigan hub](/regions/west/).",
+        ],
+      },
+      {
+        heading: "Lakeshore climate and housing-stock notes",
+        paragraphs: [
+          "Lake-effect snow and humidity off Lake Michigan wear weather seals, cables, and rollers faster than dry inland winters. Freeze-thaw heave on older slabs makes doors bind; forcing the opener then snaps springs or strips gears. Salt film from plowed lakeshore arterials accelerates hardware corrosion on high-mileage openers.",
+          "Housing stock mixes older wood and thin steel doors on in-town lots with heavier insulated sectionals in growth corridors toward Zeeland and Hudsonville. Thin single-layer doors struggle on polar-vortex mornings; insulated doors still need healthy seals and balanced springs. Pair local repair with the [winter checklist](/blog/winter-garage-door-maintenance-checklist-michigan/) when the door still moves.",
+        ],
+      },
+      {
+        heading: "Typical Holland repair cost ranges",
+        paragraphs: [
+          "West Michigan planning bands track our [/cost/](/cost/) guides at the statewide baseline. Expect diagnosis commonly in a roughly $75–$150 band before parts, rollers/sensors often in the low-to-mid hundreds, cable or track work higher, and matched torsion spring pairs frequently planning in the mid-hundreds — higher for heavy doors or after-hours visits.",
+          "Cross-check the table on this page with [repair](/cost/garage-door-repair/), [springs](/cost/broken-springs/), [openers](/cost/garage-door-openers/), and [emergency](/cost/emergency-service/) guides. Request written quotes; we do not sell repairs.",
+        ],
+      },
+    ],
     faqs: [
       {
         question: "Who repairs garage doors in Holland, MI?",
         answer:
-          "Browse the Holland listings below or open the garage door repair Holland page to see companies that list repair service for this area.",
+          "Browse the Holland listings below or open [Holland garage door repair](/cities/holland/garage-door-repair/) to see companies that list repair service for this area. Confirm your ZIP on each profile before you wait on a tech.",
+      },
+      {
+        question: "How do I find garage door spring replacement near me in Holland?",
+        answer:
+          "Open the Holland broken springs service page, filter Find Pros for spring help with a Holland-area ZIP, or start a quote noting you heard a bang or the door will not lift. Never wind a torsion spring yourself.",
       },
       {
         question: "Do Holland pros also serve Zeeland and Hudsonville?",
         answer:
-          "Many West Michigan companies include nearby towns in their service area. Check each profile, or search Find Pros with your ZIP.",
+          "Many West Michigan companies include Zeeland, Hudsonville, and Grand Haven in their service area. Check each profile, or search Find Pros with your ZIP.",
+      },
+      {
+        question: "Why do Holland garage doors fail more in winter?",
+        answer:
+          "Lake-effect cold, ice-bonded seals, salt-worn rollers, and freeze-thaw slab heave raise the load on springs and openers. Clear ice gently and wipe photo eyes before assuming the motor failed.",
+      },
+      {
+        question: "How much does garage door repair cost in Holland?",
+        answer:
+          "Planning ranges follow our West Michigan /cost/ guides — diagnosis often starts in the low hundreds, hardware repairs span a few hundred dollars, and spring pairs commonly plan in the mid-hundreds before urgency. Photos speed accurate quotes.",
+      },
+      {
+        question: "Can I get a free garage door quote in Holland?",
+        answer:
+          "Yes. Use Get a Free Quote with your Ottawa County ZIP and a short description of the problem, or call a company from its profile once you shortlist by service and coverage.",
+      },
+      {
+        question: "Is Michigan Garage Pros a garage door company in Holland?",
+        answer:
+          "No — we are a statewide directory. We help homeowners compare local companies and help pros claim or feature their listings.",
       },
     ],
   },
@@ -874,6 +1073,213 @@ export const CITY_SERVICE_SEO: Record<string, CityServiceSeoCopy> = {
         question: "Is Michigan Garage Pros a Traverse City garage door company?",
         answer:
           "No — we are a statewide directory that helps homeowners compare local pros and helps companies claim or feature their listings.",
+      },
+    ],
+  },
+  "holland/garage-door-repair": {
+    title:
+      "Garage Door Repair in Holland, MI | Local Pros & Typical Costs",
+    description:
+      "Compare Holland garage door repair near you for springs, openers, and lakeshore winter failures. Typical cost ranges, Ottawa County notes, and free quotes from local directory pros.",
+    h1: "Garage Door Repair in Holland, MI",
+    intro:
+      "Looking for garage door repair in Holland? This page lists {{proCount}} directory companies that tag repair for Holland and nearby Ottawa County routes — Zeeland, Hudsonville, Grand Haven, and Grand Rapids–area ZIPs when each profile includes them. Lake-effect snow off Lake Michigan, freeze-thaw on older slabs, and salt film from lakeshore arterials drive most spring, roller, and opener calls. Michigan Garage Pros is a directory — compare listings, then call or request a free quote.",
+    localSections: [
+      {
+        heading: "Common failure causes in Ottawa County weather and housing stock",
+        paragraphs: [
+          "Lake-effect snow and humidity off Lake Michigan wear weather seals, cables, and rollers faster than dry inland winters. Freeze-thaw heave on older slabs makes doors bind overnight; forcing the opener then snaps springs or strips gears. Salt film from plowed lakeshore corridors accelerates hardware corrosion on high-mileage openers.",
+          "Housing stock here mixes older wood and thin steel doors on in-town lots with heavier insulated sectionals toward Zeeland and Hudsonville. Thin single-layer doors struggle on polar-vortex mornings; insulated doors still need healthy seals and balanced springs. If the door already will not move, try the [interactive diagnoser](/diagnose/) or read [cold-weather garage door failures](/blog/cold-weather-garage-door-failures-michigan/) before you raise force settings.",
+        ],
+      },
+      {
+        heading: "Permits and code notes for Holland-area repairs",
+        paragraphs: [
+          "Like-for-like residential repairs — springs, rollers, cables, seals, or an opener swap on an existing circuit — usually do not require a building permit in Holland or most Ottawa County townships, but rules can differ when the opening is reframed, a new electrical circuit is added, or the door size changes. Confirm with the City of Holland or your township building department before install day if the scope goes beyond hardware repair.",
+          "Safety reverse and photo-eye alignment still matter after any opener work. Ask the company to demonstrate closing force and sensor function before they leave, and keep the written invoice that lists parts and labor separately.",
+        ],
+      },
+      {
+        heading: "How to shortlist Holland repair companies on this directory",
+        paragraphs: [
+          "Open a profile to confirm your ZIP is in-route, match the service tag to the job (repair vs springs vs openers), and prefer clear written estimates. Featured Pros are sponsored placements; organic cards stay relevance-based. When you already know the failure mode, also check [Holland broken springs](/cities/holland/broken-springs/), [openers](/cities/holland/garage-door-openers/), or [emergency service](/cities/holland/emergency-service/).",
+          "Broader West Michigan coverage: [West Michigan hub](/regions/west/) and the [Holland city hub](/cities/holland/). Statewide company browsing: [Michigan garage door companies](/companies/).",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "Who does garage door repair in Holland?",
+        answer:
+          "This page lists directory companies that serve Holland and tag garage door repair (or a closely related service). Open a profile to confirm your ZIP, or browse the Holland city hub for all local listings.",
+      },
+      {
+        question: "How much does garage door repair cost in Holland?",
+        answer:
+          "Use typical planning ranges only — diagnosis often plans in the low hundreds, hardware repairs often span a few hundred dollars, and matched torsion spring pairs commonly plan in the mid-hundreds before urgency. Photos and a clear description help pros quote accurately. Michigan Garage Pros does not set prices.",
+      },
+      {
+        question: "Why do Holland garage doors fail more in winter?",
+        answer:
+          "Lake-effect cold, ice-bonded seals, salt-worn rollers, and freeze-thaw slab heave raise the load on springs and openers. Clear ice gently and wipe photo eyes before assuming the motor failed — then call a pro if you heard a bang or the door is crooked.",
+      },
+      {
+        question: "Do I need a permit for garage door repair in Holland?",
+        answer:
+          "Routine like-for-like repairs usually do not, but new openings, structural changes, or new opener circuits may. Confirm with the City of Holland or your township when the job goes beyond hardware repair.",
+      },
+      {
+        question: "Can I get same-day garage door repair in Holland?",
+        answer:
+          "Several West Michigan listings note emergency or flexible scheduling. Mention ASAP timing, whether the door is stuck open, and your cross streets so dispatch can confirm same-day windows and after-hours rates.",
+      },
+      {
+        question: "How do I get a free repair quote in Holland?",
+        answer:
+          "Open a company profile to call them, or use Get a Free Quote with your Ottawa County ZIP and a short description of the problem. Photos of the door and opener help pros arrive prepared.",
+      },
+      {
+        question: "Is Michigan Garage Pros a Holland garage door company?",
+        answer:
+          "No — we are a statewide directory. We help homeowners compare local companies and help pros claim or feature their listings. Featured Pros are sponsored placements.",
+      },
+    ],
+  },
+  "kalamazoo/garage-door-repair": {
+    title:
+      "Garage Door Repair in Kalamazoo, MI | Local Pros & Typical Costs",
+    description:
+      "Compare Kalamazoo garage door repair near you for springs, openers, and freeze-thaw failures. Typical cost ranges, Portage-area notes, and free quotes from local directory pros.",
+    h1: "Garage Door Repair in Kalamazoo, MI",
+    intro:
+      "Looking for garage door repair in Kalamazoo? This page lists {{proCount}} directory companies that tag repair for Kalamazoo and nearby Southwest Michigan routes — Portage, Oshtemo, Texas Township, and Battle Creek–area ZIPs when each profile includes them. Lake-effect snow, freeze-thaw heave on slabs, and storm outages drive most spring, roller, and opener calls. Michigan Garage Pros is a directory — compare listings, then call or request a free quote.",
+    localSections: [
+      {
+        heading: "Common failure causes in Southwest Michigan weather and housing stock",
+        paragraphs: [
+          "Lake-effect snow and freeze-thaw heave make doors bind on older slabs; forcing the opener then snaps springs or strips gears. Storm outages kill remotes and expose openers without battery backup. Salt and grit from plowed arterials accelerate roller and hinge wear on high-mileage doors toward Portage and Texas Township.",
+          "Downtown and near-campus stock often runs thinner single-layer doors; subdivision two-cars still fail when seals flatten or springs are unmatched to door weight. If the door already will not move, try the [interactive diagnoser](/diagnose/) or read [cold-weather garage door failures](/blog/cold-weather-garage-door-failures-michigan/) before you raise force settings.",
+        ],
+      },
+      {
+        heading: "Permits and code notes for Kalamazoo-area repairs",
+        paragraphs: [
+          "Like-for-like residential repairs — springs, rollers, cables, seals, or an opener swap on an existing receptacle — typically do not need a building permit in Kalamazoo or most nearby townships. New door openings, structural framing changes, or new dedicated opener circuits can trigger permit or inspection requirements. Confirm with the City of Kalamazoo or your township building department when the scope is more than hardware repair.",
+          "After opener work, ask the technician to demonstrate safety reverse and photo-eye alignment. Keep a written invoice that separates parts, labor, and any travel fee for your address.",
+        ],
+      },
+      {
+        heading: "How to shortlist Kalamazoo repair companies on this directory",
+        paragraphs: [
+          "Confirm your ZIP — especially Portage, Oshtemo, or Texas Township — and match the tag to the job: repair, [broken springs](/cities/kalamazoo/broken-springs/), [openers](/cities/kalamazoo/garage-door-openers/), or [emergency service](/cities/kalamazoo/emergency-service/). Prefer clear written estimates and claimed profiles when you can.",
+          "City-wide browsing: [Kalamazoo hub](/cities/kalamazoo/). Region context: [Southwest Michigan](/regions/southwest/). Statewide directory: [Michigan garage door companies](/companies/).",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "Who does garage door repair in Kalamazoo?",
+        answer:
+          "This page lists directory companies that serve Kalamazoo and tag garage door repair. Open a profile to confirm your ZIP, or browse the Kalamazoo city hub for all local listings.",
+      },
+      {
+        question: "How much does garage door repair cost in Kalamazoo?",
+        answer:
+          "Use typical planning ranges only — diagnosis often plans in the low hundreds, hardware repairs often span a few hundred dollars, and matched torsion spring pairs commonly plan in the mid-hundreds before urgency. Photos help pros quote accurately. Michigan Garage Pros does not set prices.",
+      },
+      {
+        question: "What winter issues hit Kalamazoo garage doors?",
+        answer:
+          "Seals freezing to the floor, weak remote batteries, snow-blocked photo eyes, and snapped springs after cold snaps are typical Southwest Michigan calls. Clear sensors of snow before assuming the opener failed.",
+      },
+      {
+        question: "Do I need a permit for garage door repair in Kalamazoo?",
+        answer:
+          "Routine like-for-like repairs usually do not. New openings, framing changes, or new electrical circuits may. Confirm with the City of Kalamazoo or your township when the job is more than hardware service.",
+      },
+      {
+        question: "Do Kalamazoo repair pros also serve Portage?",
+        answer:
+          "Many Southwest Michigan listings cover Portage, Oshtemo, and Texas Township. Always confirm your exact ZIP on the profile before you wait on a tech outside their normal route.",
+      },
+      {
+        question: "How do I get a free repair quote in Kalamazoo?",
+        answer:
+          "Call a company from its profile, or use Get a Free Quote with your Southwest Michigan ZIP and a short note about the symptoms. Photos of the opener and door help pros arrive prepared.",
+      },
+      {
+        question: "Is Michigan Garage Pros a Kalamazoo garage door company?",
+        answer:
+          "No — we are a statewide directory that helps homeowners compare local pros and helps companies claim or feature their listings.",
+      },
+    ],
+  },
+  "detroit/garage-door-repair": {
+    title:
+      "Garage Door Repair in Detroit, MI | Local Pros & Typical Costs",
+    description:
+      "Compare Detroit garage door repair near you for springs, openers, cables & emergency calls. Typical cost ranges, Metro climate notes, and free quotes from directory pros.",
+    h1: "Garage Door Repair in Detroit, MI",
+    intro:
+      "Looking for garage door repair in Detroit? This page lists {{proCount}} directory companies that tag repair for Detroit and nearby Metro routes — Dearborn, Warren, Livonia, Southfield, and Royal Oak when each profile includes those ZIPs. Older alley and detached garages, sharp cold snaps, road salt, and freeze-thaw heave on uneven slabs drive most spring, cable, and opener calls. Michigan Garage Pros is a directory — compare listings, then call or request a free quote.",
+    localSections: [
+      {
+        heading: "Common failure causes in Metro Detroit weather and housing stock",
+        paragraphs: [
+          "Older detached and alley garages often run thin single-layer doors, aging springs, and openers without battery backup. Cold snaps bond weather seals to uneven slabs; forcing the opener then snaps springs or strips gears. Road salt and grit from plowed corridors accelerate roller, cable, and bottom-bracket corrosion across city and inner-ring routes.",
+          "Attached two-car doors in renovated or suburban-adjacent stock still fail when seals flatten, springs are unmatched to door weight, or photo eyes sit in plow piles. If the door already will not move, try the [interactive diagnoser](/diagnose/) or read [cold-weather garage door failures](/blog/cold-weather-garage-door-failures-michigan/) before you raise force settings.",
+        ],
+      },
+      {
+        heading: "Permits and code notes for Detroit-area repairs",
+        paragraphs: [
+          "Like-for-like residential repairs — springs, rollers, cables, seals, or an opener swap on an existing circuit — usually do not require a building permit in Detroit or most nearby suburbs, but rules can differ when the opening is reframed, a new electrical circuit is added, or the door size changes. Confirm with the City of Detroit or your suburb’s building department before install day if the scope goes beyond hardware repair.",
+          "Safety reverse and photo-eye alignment still matter after any opener work. Ask the company to demonstrate closing force and sensor function before they leave, and keep the written invoice that lists parts and labor separately.",
+        ],
+      },
+      {
+        heading: "How to shortlist Detroit repair companies on this directory",
+        paragraphs: [
+          "Open a profile to confirm your ZIP is in-route — especially alley and side-drive addresses — match the service tag to the job, and prefer clear written estimates. Featured Pros are sponsored placements; organic cards stay relevance-based. When you already know the failure mode, also check [Detroit broken springs](/cities/detroit/broken-springs/), [openers](/cities/detroit/garage-door-openers/), or [emergency service](/cities/detroit/emergency-service/).",
+          "Broader Metro coverage: [Southeast Michigan](/regions/southeast/) and the [Detroit city hub](/cities/detroit/). Statewide company browsing: [Michigan garage door companies](/companies/).",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "Who does garage door repair in Detroit?",
+        answer:
+          "This page lists directory companies that serve Detroit and tag garage door repair (or a closely related service). Open a profile to confirm your ZIP, or browse the Detroit city hub for all local listings.",
+      },
+      {
+        question: "How much does garage door repair cost in Detroit?",
+        answer:
+          "Use typical planning ranges only — diagnosis often plans in the low hundreds, hardware repairs often span a few hundred dollars, and matched torsion spring pairs commonly plan in the mid-hundreds before urgency. Photos and a clear description help pros quote accurately. Michigan Garage Pros does not set prices.",
+      },
+      {
+        question: "Why do Detroit garage doors fail more after cold snaps?",
+        answer:
+          "Older alley and detached garages, freeze-thaw on uneven slabs, salt-worn rollers, and ice-bonded seals raise the load on springs and openers. Clear ice gently and wipe photo eyes before assuming the motor failed — then call a pro if you heard a bang or the door is crooked.",
+      },
+      {
+        question: "Do I need a permit for garage door repair in Detroit?",
+        answer:
+          "Routine like-for-like repairs usually do not, but new openings, structural changes, or new opener circuits may. Confirm with the City of Detroit or your suburb’s building department when the job goes beyond hardware repair.",
+      },
+      {
+        question: "Can I get same-day garage door repair in Detroit?",
+        answer:
+          "Many Metro Detroit listings note emergency or flexible scheduling. Mention ASAP timing, whether the door is stuck open, and your cross streets so dispatch can confirm same-day windows and after-hours rates.",
+      },
+      {
+        question: "How do I get a free repair quote in Detroit?",
+        answer:
+          "Open a company profile to call them, or use Get a Free Quote with your Metro Detroit ZIP and a short description of the problem. Photos of the door and opener help pros arrive prepared.",
+      },
+      {
+        question: "Is Michigan Garage Pros a Detroit garage door company?",
+        answer:
+          "No — we are a statewide directory. We help homeowners compare local companies and help pros claim or feature their listings. Featured Pros are sponsored placements.",
       },
     ],
   },
