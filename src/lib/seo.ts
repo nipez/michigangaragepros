@@ -148,6 +148,25 @@ export function faqPageJsonLd(
   };
 }
 
+/** HowTo JSON-LD — only when steps match visible page content. */
+export function howToJsonLd(input: {
+  name: string;
+  description: string;
+  steps: Array<{ name: string; text: string }>;
+}) {
+  return {
+    "@type": "HowTo",
+    name: input.name,
+    description: plainTextFromLinkedMarkdown(input.description),
+    step: input.steps.map((step, i) => ({
+      "@type": "HowToStep",
+      position: i + 1,
+      name: step.name,
+      text: plainTextFromLinkedMarkdown(step.text),
+    })),
+  };
+}
+
 export function itemListJsonLd(input: {
   name: string;
   items: { name: string; path: string }[];

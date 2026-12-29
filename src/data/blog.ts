@@ -311,7 +311,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         paragraphs: [
           "A door that refuses to move is one of the most common calls Michigan homeowners make. The cause might be as simple as a misaligned sensor — or as serious as a broken spring. Work through safe checks first so you do not damage the opener or the door.",
-          "If you already heard a loud bang, see a crooked door, or notice frayed cables, skip DIY troubleshooting and call a local repair company. Prefer a guided path? Use the [interactive diagnoser](/diagnose/) for a short symptom check and a pre-filled quote request.",
+          "If you already heard a loud bang, see a crooked door, or notice frayed cables, skip DIY troubleshooting and call a local repair company. Prefer a guided path? Use the [interactive diagnoser](/diagnose/) for a short symptom check and a pre-filled quote request. If the opener lights are blinking a pattern, try the [opener error-code lookup](/opener-error-codes/).",
         ],
       },
       {
@@ -531,7 +531,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: "Get it fixed properly",
         paragraphs: [
-          "If the door still reverses after sensor cleaning and visual checks, browse [opener repair](/garage-door-openers/) near you — including [Grand Rapids openers](/cities/grand-rapids/garage-door-openers/) — or [request a quote](/get-a-quote/). Mention whether the reverse happens every time or only at certain times of day.",
+          "If the door still reverses after sensor cleaning and visual checks, browse [opener repair](/garage-door-openers/) near you — including [Grand Rapids openers](/cities/grand-rapids/garage-door-openers/) — or [request a quote](/get-a-quote/). Mention whether the reverse happens every time or only at certain times of day. When the motor unit flashes a diagnostic pattern, match it on the [opener error-code lookup](/opener-error-codes/).",
         ],
       },
     ],
@@ -928,7 +928,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         paragraphs: [
           "Ice storms and summer thunderstorms knock out power across Michigan often enough that a dead opener is a security and convenience problem — especially when the only car is stuck inside. Battery backup on a modern opener lets you open or close the door a limited number of times without grid power.",
-          "If you are already troubleshooting a door that will not move in the cold, pair this guide with [winter open failures](/blog/garage-door-wont-open-winter-michigan/) and [opener repair listings](/garage-door-openers/). Backup power helps only when the door itself is balanced and safe to move.",
+          "If you are already troubleshooting a door that will not move in the cold, pair this guide with [winter open failures](/blog/garage-door-wont-open-winter-michigan/) and [opener repair listings](/garage-door-openers/). Backup power helps only when the door itself is balanced and safe to move. Blinking status lights on the opener head? Check the [opener error-code lookup](/opener-error-codes/).",
           "Metro Detroit, Grand Rapids, and lakeshore communities see outage clusters during ice storms; rural northern routes can stay dark longer. Planning backup before the forecast is easier than learning the release cord by phone flashlight.",
         ],
       },
@@ -1388,7 +1388,7 @@ export const BLOG_POSTS: BlogPost[] = [
         paragraphs: [
           "Choosing a garage door opener in Michigan is less about horsepower stickers and more about how you live with the door: bedrooms over the garage, polar-vortex mornings, low-headroom ceilings, heavy insulated panels, and ice-storm outages. Chain, belt, screw, and wall-mount (jackshaft) drives all lift a balanced door — they differ in noise, ceiling clearance, cold-weather quirks, and price.",
           "This statewide buyer guide helps you match drive type to your house before you request quotes. For a West Michigan install walk-through and local cost framing, pair it with [garage door opener installation in Grand Rapids](/blog/garage-door-opener-installation-grand-rapids/). Michigan Garage Pros is a directory: we help you compare [opener](/garage-door-openers/) companies; we do not sell or install openers ourselves.",
-          "If the door already will not move in the cold, troubleshoot safely first with [garage door won't open in a Michigan winter](/blog/garage-door-wont-open-winter-michigan/) — a new motor will not fix a broken spring or a seal frozen to the slab.",
+          "If the door already will not move in the cold, troubleshoot safely first with [garage door won't open in a Michigan winter](/blog/garage-door-wont-open-winter-michigan/) — a new motor will not fix a broken spring or a seal frozen to the slab. For blinking diagnostic lights on an existing opener, use the [opener error-code lookup](/opener-error-codes/).",
         ],
       },
       {

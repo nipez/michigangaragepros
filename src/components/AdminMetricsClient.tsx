@@ -904,6 +904,38 @@ export function AdminMetricsClient({
             )}
 
             <h3 className="mb-2 text-[15px] font-extrabold text-navy">
+              Opener error codes (/opener-error-codes/)
+            </h3>
+            {funnels.current.errorCodes ? (
+              <div className="mb-6 grid gap-3 sm:grid-cols-3">
+                <StatCard
+                  label="Views"
+                  value={funnels.current.errorCodes.totals.views}
+                  hint={formatFunnelDelta(
+                    funnels.current.errorCodes.totals.views,
+                    funnels.previous.errorCodes?.views,
+                  )}
+                />
+                <StatCard
+                  label="Code lookups"
+                  value={funnels.current.errorCodes.totals.lookups}
+                  hint={pct(funnels.current.errorCodes.viewToLookupRate)}
+                  hintSuffix="of views"
+                />
+                <StatCard
+                  label="Quote CTAs"
+                  value={funnels.current.errorCodes.totals.ctas}
+                  hint={pct(funnels.current.errorCodes.lookupToCtaRate)}
+                  hintSuffix="of lookups"
+                />
+              </div>
+            ) : (
+              <p className="mb-6 text-sm text-muted">
+                Error-codes funnel table not available — apply migration 0050.
+              </p>
+            )}
+
+            <h3 className="mb-2 text-[15px] font-extrabold text-navy">
               ZIP finder (/pros/?q=)
             </h3>
             {funnels.current.zipSearch ? (
@@ -1358,6 +1390,8 @@ function sourceLabel(source: string): string {
       return "Door diagnoser";
     case "estimator":
       return "Cost estimator";
+    case "error-codes":
+      return "Opener error codes";
     case "compare":
       return "Compare pros";
     case "reminder":

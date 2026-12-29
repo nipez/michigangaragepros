@@ -7,6 +7,7 @@ import type { ClaimFunnelReport } from "@/lib/claim-funnel";
 import type { CompareFunnelReport } from "@/lib/compare-funnel";
 import type { DiagnoseFunnelReport } from "@/lib/diagnose-funnel";
 import type { EstimateFunnelReport } from "@/lib/estimate-funnel";
+import type { ErrorCodesFunnelReport } from "@/lib/error-codes-funnel";
 import type { QuoteFunnelReport } from "@/lib/quote-funnel";
 import type { ZipSearchFunnelReport } from "@/lib/zip-search-funnel";
 
@@ -14,6 +15,7 @@ type FunnelPayload = QuoteFunnelReport & {
   claimFunnel?: ClaimFunnelReport | null;
   diagnoseFunnel?: DiagnoseFunnelReport | null;
   estimateFunnel?: EstimateFunnelReport | null;
+  errorCodesFunnel?: ErrorCodesFunnelReport | null;
   zipSearchFunnel?: ZipSearchFunnelReport | null;
   badgeStats?: BadgeStatsReport | null;
   compareFunnel?: CompareFunnelReport | null;
@@ -46,6 +48,8 @@ function sourceLabel(source: string): string {
       return "Door diagnoser";
     case "estimator":
       return "Cost estimator";
+    case "error-codes":
+      return "Opener error codes";
     case "compare":
       return "Compare pros";
     default:
@@ -185,6 +189,7 @@ export function AdminFunnelClient({
   const claim = report?.claimFunnel;
   const diagnose = report?.diagnoseFunnel;
   const estimate = report?.estimateFunnel;
+  const errorCodes = report?.errorCodesFunnel;
   const zipSearch = report?.zipSearchFunnel;
   const badge = report?.badgeStats;
   const compare = report?.compareFunnel;
@@ -201,7 +206,7 @@ export function AdminFunnelClient({
           </h1>
           <p className="mt-2 m-0 text-sm text-muted">
             Privacy-light first-party counters · quote + claim + diagnoser +
-            estimator + ZIP finder + compare + review badge
+            estimator + error codes + ZIP finder + compare + review badge
             {report
               ? ` · ${report.startDay} → ${report.endDay} (${report.windowDays}d)`
               : ""}
@@ -353,6 +358,29 @@ export function AdminFunnelClient({
           ) : (
             <p className="mb-8 text-sm text-muted">
               Estimator funnel table not available yet — apply migration 0046.
+            </p>
+          )}
+
+          <h2 className="mb-3 text-lg font-extrabold text-navy">
+            Opener error codes (/opener-error-codes/)
+          </h2>
+          {errorCodes ? (
+            <div className="mb-8 grid gap-3 sm:grid-cols-3">
+              <StatCard label="Views" value={errorCodes.totals.views} />
+              <StatCard
+                label="Code lookups"
+                value={errorCodes.totals.lookups}
+                hint={pct(errorCodes.viewToLookupRate)}
+              />
+              <StatCard
+                label="Quote CTAs"
+                value={errorCodes.totals.ctas}
+                hint={pct(errorCodes.lookupToCtaRate)}
+              />
+            </div>
+          ) : (
+            <p className="mb-8 text-sm text-muted">
+              Error-codes funnel table not available yet — apply migration 0050.
             </p>
           )}
 
@@ -577,7 +605,9 @@ export function AdminFunnelClient({
             <code className="text-[12px]">claim_funnel_daily</code>; diagnoser
             from <code className="text-[12px]">diagnose_funnel_daily</code>;
             estimator from{" "}
-            <code className="text-[12px]">estimate_funnel_daily</code>; ZIP
+            <code className="text-[12px]">estimate_funnel_daily</code>; opener
+            error codes from{" "}
+            <code className="text-[12px]">error_codes_funnel_daily</code>; ZIP
             finder from{" "}
             <code className="text-[12px]">zip_search_funnel_daily</code> (quote
             submits also appear under source <code className="text-[12px]">zip</code>

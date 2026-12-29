@@ -57,6 +57,10 @@ async function main() {
   push("get-a-quote", "0.6");
   push("diagnose", "0.75");
   push("garage-door-cost-estimator", "0.75");
+  push("opener-error-codes", "0.75");
+  push("opener-error-codes/liftmaster", "0.7");
+  push("opener-error-codes/genie", "0.7");
+  push("opener-error-codes/linear", "0.7");
   for (const s of SERVICES) push(s.slug, "0.8");
   push("cost", "0.75");
   for (const slug of COST_GUIDE_SLUGS) push(`cost/${slug}`, "0.75");
