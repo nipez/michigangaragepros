@@ -53,6 +53,9 @@ const learn3 = getOpenerErrorCode(lm, "learn_led", "blinks-3");
 assert.ok(learn3);
 assert.match(learn3.meaning, /door control/i);
 
+const STUCK_DOOR_SAFETY =
+  /stuck, crooked, partly open|do not operate or release|call a trained technician/i;
+
 const sp15 = lookupOpenerErrorCode({
   brandSlug: "liftmaster",
   generationId: "security_plus_2",
@@ -61,6 +64,29 @@ const sp15 = lookupOpenerErrorCode({
 assert.ok(sp15);
 assert.match(sp15.code.meaning, /RPM/i);
 assert.equal(sp15.code.severity, "pro");
+assert.match(sp15.code.diyChecks[0], STUCK_DOOR_SAFETY);
+assert.match(sp15.code.diyChecks.join(" "), /safe distance/i);
+assert.match(sp15.code.diyChecks.join(" "), /broken spring|frayed cable|off its track/i);
+assert.doesNotMatch(
+  sp15.code.diyChecks.join(" "),
+  /try to lift it by hand after releasing the trolley|lift it by hand after releasing/i,
+);
+
+const sp44 = lookupOpenerErrorCode({
+  brandSlug: "liftmaster",
+  generationId: "security_plus_2",
+  codeId: "4-4",
+});
+assert.ok(sp44);
+assert.match(sp44.code.meaning, /RPM lost while opening/i);
+assert.equal(sp44.code.severity, "pro");
+assert.match(sp44.code.diyChecks[0], STUCK_DOOR_SAFETY);
+assert.match(sp44.code.diyChecks.join(" "), /safe distance/i);
+assert.match(sp44.code.diyChecks.join(" "), /broken spring|frayed cable|off its track/i);
+assert.doesNotMatch(
+  sp44.code.diyChecks.join(" "),
+  /hard to lift by hand after release|lift by hand after release/i,
+);
 
 const href = buildOpenerErrorCodeQuoteHref(sp15, {
   city: "detroit",
@@ -79,6 +105,16 @@ const genie = lookupOpenerErrorCode({
 });
 assert.ok(genie);
 assert.match(genie.code.meaning, /Safe-T-Beam/i);
+assert.match(genie.code.diyChecks[0], STUCK_DOOR_SAFETY);
+assert.match(genie.code.diyChecks.join(" "), /sensor lights|Safe-T-Beam/i);
+assert.doesNotMatch(
+  genie.code.diyChecks.join(" "),
+  /can be closed by holding the wall console until fully closed/i,
+);
+assert.match(
+  genie.code.diyChecks.join(" "),
+  /do not hold the wall button to force the door closed/i,
+);
 
 const linear = lookupOpenerErrorCode({
   brandSlug: "linear",

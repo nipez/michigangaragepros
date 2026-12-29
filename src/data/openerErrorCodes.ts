@@ -57,6 +57,10 @@ const SPRING_PRO =
 const BOARD_PRO =
   "Logic-board or internal motor repairs are parts-level work. Request a quote from a local opener pro rather than guessing at boards online.";
 
+/** Lead-in for codes that can indicate a stuck/damaged door — visual checks only after this. */
+const STUCK_DOOR_SAFETY =
+  "If the door is stuck, crooked, partly open, or may have spring or cable damage, keep clear — do not operate or release it, and call a trained technician.";
+
 /**
  * LiftMaster / Chamberlain / Craftsman family.
  * Security+ 2.0/3.0 UP/DOWN codes: Chamberlain Group support article.
@@ -133,9 +137,9 @@ const LIFTMASTER: OpenerBrand = {
           likelyCause:
             "Mechanical stoppage (binding door, broken spring, lock engaged), trolley/rail issue, or an internal motor/travel-module problem — not automatically a failed motor.",
           diyChecks: [
-            "Listen: hum/click with no movement vs a few inches of travel.",
-            "Look for a broken spring, engaged manual lock, or obvious obstruction — do not force the door.",
-            "If the door feels extremely heavy when you try to lift it by hand after releasing the trolley, stop immediately.",
+            STUCK_DOOR_SAFETY,
+            "From a safe distance: listen for a hum/click with no movement vs a few inches of travel.",
+            "From a safe distance: look for a broken spring gap, a loose or frayed cable, a door off its track, or an engaged manual lock — do not force the door.",
           ],
           callPro: SPRING_PRO,
           severity: "pro",
@@ -239,8 +243,8 @@ const LIFTMASTER: OpenerBrand = {
           likelyCause:
             "Interference with door travel, binding hardware, or a balance/spring problem.",
           diyChecks: [
-            "Clear the path and inspect tracks/rollers from the floor.",
-            "If a spring looks broken or the door is hard to lift by hand after release, stop.",
+            STUCK_DOOR_SAFETY,
+            "From a safe distance: look for binding tracks or rollers, a broken spring gap, a loose or frayed cable, or a door off its track — do not pull the emergency release or lift the door by hand.",
           ],
           callPro: SPRING_PRO,
           severity: "pro",
@@ -471,8 +475,8 @@ const GENIE: OpenerBrand = {
           meaning: "Safe-T-Beam malfunction.",
           likelyCause: "Photo-eye system not installed/aligned/operational.",
           diyChecks: [
-            "Clear the doorway; align Safe-T-Beam lenses; confirm both sensor LEDs behave per Genie’s Safe-T-Beam chart.",
-            "Genie notes the door can be closed by holding the wall console until fully closed if Safe-T-Beam problems exist — stay clear of the door path.",
+            STUCK_DOOR_SAFETY,
+            "From a safe distance: clear people and pets from the doorway, then check whether Safe-T-Beam sensor lights are on and look for obvious lens misalignment — do not hold the wall button to force the door closed past the sensors.",
           ],
           callPro:
             "If sensors will not align or stay lit, schedule opener / sensor service.",
