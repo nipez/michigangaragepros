@@ -16,7 +16,10 @@ type GrowthEvent =
   | "diagnose_cta"
   | "estimate_started"
   | "estimate_completed"
-  | "estimate_cta";
+  | "estimate_cta"
+  | "error_codes_viewed"
+  | "error_codes_lookup"
+  | "error_codes_cta";
 
 /** GA4 Measurement ID — env override, production fallback is G-ZCS84QFFJP. */
 export const GA_MEASUREMENT_ID =

@@ -68,6 +68,12 @@ export function QuoteFlow({
             <strong className="text-navy">{initialIssue}</strong>
           </div>
         ) : null}
+        {initialIssue && sourcePage === "error-codes" ? (
+          <div className="mb-4 rounded-[12px] border border-border bg-white px-4 py-3 text-sm text-muted">
+            Opener code from blink-light lookup:{" "}
+            <strong className="text-navy">{initialIssue}</strong>
+          </div>
+        ) : null}
         <div className="rounded-[18px] border border-border bg-white p-[clamp(28px,4vw,40px)] shadow-[0_16px_44px_rgba(16,42,67,0.07)]">
           <LeadForm
             variant="page"

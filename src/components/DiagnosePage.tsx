@@ -112,8 +112,15 @@ export function DiagnosePage() {
           >
             cold-weather garage door failures in Michigan
           </Link>{" "}
-          for springs that snap, openers that struggle, and frozen seals — or
-          try the{" "}
+          for springs that snap, openers that struggle, and frozen seals. If the
+          opener lights are blinking a pattern, use the{" "}
+          <Link
+            href="/opener-error-codes/"
+            className="font-bold text-michigan-blue"
+          >
+            opener error-code lookup
+          </Link>
+          , or try the{" "}
           <Link
             href="/garage-door-cost-estimator/"
             className="font-bold text-michigan-blue"

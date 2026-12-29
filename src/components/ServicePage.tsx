@@ -99,7 +99,19 @@ export function ServicePage({ service }: { service: Service }) {
               >
                 interactive diagnoser
               </Link>{" "}
-              for a matched quote request.
+              for a matched quote request
+              {service.slug === "garage-door-openers" ? (
+                <>
+                  , or look up{" "}
+                  <Link
+                    href="/opener-error-codes/"
+                    className="font-bold text-michigan-blue hover:underline"
+                  >
+                    opener blink / error codes
+                  </Link>
+                </>
+              ) : null}
+              .
             </p>
           </div>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3">
