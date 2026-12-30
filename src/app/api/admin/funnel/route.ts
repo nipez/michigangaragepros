@@ -6,6 +6,7 @@ import { loadCompareFunnelReport } from "@/lib/compare-funnel";
 import { loadDiagnoseFunnelReport } from "@/lib/diagnose-funnel";
 import { loadEstimateFunnelReport } from "@/lib/estimate-funnel";
 import { loadErrorCodesFunnelReport } from "@/lib/error-codes-funnel";
+import { loadRepairReplaceFunnelReport } from "@/lib/repair-replace-funnel";
 import { getDb, getEnv } from "@/lib/db";
 import { loadQuoteFunnelReport } from "@/lib/quote-funnel";
 import { loadZipSearchFunnelReport } from "@/lib/zip-search-funnel";
@@ -33,6 +34,7 @@ export async function GET(request: Request) {
       diagnoseFunnel,
       estimateFunnel,
       errorCodesFunnel,
+      repairReplaceFunnel,
       zipSearchFunnel,
       badgeStats,
       compareFunnel,
@@ -54,6 +56,10 @@ export async function GET(request: Request) {
           console.error("admin error-codes funnel load failed", err);
           return null;
         }),
+        loadRepairReplaceFunnelReport(db, windowDays).catch((err) => {
+          console.error("admin repair-replace funnel load failed", err);
+          return null;
+        }),
         loadZipSearchFunnelReport(db, windowDays).catch((err) => {
           console.error("admin zip search funnel load failed", err);
           return null;
@@ -73,6 +79,7 @@ export async function GET(request: Request) {
       diagnoseFunnel,
       estimateFunnel,
       errorCodesFunnel,
+      repairReplaceFunnel,
       zipSearchFunnel,
       badgeStats,
       compareFunnel,

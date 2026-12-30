@@ -127,7 +127,14 @@ export function DiagnosePage() {
           >
             cost estimator
           </Link>{" "}
-          for a typical planning range before you request quotes.
+          for a typical planning range, or the{" "}
+          <Link
+            href="/repair-or-replace/"
+            className="font-bold text-michigan-blue"
+          >
+            repair-or-replace helper
+          </Link>{" "}
+          if you are deciding whether to keep the door.
         </div>
         <h2 className="mb-6 text-[clamp(26px,2.8vw,34px)] font-extrabold tracking-[-0.7px] text-navy">
           Diagnoser FAQ

@@ -42,6 +42,12 @@ import {
   type ErrorCodesFunnelTotals,
 } from "@/lib/error-codes-funnel";
 import {
+  loadRepairReplaceFunnelReport,
+  summarizeRepairReplaceFunnelRows,
+  type RepairReplaceFunnelReport,
+  type RepairReplaceFunnelTotals,
+} from "@/lib/repair-replace-funnel";
+import {
   loadZipSearchFunnelReport,
   summarizeZipSearchFunnelRows,
   type ZipSearchFunnelReport,
@@ -189,6 +195,7 @@ export type FunnelPeriodTotals = {
   diagnose: DiagnoseFunnelTotals | null;
   estimate: EstimateFunnelTotals | null;
   errorCodes: ErrorCodesFunnelTotals | null;
+  repairReplace: RepairReplaceFunnelTotals | null;
   zipSearch: ZipSearchFunnelTotals | null;
   compare: CompareFunnelTotals | null;
   badge: { impressions: number; clicks: number } | null;
@@ -209,6 +216,7 @@ export type AdminMetricsReport = {
       diagnose: DiagnoseFunnelReport | null;
       estimate: EstimateFunnelReport | null;
       errorCodes: ErrorCodesFunnelReport | null;
+      repairReplace: RepairReplaceFunnelReport | null;
       zipSearch: ZipSearchFunnelReport | null;
       compare: CompareFunnelReport | null;
       badge: BadgeStatsReport | null;
@@ -301,6 +309,8 @@ export function sourcePageLabel(source: string): string {
       return "Cost estimator";
     case "error-codes":
       return "Opener error codes";
+    case "repair-replace":
+      return "Repair or replace";
     case "compare":
       return "Compare pros";
     case "reminder":
@@ -968,6 +978,26 @@ async function loadErrorCodesTotalsForRange(
   }
 }
 
+async function loadRepairReplaceTotalsForRange(
+  db: D1Database,
+  startDay: string,
+  endDay: string,
+): Promise<RepairReplaceFunnelTotals | null> {
+  try {
+    const { results } = await db
+      .prepare(
+        `SELECT starts, completes, ctas
+         FROM repair_replace_funnel_daily
+         WHERE day >= ? AND day <= ?`,
+      )
+      .bind(startDay, endDay)
+      .all<{ starts: number; completes: number; ctas: number }>();
+    return summarizeRepairReplaceFunnelRows(results ?? []);
+  } catch {
+    return null;
+  }
+}
+
 async function loadZipSearchTotalsForRange(
   db: D1Database,
   startDay: string,
@@ -1053,6 +1083,7 @@ export async function loadAdminMetricsReport(
     diagnose,
     estimate,
     errorCodes,
+    repairReplace,
     zipSearch,
     compare,
     badge,
@@ -1096,6 +1127,10 @@ export async function loadAdminMetricsReport(
       }),
       loadErrorCodesFunnelReport(db, days).catch((err) => {
         console.error("admin metrics error-codes funnel failed", err);
+        return null;
+      }),
+      loadRepairReplaceFunnelReport(db, days).catch((err) => {
+        console.error("admin metrics repair-replace funnel failed", err);
         return null;
       }),
       loadZipSearchFunnelReport(db, days).catch((err) => {
@@ -1166,6 +1201,11 @@ export async function loadAdminMetricsReport(
           bounds.previousStartDay,
           bounds.previousEndDay,
         ),
+        loadRepairReplaceTotalsForRange(
+          db,
+          bounds.previousStartDay,
+          bounds.previousEndDay,
+        ),
         loadZipSearchTotalsForRange(
           db,
           bounds.previousStartDay,
@@ -1195,6 +1235,7 @@ export async function loadAdminMetricsReport(
     prevDiagnose,
     prevEstimate,
     prevErrorCodes,
+    prevRepairReplace,
     prevZipSearch,
     prevCompare,
     prevBadge,
@@ -1218,6 +1259,7 @@ export async function loadAdminMetricsReport(
   if (!diagnose) unavailable.push("diagnose_funnel_daily");
   if (!estimate) unavailable.push("estimate_funnel_daily");
   if (!errorCodes) unavailable.push("error_codes_funnel_daily");
+  if (!repairReplace) unavailable.push("repair_replace_funnel_daily");
   if (!zipSearch) unavailable.push("zip_search_funnel_daily");
   if (!compare) unavailable.push("compare_funnel_daily");
   if (!badge) unavailable.push("badge_stats_daily");
@@ -1242,6 +1284,7 @@ export async function loadAdminMetricsReport(
         diagnose,
         estimate,
         errorCodes,
+        repairReplace,
         zipSearch,
         compare,
         badge,
@@ -1253,6 +1296,7 @@ export async function loadAdminMetricsReport(
         diagnose: prevDiagnose,
         estimate: prevEstimate,
         errorCodes: prevErrorCodes,
+        repairReplace: prevRepairReplace,
         zipSearch: prevZipSearch,
         compare: prevCompare,
         badge: prevBadge,

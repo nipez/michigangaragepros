@@ -98,6 +98,7 @@ pushSitemap("/for-companies/");
 pushSitemap("/get-a-quote/");
 pushSitemap("/diagnose/");
 pushSitemap("/garage-door-cost-estimator/");
+pushSitemap("/repair-or-replace/");
 pushSitemap("/opener-error-codes/");
 pushSitemap("/opener-error-codes/liftmaster/");
 pushSitemap("/opener-error-codes/genie/");
@@ -187,6 +188,7 @@ const internalLinks = new Set([
   "/get-a-quote/",
   "/diagnose/",
   "/garage-door-cost-estimator/",
+  "/repair-or-replace/",
   "/opener-error-codes/",
   "/opener-error-codes/liftmaster/",
   "/opener-error-codes/genie/",
