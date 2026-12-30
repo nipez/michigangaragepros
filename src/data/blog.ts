@@ -749,7 +749,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         paragraphs: [
           "Michigan homeowners hit this fork often: a dented panel after a parking scrape, a door that still works but barely seals against January wind, or a spring-and-opener invoice that approaches the cost of a new insulated door. Repair is usually right for isolated failures. Replacement wins when the door itself is at end-of-life.",
-          "This guide helps you sort the decision before you [request quotes](/get-a-quote/) from local [repair](/garage-door-repair/) and [installation](/garage-door-installation/) companies — and before you approve a stack of short-term fixes on a door that will not last another winter.",
+          "This guide helps you sort the decision before you [request quotes](/get-a-quote/) from local [repair](/garage-door-repair/) and [installation](/garage-door-installation/) companies — and before you approve a stack of short-term fixes on a door that will not last another winter. Prefer a short interactive path? Use the [repair-or-replace helper](/repair-or-replace/).",
         ],
       },
       {

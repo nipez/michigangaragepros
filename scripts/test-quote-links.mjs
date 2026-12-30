@@ -79,6 +79,9 @@ assert.equal(normalizeQuoteSourcePage("ESTIMATOR"), "estimator");
 assert.equal(isQuoteSourcePage("error-codes"), true);
 assert.equal(normalizeQuoteSourcePage("error-codes"), "error-codes");
 assert.equal(normalizeQuoteSourcePage("ERROR-CODES"), "error-codes");
+assert.equal(isQuoteSourcePage("repair-replace"), true);
+assert.equal(normalizeQuoteSourcePage("repair-replace"), "repair-replace");
+assert.equal(normalizeQuoteSourcePage("REPAIR-REPLACE"), "repair-replace");
 assert.equal(isQuoteSourcePage("compare"), true);
 assert.equal(normalizeQuoteSourcePage("compare"), "compare");
 assert.equal(normalizeQuoteSourcePage("COMPARE"), "compare");
@@ -120,6 +123,15 @@ assert.match(diagnoseHref, /service=Broken\+Spring/);
 assert.match(diagnoseHref, /timing=Today/);
 assert.match(diagnoseHref, /issue=Spring\+snapped/);
 assert.match(diagnoseHref, /city=grand-rapids/);
+
+const repairReplaceHref = buildQuoteHref({
+  service: "New Door Installation",
+  issue: "Repair-or-replace helper: lean replace · panels",
+  timing: "This week",
+  source: "repair-replace",
+});
+assert.match(repairReplaceHref, /src=repair-replace/);
+assert.match(repairReplaceHref, /service=New\+Door\+Installation/);
 
 const zipWins = buildQuoteHref({
   city: "detroit",

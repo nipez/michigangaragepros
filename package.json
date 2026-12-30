@@ -33,6 +33,8 @@
     "test:diagnose-funnel": "npx tsx scripts/test-diagnose-funnel.mjs",
     "test:estimate": "npx tsx scripts/test-estimate.mjs",
     "test:estimate-funnel": "npx tsx scripts/test-estimate-funnel.mjs",
+    "test:repair-replace": "npx tsx scripts/test-repair-replace.mjs",
+    "test:repair-replace-funnel": "npx tsx scripts/test-repair-replace-funnel.mjs",
     "test:opener-error-codes": "npx tsx scripts/test-opener-error-codes.mjs",
     "test:error-codes-funnel": "npx tsx scripts/test-error-codes-funnel.mjs",
     "test:location-search": "npx tsx scripts/test-location-search.mjs",

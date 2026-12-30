@@ -904,6 +904,38 @@ export function AdminMetricsClient({
             )}
 
             <h3 className="mb-2 text-[15px] font-extrabold text-navy">
+              Repair or replace (/repair-or-replace/)
+            </h3>
+            {funnels.current.repairReplace ? (
+              <div className="mb-6 grid gap-3 sm:grid-cols-3">
+                <StatCard
+                  label="Starts"
+                  value={funnels.current.repairReplace.totals.starts}
+                  hint={formatFunnelDelta(
+                    funnels.current.repairReplace.totals.starts,
+                    funnels.previous.repairReplace?.starts,
+                  )}
+                />
+                <StatCard
+                  label="Completed"
+                  value={funnels.current.repairReplace.totals.completes}
+                  hint={pct(funnels.current.repairReplace.startToCompleteRate)}
+                  hintSuffix="of starts"
+                />
+                <StatCard
+                  label="Quote CTAs"
+                  value={funnels.current.repairReplace.totals.ctas}
+                  hint={pct(funnels.current.repairReplace.completeToCtaRate)}
+                  hintSuffix="of completes"
+                />
+              </div>
+            ) : (
+              <p className="mb-6 text-sm text-muted">
+                Repair-or-replace funnel table not available.
+              </p>
+            )}
+
+            <h3 className="mb-2 text-[15px] font-extrabold text-navy">
               Opener error codes (/opener-error-codes/)
             </h3>
             {funnels.current.errorCodes ? (
@@ -1392,6 +1424,8 @@ function sourceLabel(source: string): string {
       return "Cost estimator";
     case "error-codes":
       return "Opener error codes";
+    case "repair-replace":
+      return "Repair or replace";
     case "compare":
       return "Compare pros";
     case "reminder":

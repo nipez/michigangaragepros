@@ -57,6 +57,7 @@ async function main() {
   push("get-a-quote", "0.6");
   push("diagnose", "0.75");
   push("garage-door-cost-estimator", "0.75");
+  push("repair-or-replace", "0.75");
   push("opener-error-codes", "0.75");
   push("opener-error-codes/liftmaster", "0.7");
   push("opener-error-codes/genie", "0.7");

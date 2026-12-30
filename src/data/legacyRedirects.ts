@@ -69,6 +69,7 @@ export const RESERVED_TOP_LEVEL_SEGMENTS: ReadonlySet<string> = new Set([
   "pros",
   "region",
   "regions",
+  "repair-or-replace",
   "search",
   "terms",
 ]);
