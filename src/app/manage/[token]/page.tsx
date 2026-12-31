@@ -76,6 +76,7 @@ import {
   listCompanyOffers,
 } from "@/lib/company-offers";
 import { utcDay } from "@/lib/listing-stats";
+import { getAutoReviewRequestOptOut } from "@/lib/auto-review-request";
 import { getWeeklyDigestOptOut } from "@/lib/weekly-digest";
 
 export const dynamic = "force-dynamic";
@@ -125,6 +126,7 @@ type LoadedManage = {
   trust: CompanyTrust;
   notifyEmail: string | null;
   weeklyDigestOptOut: boolean;
+  autoReviewRequestOptOut: boolean;
   leadPreferences: CompanyLeadPreferences;
   availableToday: CompanyAvailableToday;
   businessHours: CompanyBusinessHours;
@@ -314,6 +316,18 @@ async function loadManagePage(token: string): Promise<LoadedManage | null> {
     weeklyDigestOptOut = false;
   }
 
+  let autoReviewRequestOptOut = false;
+  try {
+    autoReviewRequestOptOut = await getAutoReviewRequestOptOut(
+      db,
+      company.slug,
+    );
+  } catch (err) {
+    // Auto-review prefs are additive (migration 0052) — never block the form.
+    console.error("manage auto-review preference load failed", err);
+    autoReviewRequestOptOut = false;
+  }
+
   let leadPreferences: CompanyLeadPreferences = {
     ...EMPTY_LEAD_PREFERENCES,
   };
@@ -423,6 +437,7 @@ async function loadManagePage(token: string): Promise<LoadedManage | null> {
     trust,
     notifyEmail,
     weeklyDigestOptOut,
+    autoReviewRequestOptOut,
     leadPreferences,
     availableToday,
     businessHours,
@@ -469,6 +484,7 @@ export default async function ManageListingPage({ params }: PageProps) {
       initialTrust={loaded.trust}
       initialNotifyEmail={loaded.notifyEmail}
       initialWeeklyDigestOptOut={loaded.weeklyDigestOptOut}
+      initialAutoReviewRequestOptOut={loaded.autoReviewRequestOptOut}
       initialLeadPreferences={loaded.leadPreferences}
       initialAvailableToday={loaded.availableToday}
       initialBusinessHours={loaded.businessHours}

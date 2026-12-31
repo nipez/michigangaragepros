@@ -88,16 +88,22 @@ export function canRequestReviewForLead(lead: {
   return { ok: true };
 }
 
-/** Append lead routing id for attribution on submit (still company-bound by token). */
+/** Append lead routing id (and optional src) for attribution on submit. */
 export function reviewRequestUrlForLead(
   reviewToken: string,
   routingId: number,
+  options?: { src?: string | null },
 ): string {
   const base = reviewRequestUrl(reviewToken);
+  const params = new URLSearchParams();
   const id = Number(routingId);
-  if (!Number.isInteger(id) || id <= 0) return base;
+  if (Number.isInteger(id) && id > 0) params.set("lead", String(id));
+  const src = options?.src?.trim();
+  if (src) params.set("src", src);
+  const qs = params.toString();
+  if (!qs) return base;
   const join = base.includes("?") ? "&" : "?";
-  return `${base}${join}lead=${id}`;
+  return `${base}${join}${qs}`;
 }
 
 export function formatReviewRequestedLabel(iso: string | null | undefined): string {
@@ -140,7 +146,14 @@ function mapLeadRow(
   city: string | null,
   photos: CompanyLead["photos"] = [],
   extras?: Partial<
-    Pick<CompanyLead, "quoteResponse" | "messageThread" | "canMessage" | "responseLocked">
+    Pick<
+      CompanyLead,
+      | "quoteResponse"
+      | "messageThread"
+      | "canMessage"
+      | "responseLocked"
+      | "autoReviewRequest"
+    >
   >,
 ): CompanyLead {
   const statusRaw = (row.company_status ?? "new").trim().toLowerCase();
@@ -166,6 +179,7 @@ function mapLeadRow(
     createdAt: row.created_at,
     emailed: Boolean(row.emailed),
     reviewRequestedAt: row.review_requested_at,
+    autoReviewRequest: extras?.autoReviewRequest ?? null,
     photos,
     quoteResponse: extras?.quoteResponse ?? null,
     responseLocked: extras?.responseLocked ?? false,
@@ -263,6 +277,8 @@ export type SendLeadReviewRequestDeps = {
   sendEmail: (to: string, reviewUrl: string) => Promise<boolean>;
   /** Optional city label resolver (tests can stub). */
   cityForZip?: (zip: string) => string | null;
+  /** Optional review URL src attribution (e.g. auto-review). */
+  reviewUrlSrc?: string | null;
 };
 
 /**
@@ -312,7 +328,9 @@ export async function sendLeadReviewRequest(
     messageThread,
     canMessage: true,
   });
-  const reviewUrl = reviewRequestUrlForLead(reviewToken, lead.routingId);
+  const reviewUrl = reviewRequestUrlForLead(reviewToken, lead.routingId, {
+    src: deps.reviewUrlSrc,
+  });
 
   if (lead.reviewRequestedAt) {
     return {

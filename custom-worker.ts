@@ -4,13 +4,18 @@
  * OpenNext's generated `.open-next/worker.js` only exports `fetch`. Cron
  * triggers need a `scheduled` handler alongside it, so this wrapper re-uses
  * the generated fetch handler and runs scheduled jobs (weekly digest +
- * unanswered lead fallback + homeowner check-in + seasonal reminders).
+ * unanswered lead fallback + homeowner check-in + seasonal reminders +
+ * automatic post-won review requests).
  *
  * @see https://opennext.js.org/cloudflare/howtos/custom-worker
  */
 
 // @ts-expect-error `.open-next/worker.js` is generated at build time
 import { default as handler } from "./.open-next/worker.js";
+import {
+  AUTO_REVIEW_REQUEST_CRON,
+  runAutoReviewRequests,
+} from "./src/lib/auto-review-request";
 import {
   HOMEOWNER_CHECKIN_CRON,
   runHomeownerCheckins,
@@ -62,12 +67,14 @@ export default {
 
           // Hourly trigger shared by unanswered-fallback + homeowner check-in
           // + seasonal maintenance reminders + lead photo retention cleanup
-          // (180-day window) + responsiveness summary cache refresh.
+          // (180-day window) + responsiveness summary cache refresh
+          // + automatic post-won review requests.
           if (
             cron === UNANSWERED_LEAD_FALLBACK_CRON ||
             cron === HOMEOWNER_CHECKIN_CRON ||
             cron === MAINTENANCE_REMINDER_CRON ||
-            cron === LEAD_PHOTO_CLEANUP_CRON
+            cron === LEAD_PHOTO_CLEANUP_CRON ||
+            cron === AUTO_REVIEW_REQUEST_CRON
           ) {
             await runUnansweredLeadFallback(env);
             await runHomeownerCheckins(env);
@@ -82,6 +89,18 @@ export default {
               }
             } catch (reminderErr) {
               console.error("maintenance reminders failed", reminderErr);
+            }
+            try {
+              const autoReviewResult = await runAutoReviewRequests(env);
+              if (
+                autoReviewResult.sent > 0 ||
+                autoReviewResult.errors > 0 ||
+                autoReviewResult.scanned > 0
+              ) {
+                console.log("auto review requests", autoReviewResult);
+              }
+            } catch (autoReviewErr) {
+              console.error("auto review requests failed", autoReviewErr);
             }
             if (env.MEDIA) {
               try {

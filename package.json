@@ -45,6 +45,7 @@
     "test:company-claim-search": "npx tsx scripts/test-company-claim-search.mjs",
     "test:notify-lead-urgency": "npx tsx scripts/test-notify-lead-urgency.mjs",
     "test:lead-review-request": "npx tsx scripts/test-lead-review-request.mjs",
+    "test:auto-review-request": "npx tsx scripts/test-auto-review-request.mjs",
     "test:review-replies": "npx tsx scripts/test-review-replies.mjs",
     "test:manage-recover": "npx tsx scripts/test-manage-recover.mjs",
     "test:request-recover": "npx tsx scripts/test-request-recover.mjs",
