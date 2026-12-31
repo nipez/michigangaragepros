@@ -23,6 +23,7 @@ import {
   type EstimateKind,
   type LeadQuoteResponse,
 } from "@/lib/lead-quote-responses";
+import { formatAutoReviewStatusLabel } from "@/lib/auto-review-request";
 import { formatReviewRequestedLabel } from "@/lib/lead-review-request";
 
 type Props = {
@@ -456,6 +457,17 @@ export function CompanyLeadInbox({
                         : ""}
                       . You can still copy the link below if you want to
                       follow up.
+                    </p>
+                  ) : lead.autoReviewRequest?.status === "scheduled" ? (
+                    <p className="mt-1 mb-2 text-[12.5px] leading-[1.5] text-muted">
+                      {formatAutoReviewStatusLabel(lead.autoReviewRequest)}.
+                      We&apos;ll email the homeowner automatically, or you can
+                      ask now.
+                    </p>
+                  ) : lead.autoReviewRequest?.status === "sent" ? (
+                    <p className="mt-1 mb-2 text-[12.5px] leading-[1.5] text-muted">
+                      {formatAutoReviewStatusLabel(lead.autoReviewRequest)}
+                      {lead.email ? ` · emailed to ${lead.email}` : ""}.
                     </p>
                   ) : (
                     <p className="mt-1 mb-2 text-[12.5px] leading-[1.5] text-muted">

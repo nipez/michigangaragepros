@@ -104,6 +104,10 @@ import {
   loadReminderMetrics,
   type ReminderMetrics,
 } from "@/lib/maintenance-reminders";
+import {
+  loadAutoReviewMetrics,
+  type AutoReviewMetrics,
+} from "@/lib/auto-review-request";
 
 export const METRICS_WINDOW_OPTIONS = [7, 30, 90] as const;
 export type MetricsWindowDays = (typeof METRICS_WINDOW_OPTIONS)[number];
@@ -235,6 +239,8 @@ export type AdminMetricsReport = {
   completeness: CompletenessDistribution | null;
   /** Seasonal maintenance reminder subscribers (migration 0045). */
   reminders: ReminderMetrics | null;
+  /** Automatic post-won review requests (migration 0052). */
+  autoReview: AutoReviewMetrics | null;
   /** Metrics that could not be computed from current schema/data. */
   unavailable: string[];
 };
@@ -1093,6 +1099,7 @@ export async function loadAdminMetricsReport(
     businessHours,
     completeness,
     reminders,
+    autoReview,
     previous,
   ] = await Promise.all([
       loadLeadMetrics(
@@ -1173,6 +1180,10 @@ export async function loadAdminMetricsReport(
       }),
       loadReminderMetrics(db, bounds.startDay, bounds.endDay).catch((err) => {
         console.error("admin metrics reminders failed", err);
+        return null;
+      }),
+      loadAutoReviewMetrics(db, bounds.startDay, bounds.endDay).catch((err) => {
+        console.error("admin metrics auto-review failed", err);
         return null;
       }),
       Promise.all([
@@ -1269,6 +1280,7 @@ export async function loadAdminMetricsReport(
   if (!businessHours) unavailable.push("business_hours");
   if (!completeness) unavailable.push("listing_completeness");
   if (!reminders) unavailable.push("maintenance_reminders");
+  if (!autoReview) unavailable.push("auto_review_requests");
 
   return {
     windowDays: days,
@@ -1309,6 +1321,7 @@ export async function loadAdminMetricsReport(
     businessHours,
     completeness,
     reminders,
+    autoReview,
     unavailable,
   };
 }

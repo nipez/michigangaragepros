@@ -61,6 +61,13 @@ export type CompanyLead = {
   emailed: boolean;
   /** When the owner emailed a review request for this routing; null if never. */
   reviewRequestedAt: string | null;
+  /** Automatic post-won review request (migration 0052); null if none. */
+  autoReviewRequest: {
+    status: "scheduled" | "sent" | "skipped" | "cancelled";
+    scheduledFor: string | null;
+    sentAt: string | null;
+    skipReason: string | null;
+  } | null;
   /** Private lead photos (URLs use access_token; manage UI adds ?manage=). */
   photos: LeadPhotoView[];
   /** Structured quote/decline response, if any. */
@@ -192,12 +199,42 @@ function normalizeStatus(raw: string | null | undefined): CompanyLeadStatus {
   return isCompanyLeadStatus(v) ? v : "new";
 }
 
+function mapAutoReview(
+  row:
+    | {
+        status: string | null;
+        scheduled_for: string | null;
+        sent_at: string | null;
+        skip_reason: string | null;
+      }
+    | null
+    | undefined,
+): CompanyLead["autoReviewRequest"] {
+  if (!row?.status) return null;
+  const status = row.status.trim().toLowerCase();
+  if (
+    status !== "scheduled" &&
+    status !== "sent" &&
+    status !== "skipped" &&
+    status !== "cancelled"
+  ) {
+    return null;
+  }
+  return {
+    status,
+    scheduledFor: row.scheduled_for,
+    sentAt: row.sent_at,
+    skipReason: row.skip_reason,
+  };
+}
+
 function mapRow(
   row: LeadRoutingRow,
   photos: LeadPhotoView[] = [],
   quoteResponse: LeadQuoteResponse | null = null,
   messageThread: LeadMessageThread | null = null,
   companySlug: string,
+  autoReviewRequest: CompanyLead["autoReviewRequest"] = null,
 ): CompanyLead {
   const canMessage = canCompanyMessageLead({
     leadStatus: row.lead_status,
@@ -225,6 +262,7 @@ function mapRow(
     createdAt: row.created_at,
     emailed: Boolean(row.emailed),
     reviewRequestedAt: row.review_requested_at,
+    autoReviewRequest,
     photos,
     quoteResponse,
     responseLocked: isLeadLockedForResponses({
@@ -237,6 +275,41 @@ function mapRow(
       : null,
     canMessage,
   };
+}
+
+async function loadAutoReviewByRoutingIds(
+  db: D1Database,
+  routingIds: number[],
+): Promise<Map<number, CompanyLead["autoReviewRequest"]>> {
+  const map = new Map<number, CompanyLead["autoReviewRequest"]>();
+  const ids = [
+    ...new Set(routingIds.filter((id) => Number.isInteger(id) && id > 0)),
+  ];
+  if (ids.length === 0) return map;
+  try {
+    const placeholders = ids.map(() => "?").join(",");
+    const { results } = await db
+      .prepare(
+        `SELECT lead_routing_id, status, scheduled_for, sent_at, skip_reason
+         FROM auto_review_requests
+         WHERE lead_routing_id IN (${placeholders})`,
+      )
+      .bind(...ids)
+      .all<{
+        lead_routing_id: number;
+        status: string;
+        scheduled_for: string | null;
+        sent_at: string | null;
+        skip_reason: string | null;
+      }>();
+    for (const row of results ?? []) {
+      map.set(row.lead_routing_id, mapAutoReview(row));
+    }
+  } catch (err) {
+    // Migration 0052 may not be applied yet.
+    console.error("loadAutoReviewByRoutingIds failed", err);
+  }
+  return map;
 }
 
 const LEAD_SELECT_SQL = `SELECT lr.id AS routing_id,
@@ -353,6 +426,11 @@ export async function listCompanyLeads(
     console.error("listCompanyLeads message threads failed", err);
   }
 
+  const autoReviewByRouting = await loadAutoReviewByRoutingIds(
+    db,
+    rows.map((r) => r.routing_id),
+  );
+
   return rows.map((row) =>
     mapRow(
       row,
@@ -360,6 +438,7 @@ export async function listCompanyLeads(
       responsesByRouting.get(row.routing_id) ?? null,
       threadsByRouting.get(row.routing_id) ?? null,
       slug,
+      autoReviewByRouting.get(row.routing_id) ?? null,
     ),
   );
 }
@@ -367,6 +446,9 @@ export async function listCompanyLeads(
 /**
  * Update company_status for a routing row owned by companySlug.
  * Returns null when the row is missing or belongs to another company.
+ * Callers that mark won should schedule an auto review request
+ * (see scheduleAutoReviewRequest) — kept out of this module to avoid
+ * circular imports with lead-review-request.
  */
 export async function updateCompanyLeadStatus(
   db: D1Database,
@@ -431,5 +513,13 @@ export async function updateCompanyLeadStatus(
   } catch {
     /* ignore */
   }
-  return mapRow(row, photos, quoteResponse, messageThread, slug);
+  const autoReviewByRouting = await loadAutoReviewByRoutingIds(db, [routingId]);
+  return mapRow(
+    row,
+    photos,
+    quoteResponse,
+    messageThread,
+    slug,
+    autoReviewByRouting.get(routingId) ?? null,
+  );
 }

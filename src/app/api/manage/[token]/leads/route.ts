@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import {
+  cancelScheduledAutoReviewRequest,
+  scheduleAutoReviewRequest,
+} from "@/lib/auto-review-request";
+import {
   listCompanyLeads,
   parseCompanyLeadStatusPatch,
   summarizeCompanyLeads,
@@ -78,9 +82,32 @@ export async function PATCH(request: Request, context: RouteContext) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 
+    // Auto review request: schedule on won, cancel if they leave won.
+    try {
+      if (parsed.status === "won") {
+        await scheduleAutoReviewRequest(db, {
+          routingId: updated.routingId,
+          leadId: updated.leadId,
+          companySlug: company.slug,
+        });
+      } else {
+        await cancelScheduledAutoReviewRequest(db, updated.routingId);
+      }
+    } catch (err) {
+      // Soft-fail — status update already succeeded; migration may be pending.
+      console.error("manage leads auto-review schedule failed", err);
+    }
+
+    // Re-load so the response includes the fresh autoReviewRequest state.
+    const leads = await listCompanyLeads(db, company.slug, {
+      markViewed: false,
+    });
+    const lead =
+      leads.find((row) => row.routingId === updated.routingId) ?? updated;
+
     return NextResponse.json({
       ok: true,
-      lead: updated,
+      lead,
     });
   } catch (err) {
     console.error("manage leads PATCH failed", err);

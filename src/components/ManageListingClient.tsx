@@ -82,6 +82,7 @@ type Props = {
   initialTrust: CompanyTrust;
   initialNotifyEmail: string | null;
   initialWeeklyDigestOptOut: boolean;
+  initialAutoReviewRequestOptOut?: boolean;
   initialLeadPreferences: CompanyLeadPreferences;
   initialAvailableToday: CompanyAvailableToday;
   initialBusinessHours: CompanyBusinessHours;
@@ -115,6 +116,7 @@ export function ManageListingClient({
   initialTrust,
   initialNotifyEmail,
   initialWeeklyDigestOptOut,
+  initialAutoReviewRequestOptOut = false,
   initialLeadPreferences,
   initialAvailableToday,
   initialBusinessHours,
@@ -165,6 +167,12 @@ export function ManageListingClient({
   const [digestBusy, setDigestBusy] = useState(false);
   const [digestNote, setDigestNote] = useState("");
   const [digestError, setDigestError] = useState("");
+  const [autoReviewOptOut, setAutoReviewOptOut] = useState(
+    Boolean(initialAutoReviewRequestOptOut),
+  );
+  const [autoReviewBusy, setAutoReviewBusy] = useState(false);
+  const [autoReviewNote, setAutoReviewNote] = useState("");
+  const [autoReviewError, setAutoReviewError] = useState("");
   const [leadPaused, setLeadPaused] = useState(
     Boolean(initialLeadPreferences?.paused),
   );
@@ -495,6 +503,43 @@ export function ManageListingClient({
       );
     } finally {
       setDigestBusy(false);
+    }
+  };
+
+  const saveAutoReviewPreference = async (nextOptOut: boolean) => {
+    setAutoReviewBusy(true);
+    setAutoReviewError("");
+    setAutoReviewNote("");
+    try {
+      const res = await fetch(`/api/manage/${token}/auto-review/`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ optedOut: nextOptOut }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        error?: string;
+        message?: string;
+        optedOut?: boolean;
+      } | null;
+      if (!res.ok) {
+        setAutoReviewError(
+          data?.error || "Unable to save automatic review preference",
+        );
+        return;
+      }
+      if (typeof data?.optedOut === "boolean") {
+        setAutoReviewOptOut(data.optedOut);
+      } else {
+        setAutoReviewOptOut(nextOptOut);
+      }
+      setAutoReviewNote(
+        data?.message ||
+          (nextOptOut
+            ? "Automatic review requests turned off."
+            : "Automatic review requests turned on."),
+      );
+    } finally {
+      setAutoReviewBusy(false);
     }
   };
 
@@ -1287,6 +1332,32 @@ export function ManageListingClient({
               Share this link with customers so they can leave a review on your
               public profile. Reviews are moderated before they appear.
             </p>
+            <label className="mb-3 flex cursor-pointer items-start gap-2.5 text-[13.5px] text-navy">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={!autoReviewOptOut}
+                disabled={autoReviewBusy}
+                onChange={(e) => {
+                  void saveAutoReviewPreference(!e.target.checked);
+                }}
+              />
+              <span>
+                Automatically email a review request ~3 days after I mark a
+                lead as won
+                {autoReviewBusy ? " (saving…)" : ""}
+              </span>
+            </label>
+            {autoReviewNote ? (
+              <p className="mb-3 text-[12.5px] font-semibold text-success">
+                {autoReviewNote}
+              </p>
+            ) : null}
+            {autoReviewError ? (
+              <p className="mb-3 text-[12.5px] font-semibold text-[#B42318]">
+                {autoReviewError}
+              </p>
+            ) : null}
             {reviewUrl ? (
               <p className="mb-3 break-all text-[13px] font-semibold text-navy">
                 {reviewUrl}

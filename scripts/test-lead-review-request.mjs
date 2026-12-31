@@ -152,11 +152,16 @@ assert.equal(
 // --- Review URL attribution ---
 const url = reviewRequestUrlForLead("a".repeat(64), 99);
 assert.match(url, /\/review\/a{64}\//);
-assert.match(url, /[?&]lead=99$/);
+assert.match(url, /[?&]lead=99/);
 assert.equal(
   reviewRequestUrlForLead("b".repeat(64), 0).includes("lead="),
   false,
 );
+const withSrc = reviewRequestUrlForLead("c".repeat(64), 12, {
+  src: "auto-review",
+});
+assert.match(withSrc, /[?&]lead=12/);
+assert.match(withSrc, /[?&]src=auto-review/);
 
 // --- Label formatting ---
 assert.equal(formatReviewRequestedLabel(null), "");

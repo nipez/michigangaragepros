@@ -1291,6 +1291,52 @@ export function AdminMetricsClient({
 
           <section className="mb-8">
             <h2 className="mb-3 text-lg font-extrabold text-navy">
+              Automatic review requests
+            </h2>
+            <p className="mb-3 text-[13px] text-muted">
+              Post-won review emails scheduled ~3 days after a pro marks a lead
+              won. Review links use <code>src=auto-review</code>; resulting
+              reviews join on attributed lead routings.
+            </p>
+            {report.autoReview ? (
+              <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                <StatCard
+                  label="Scheduled"
+                  value={report.autoReview.scheduled}
+                  hint={`created in last ${report.windowDays}d`}
+                />
+                <StatCard
+                  label="Sent"
+                  value={report.autoReview.sent}
+                  hint={`in last ${report.windowDays}d`}
+                />
+                <StatCard
+                  label="Skipped"
+                  value={report.autoReview.skipped}
+                  hint={`in last ${report.windowDays}d`}
+                />
+                <StatCard
+                  label="Cancelled"
+                  value={report.autoReview.cancelled}
+                  hint={`in last ${report.windowDays}d`}
+                />
+                <StatCard
+                  label="Reviews resulting"
+                  value={report.autoReview.reviewsResulting}
+                  hint={`src=auto-review · ${report.windowDays}d`}
+                />
+              </div>
+            ) : (
+              <p className="mb-2 text-sm text-muted">
+                {report.unavailable.includes("auto_review_requests")
+                  ? "Auto review table not available (apply migration 0052)."
+                  : "No automatic review data yet."}
+              </p>
+            )}
+          </section>
+
+          <section className="mb-8">
+            <h2 className="mb-3 text-lg font-extrabold text-navy">
               Profile completeness
             </h2>
             <p className="mb-3 text-[13px] text-muted">
