@@ -47,6 +47,7 @@ import { Header } from "./Header";
 import { ListingPerformancePanel } from "./ListingPerformancePanel";
 import { ManageBusinessHoursPanel } from "./ManageBusinessHoursPanel";
 import { ManageOffersPanel } from "./ManageOffersPanel";
+import { ManageProjectsPanel } from "./ManageProjectsPanel";
 import { ResponsivenessPanel } from "./ResponsivenessPanel";
 import { ReviewBadgePanel } from "./ReviewBadgePanel";
 
@@ -90,6 +91,8 @@ type Props = {
   initialReviewLinkVisits?: number;
   /** Approved live special/offer (for completeness scoring). */
   initialHasActiveOffer?: boolean;
+  /** Approved recent project (for completeness scoring). */
+  initialHasApprovedProject?: boolean;
   /** Lifetime review-badge impressions (for completeness scoring). */
   initialBadgeImpressions?: number;
 };
@@ -122,6 +125,7 @@ export function ManageListingClient({
   initialBusinessHours,
   initialReviewLinkVisits = 0,
   initialHasActiveOffer = false,
+  initialHasApprovedProject = false,
   initialBadgeImpressions = 0,
 }: Props) {
   const [fields, setFields] = useState<ListingFields>(initialFields);
@@ -139,7 +143,7 @@ export function ManageListingClient({
   const [reviewNote, setReviewNote] = useState("");
   const [logoUrl, setLogoUrl] = useState<string | null>(initialLogoUrl);
   const [photoUrl, setPhotoUrl] = useState<string | null>(initialPhotoUrl);
-  const [mediaBusy, setMediaBusy] = useState<MediaKind | null>(null);
+  const [mediaBusy, setMediaBusy] = useState<Exclude<MediaKind, "project"> | null>(null);
   const [mediaNote, setMediaNote] = useState("");
   const [mediaError, setMediaError] = useState("");
   const [trust, setTrust] = useState<CompanyTrust>(
@@ -160,6 +164,9 @@ export function ManageListingClient({
   const [notifyEmailError, setNotifyEmailError] = useState("");
   const [hasActiveOffer, setHasActiveOffer] = useState(
     Boolean(initialHasActiveOffer),
+  );
+  const [hasApprovedProject, setHasApprovedProject] = useState(
+    Boolean(initialHasApprovedProject),
   );
   const [digestOptOut, setDigestOptOut] = useState(
     Boolean(initialWeeklyDigestOptOut),
@@ -264,6 +271,7 @@ export function ManageListingClient({
       reviewLinkVisits: initialReviewLinkVisits,
       notifyEmail,
       hasActiveOffer,
+      hasApprovedProject,
       badgeImpressions: initialBadgeImpressions,
     }),
   );
@@ -306,7 +314,10 @@ export function ManageListingClient({
     }
   };
 
-  const uploadMedia = async (kind: MediaKind, file: File) => {
+  const uploadMedia = async (
+    kind: Exclude<MediaKind, "project">,
+    file: File,
+  ) => {
     setMediaBusy(kind);
     setMediaError("");
     setMediaNote("");
@@ -339,7 +350,7 @@ export function ManageListingClient({
     }
   };
 
-  const removeMedia = async (kind: MediaKind) => {
+  const removeMedia = async (kind: Exclude<MediaKind, "project">) => {
     setMediaBusy(kind);
     setMediaError("");
     setMediaNote("");
@@ -1461,6 +1472,11 @@ export function ManageListingClient({
           <ManageOffersPanel
             token={token}
             onLiveOfferChange={setHasActiveOffer}
+          />
+
+          <ManageProjectsPanel
+            token={token}
+            onApprovedProjectChange={setHasApprovedProject}
           />
 
           <div

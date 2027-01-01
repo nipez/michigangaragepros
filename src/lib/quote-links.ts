@@ -20,6 +20,7 @@ export const QUOTE_SOURCE_PAGES = [
   "estimator",
   "error-codes",
   "repair-replace",
+  "project",
   "other",
 ] as const;
 

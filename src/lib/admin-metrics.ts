@@ -108,6 +108,10 @@ import {
   loadAutoReviewMetrics,
   type AutoReviewMetrics,
 } from "@/lib/auto-review-request";
+import {
+  loadProjectModerationMetrics,
+  type ProjectModerationMetrics,
+} from "@/lib/company-projects";
 
 export const METRICS_WINDOW_OPTIONS = [7, 30, 90] as const;
 export type MetricsWindowDays = (typeof METRICS_WINDOW_OPTIONS)[number];
@@ -241,6 +245,14 @@ export type AdminMetricsReport = {
   reminders: ReminderMetrics | null;
   /** Automatic post-won review requests (migration 0052). */
   autoReview: AutoReviewMetrics | null;
+  /** Recent projects gallery moderation (migration 0053). */
+  projects: {
+    current: ProjectModerationMetrics;
+    previous: ProjectModerationMetrics;
+    /** Quote funnel submits attributed to src=project in the window. */
+    quoteClicksFromProjects: number;
+    previousQuoteClicksFromProjects: number;
+  } | null;
   /** Metrics that could not be computed from current schema/data. */
   unavailable: string[];
 };
@@ -321,6 +333,8 @@ export function sourcePageLabel(source: string): string {
       return "Compare pros";
     case "reminder":
       return "Seasonal reminders";
+    case "project":
+      return "Project gallery";
     case "unknown":
       return "Unknown / unset";
     case "other":
@@ -1100,6 +1114,8 @@ export async function loadAdminMetricsReport(
     completeness,
     reminders,
     autoReview,
+    projectCurrent,
+    projectPrevious,
     previous,
   ] = await Promise.all([
       loadLeadMetrics(
@@ -1184,6 +1200,22 @@ export async function loadAdminMetricsReport(
       }),
       loadAutoReviewMetrics(db, bounds.startDay, bounds.endDay).catch((err) => {
         console.error("admin metrics auto-review failed", err);
+        return null;
+      }),
+      loadProjectModerationMetrics(
+        db,
+        bounds.startDay,
+        bounds.endDay,
+      ).catch((err) => {
+        console.error("admin metrics projects failed", err);
+        return null;
+      }),
+      loadProjectModerationMetrics(
+        db,
+        bounds.previousStartDay,
+        bounds.previousEndDay,
+      ).catch((err) => {
+        console.error("admin metrics projects previous failed", err);
         return null;
       }),
       Promise.all([
@@ -1281,6 +1313,18 @@ export async function loadAdminMetricsReport(
   if (!completeness) unavailable.push("listing_completeness");
   if (!reminders) unavailable.push("maintenance_reminders");
   if (!autoReview) unavailable.push("auto_review_requests");
+  if (!projectCurrent || !projectPrevious) {
+    unavailable.push("company_projects");
+  }
+
+  // Prefer quote_funnel_daily submits for src=project; fall back to leads.
+  const projectQuoteCurrent =
+    quoteReport.bySource.find((row) => row.sourcePage === "project")
+      ?.submits ??
+    leads.bySource.find((row) => row.source === "project")?.current ??
+    0;
+  const projectQuotePrevious =
+    leads.bySource.find((row) => row.source === "project")?.previous ?? 0;
 
   return {
     windowDays: days,
@@ -1322,6 +1366,15 @@ export async function loadAdminMetricsReport(
     completeness,
     reminders,
     autoReview,
+    projects:
+      projectCurrent && projectPrevious
+        ? {
+            current: projectCurrent,
+            previous: projectPrevious,
+            quoteClicksFromProjects: projectQuoteCurrent,
+            previousQuoteClicksFromProjects: projectQuotePrevious,
+          }
+        : null,
     unavailable,
   };
 }
