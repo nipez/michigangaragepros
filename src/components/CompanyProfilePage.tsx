@@ -31,6 +31,7 @@ import { CompanyResponseBadge } from "./CompanyResponseBadge";
 import { CompanyTrustBadges } from "./CompanyTrustBadges";
 import { CompanyClaimCard } from "./CompanyClaimCard";
 import { CompanyReviewsSection } from "./CompanyReviewsSection";
+import { CompanyProjectsGallery } from "./CompanyProjectsGallery";
 import { CompanySpecialOffers } from "./CompanySpecialOffers";
 import { CompactFooter } from "./Footer";
 import { Header } from "./Header";
@@ -419,6 +420,14 @@ export function CompanyProfilePage({ company: seed }: { company: Company }) {
           <CompanyReviewsSection
             companySlug={company.slug}
             companyName={company.name}
+          />
+
+          <CompanyProjectsGallery
+            companySlug={company.slug}
+            companyName={company.name}
+            companyCity={company.city}
+            citySlug={company.citySlug}
+            cityName={cityLabel}
           />
         </div>
 

@@ -17,6 +17,7 @@ export type NotifyPayload = {
     | "owner-reply"
     | "listing-edit"
     | "offer"
+    | "project"
     | "weekly-digest"
     | "pro-chosen"
     | "pro-not-chosen";
@@ -376,6 +377,7 @@ export function formatListingEditNotify(edit: {
 }
 
 export { formatOfferNotify } from "@/lib/notify-offer";
+export { formatProjectNotify } from "@/lib/notify-project";
 
 export function formatOwnerReplyNotify(reply: {
   reviewId: number | string;

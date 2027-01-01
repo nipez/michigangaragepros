@@ -2,10 +2,9 @@ import { NextResponse } from "next/server";
 import {
   buildMediaKey,
   getCompanyMedia,
-  isMediaKind,
+  isProfileMediaKind,
   setCompanyMediaKey,
   validateMediaUpload,
-  type MediaKind,
 } from "@/lib/company-media";
 import { getDb, getMediaBucket } from "@/lib/db";
 import {
@@ -74,7 +73,7 @@ export async function POST(request: Request, context: RouteContext) {
   const kindRaw = form.get("kind");
   const kind =
     typeof kindRaw === "string" ? kindRaw.trim().toLowerCase() : "";
-  if (!isMediaKind(kind)) {
+  if (!isProfileMediaKind(kind)) {
     return NextResponse.json(
       { error: 'kind must be "logo" or "photo"' },
       { status: 400 },
@@ -170,7 +169,7 @@ export async function DELETE(request: Request, context: RouteContext) {
   }
 
   const kind = (body.kind ?? "").trim().toLowerCase();
-  if (!isMediaKind(kind)) {
+  if (!isProfileMediaKind(kind)) {
     return NextResponse.json(
       { error: 'kind must be "logo" or "photo"' },
       { status: 400 },
@@ -184,7 +183,12 @@ export async function DELETE(request: Request, context: RouteContext) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 
-    const updated = await setCompanyMediaKey(db, company.slug, kind as MediaKind, null);
+    const updated = await setCompanyMediaKey(
+      db,
+      company.slug,
+      kind,
+      null,
+    );
     if (!updated.ok) {
       return NextResponse.json({ error: "Company not found" }, { status: 404 });
     }

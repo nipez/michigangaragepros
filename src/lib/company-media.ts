@@ -6,7 +6,7 @@
 
 import type { getDb } from "@/lib/db";
 
-export type MediaKind = "logo" | "photo";
+export type MediaKind = "logo" | "photo" | "project";
 
 export type CompanyMedia = {
   logoKey: string | null;
@@ -48,10 +48,20 @@ export const MEDIA_LIMITS = {
     minAspect: 0.4,
     maxAspect: 3.5,
   },
+  /** Recent-project job photos reuse the profile-photo limits. */
+  project: {
+    maxBytes: 1536 * 1024, // 1.5 MB
+    minWidth: 200,
+    minHeight: 100,
+    maxWidth: 4096,
+    maxHeight: 4096,
+    minAspect: 0.4,
+    maxAspect: 3.5,
+  },
 } as const;
 
 const KEY_RE =
-  /^companies\/[a-z0-9][a-z0-9-]{0,80}\/(logo|photo)-[a-f0-9]{16}\.(jpg|png|webp)$/;
+  /^companies\/[a-z0-9][a-z0-9-]{0,80}\/(logo|photo|project)-[a-f0-9]{16}\.(jpg|png|webp)$/;
 
 /** Relative public path for an R2 object key (served by the Worker). */
 export function mediaPublicPath(key: string): string {
@@ -90,6 +100,13 @@ export function isValidMediaKey(key: string): boolean {
 }
 
 export function isMediaKind(value: unknown): value is MediaKind {
+  return value === "logo" || value === "photo" || value === "project";
+}
+
+/** Logo/photo manage uploads only — project images use the projects API. */
+export function isProfileMediaKind(
+  value: unknown,
+): value is Exclude<MediaKind, "project"> {
   return value === "logo" || value === "photo";
 }
 
@@ -362,7 +379,7 @@ export async function getCompanyMediaBySlugs(
 export async function setCompanyMediaKey(
   db: MediaDb,
   slug: string,
-  kind: MediaKind,
+  kind: Exclude<MediaKind, "project">,
   key: string | null,
 ): Promise<{ ok: true; previousKey: string | null } | { ok: false }> {
   const row = await db

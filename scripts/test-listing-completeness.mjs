@@ -30,6 +30,7 @@ assert.equal(PUBLIC_STRONG_PROFILE_THRESHOLD, 80);
 const ids = COMPLETENESS_ITEM_DEFS.map((d) => d.id);
 assert.equal(new Set(ids).size, ids.length);
 assert.ok(ids.includes("activeOffer"));
+assert.ok(ids.includes("approvedProject"));
 assert.ok(ids.includes("badgeInstalled"));
 assert.ok(!ids.includes("reviewLinkUsed"));
 
@@ -57,6 +58,7 @@ const fullInput = {
   reviewLinkVisits: 5,
   notifyEmail: "owner@example.com",
   hasActiveOffer: true,
+  hasApprovedProject: true,
   badgeImpressions: 12,
 };
 const full = computeListingCompleteness(fullInput);
@@ -73,7 +75,7 @@ const shortAbout = computeListingCompleteness({
 });
 assert.equal(shortAbout.complete, false);
 assert.ok(shortAbout.missing.some((m) => m.id === "about"));
-assert.equal(shortAbout.score, 100 - 14);
+assert.equal(shortAbout.score, 100 - 12);
 
 // --- Partial: phone + logo only ---
 const partial = computeListingCompleteness({
@@ -81,7 +83,7 @@ const partial = computeListingCompleteness({
   phone: "616-555-0100",
   hasLogo: true,
 });
-assert.equal(partial.score, 11 + 10);
+assert.equal(partial.score, 10 + 10);
 assert.equal(partial.missing.length, COMPLETENESS_ITEM_DEFS.length - 2);
 const top2 = topMissingCompletenessItems(partial, 2);
 assert.equal(top2.length, 2);
@@ -105,27 +107,36 @@ assert.ok(withLinkOnly.items.find((i) => i.id === "review")?.filled);
 const withNeither = computeListingCompleteness(emptyCompletenessInput());
 assert.ok(!withNeither.items.find((i) => i.id === "review")?.filled);
 
-// --- Offer + badge ---
-const withOfferBadge = computeListingCompleteness({
+// --- Offer + badge + project ---
+const withOfferBadgeProject = computeListingCompleteness({
   ...emptyCompletenessInput(),
   hasActiveOffer: true,
+  hasApprovedProject: true,
   badgeImpressions: 1,
 });
-assert.equal(withOfferBadge.score, 5 + 4);
-assert.ok(withOfferBadge.items.find((i) => i.id === "activeOffer")?.filled);
-assert.ok(withOfferBadge.items.find((i) => i.id === "badgeInstalled")?.filled);
+assert.equal(withOfferBadgeProject.score, 4 + 5 + 4);
+assert.ok(
+  withOfferBadgeProject.items.find((i) => i.id === "activeOffer")?.filled,
+);
+assert.ok(
+  withOfferBadgeProject.items.find((i) => i.id === "approvedProject")?.filled,
+);
+assert.ok(
+  withOfferBadgeProject.items.find((i) => i.id === "badgeInstalled")?.filled,
+);
 
 // --- Strong public label at threshold ---
 const strong = computeListingCompleteness({
   ...fullInput,
   hasActiveOffer: false,
+  hasApprovedProject: false,
   badgeImpressions: 0,
   website: "",
   hours: "",
   notifyEmail: "",
 });
-// 100 - 5 - 4 - 5 - 4 - 3 = 79
-assert.equal(strong.score, 79);
+// 100 - 4 - 5 - 4 - 4 - 4 - 3 = 76
+assert.equal(strong.score, 76);
 assert.equal(publicCompletenessLabel(strong), null);
 
 const strongOk = computeListingCompleteness({
@@ -134,8 +145,8 @@ const strongOk = computeListingCompleteness({
   badgeImpressions: 0,
   notifyEmail: "",
 });
-// 100 - 5 - 4 - 3 = 88
-assert.equal(strongOk.score, 88);
+// 100 - 4 - 4 - 3 = 89
+assert.equal(strongOk.score, 89);
 assert.equal(publicCompletenessLabel(strongOk), "Strong profile");
 
 // --- Manage-state helper ---
@@ -155,12 +166,14 @@ const fromManage = completenessInputFromManageState({
   reviewLinkVisits: 0,
   notifyEmail: "  a@b.com ",
   hasActiveOffer: true,
+  hasApprovedProject: true,
   badgeImpressions: 3,
 });
 assert.equal(fromManage.hasTrust, true);
 assert.equal(fromManage.hasLogo, true);
 assert.equal(fromManage.hasPhoto, false);
 assert.equal(fromManage.hasActiveOffer, true);
+assert.equal(fromManage.hasApprovedProject, true);
 assert.equal(fromManage.badgeImpressions, 3);
 const manageScore = computeListingCompleteness(fromManage);
 assert.ok(manageScore.missing.some((m) => m.id === "photo"));

@@ -1187,6 +1187,46 @@ export function AdminMetricsClient({
                 Offer stats table not available.
               </p>
             )}
+
+            <h3 className="mb-2 mt-6 text-[15px] font-extrabold text-navy">
+              Recent projects
+            </h3>
+            {report.projects ? (
+              <div className="mb-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <StatCard
+                  label="Projects submitted"
+                  value={report.projects.current.submitted}
+                  hint={formatFunnelDelta(
+                    report.projects.current.submitted,
+                    report.projects.previous.submitted,
+                  )}
+                />
+                <StatCard
+                  label="Projects approved"
+                  value={report.projects.current.approved}
+                  hint={formatFunnelDelta(
+                    report.projects.current.approved,
+                    report.projects.previous.approved,
+                  )}
+                />
+                <StatCard
+                  label="Pending review"
+                  value={report.projects.current.pendingOpen}
+                />
+                <StatCard
+                  label="Quote clicks (src=project)"
+                  value={report.projects.quoteClicksFromProjects}
+                  hint={formatFunnelDelta(
+                    report.projects.quoteClicksFromProjects,
+                    report.projects.previousQuoteClicksFromProjects,
+                  )}
+                />
+              </div>
+            ) : (
+              <p className="mb-2 text-sm text-muted">
+                Projects table not available.
+              </p>
+            )}
           </section>
 
           <section className="mb-8">

@@ -30,6 +30,7 @@ assert.equal(MEDIA_LIMITS.logo.maxBytes, 512 * 1024);
 assert.equal(MEDIA_LIMITS.photo.maxBytes, 1536 * 1024);
 assert.equal(isMediaKind("logo"), true);
 assert.equal(isMediaKind("photo"), true);
+assert.equal(isMediaKind("project"), true);
 assert.equal(isMediaKind("gallery"), false);
 
 // --- Key naming / public path ---

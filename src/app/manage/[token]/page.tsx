@@ -75,6 +75,7 @@ import {
   isOfferPubliclyLive,
   listCompanyOffers,
 } from "@/lib/company-offers";
+import { listCompanyProjects } from "@/lib/company-projects";
 import { utcDay } from "@/lib/listing-stats";
 import { getAutoReviewRequestOptOut } from "@/lib/auto-review-request";
 import { getWeeklyDigestOptOut } from "@/lib/weekly-digest";
@@ -132,6 +133,7 @@ type LoadedManage = {
   businessHours: CompanyBusinessHours;
   reviewLinkVisits: number;
   hasActiveOffer: boolean;
+  hasApprovedProject: boolean;
   badgeImpressions: number;
 };
 
@@ -396,6 +398,15 @@ async function loadManagePage(token: string): Promise<LoadedManage | null> {
     hasActiveOffer = false;
   }
 
+  let hasApprovedProject = false;
+  try {
+    const projects = await listCompanyProjects(db, company.slug);
+    hasApprovedProject = projects.some((p) => p.status === "approved");
+  } catch (err) {
+    console.error("manage approved project load failed", err);
+    hasApprovedProject = false;
+  }
+
   let badgeImpressions = 0;
   try {
     const row = await db
@@ -443,6 +454,7 @@ async function loadManagePage(token: string): Promise<LoadedManage | null> {
     businessHours,
     reviewLinkVisits,
     hasActiveOffer,
+    hasApprovedProject,
     badgeImpressions,
   };
 }
@@ -490,6 +502,7 @@ export default async function ManageListingPage({ params }: PageProps) {
       initialBusinessHours={loaded.businessHours}
       initialReviewLinkVisits={loaded.reviewLinkVisits}
       initialHasActiveOffer={loaded.hasActiveOffer}
+      initialHasApprovedProject={loaded.hasApprovedProject}
       initialBadgeImpressions={loaded.badgeImpressions}
     />
   );

@@ -193,6 +193,12 @@ export function AdminOffersClient({
             Metrics
           </Link>
           <Link
+            href="/admin/projects/"
+            className="btn-outline !py-2.5 !px-4 inline-flex items-center"
+          >
+            Projects
+          </Link>
+          <Link
             href="/admin/listing-edits/"
             className="btn-outline !py-2.5 !px-4 inline-flex items-center"
           >

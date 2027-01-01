@@ -33,6 +33,7 @@ export type CompletenessItemId =
   | "review"
   | "notifyEmail"
   | "activeOffer"
+  | "approvedProject"
   | "badgeInstalled";
 
 export type CompletenessInput = {
@@ -52,6 +53,8 @@ export type CompletenessInput = {
   notifyEmail: string | null | undefined;
   /** Approved, unexpired special / offer. */
   hasActiveOffer: boolean;
+  /** At least one admin-approved recent project. */
+  hasApprovedProject: boolean;
   /** Lifetime review-badge impressions (badge_stats_daily). */
   badgeImpressions: number;
 };
@@ -97,7 +100,7 @@ export const COMPLETENESS_ITEM_DEFS: readonly ItemDef[] = [
     id: "about",
     label: "About / description",
     action: "Add a company description homeowners can read",
-    weight: 14,
+    weight: 12,
     sectionId: "details-about",
     isFilled: (i) => i.about.trim().length >= MIN_ABOUT_LENGTH,
   },
@@ -105,7 +108,7 @@ export const COMPLETENESS_ITEM_DEFS: readonly ItemDef[] = [
     id: "phone",
     label: "Phone number",
     action: "Add a primary phone number",
-    weight: 11,
+    weight: 10,
     sectionId: "details-phone",
     isFilled: (i) => i.phone.trim().length > 0,
   },
@@ -158,10 +161,18 @@ export const COMPLETENESS_ITEM_DEFS: readonly ItemDef[] = [
     isFilled: (i) => i.hasPhoto,
   },
   {
+    id: "approvedProject",
+    label: "Approved project photo",
+    action: "Add a recent project with photos for review",
+    weight: 5,
+    sectionId: "projects",
+    isFilled: (i) => i.hasApprovedProject,
+  },
+  {
     id: "website",
     label: "Website",
     action: "Add your website URL",
-    weight: 5,
+    weight: 4,
     sectionId: "details-website",
     isFilled: (i) => i.website.trim().length > 0,
   },
@@ -169,7 +180,7 @@ export const COMPLETENESS_ITEM_DEFS: readonly ItemDef[] = [
     id: "activeOffer",
     label: "Active special / offer",
     action: "Publish an approved special or offer",
-    weight: 5,
+    weight: 4,
     sectionId: "offers",
     isFilled: (i) => i.hasActiveOffer,
   },
@@ -222,6 +233,7 @@ export function emptyCompletenessInput(): CompletenessInput {
     reviewLinkVisits: 0,
     notifyEmail: null,
     hasActiveOffer: false,
+    hasApprovedProject: false,
     badgeImpressions: 0,
   };
 }
@@ -241,6 +253,7 @@ export function completenessInputFromManageState(state: {
   reviewLinkVisits: number;
   notifyEmail: string | null | undefined;
   hasActiveOffer?: boolean;
+  hasApprovedProject?: boolean;
   badgeImpressions?: number;
 }): CompletenessInput {
   return {
@@ -257,6 +270,7 @@ export function completenessInputFromManageState(state: {
     reviewLinkVisits: Math.max(0, Number(state.reviewLinkVisits) || 0),
     notifyEmail: state.notifyEmail,
     hasActiveOffer: Boolean(state.hasActiveOffer),
+    hasApprovedProject: Boolean(state.hasApprovedProject),
     badgeImpressions: Math.max(0, Number(state.badgeImpressions) || 0),
   };
 }
@@ -643,6 +657,33 @@ async function loadActiveOfferSlugs(
   return out;
 }
 
+async function loadApprovedProjectSlugs(
+  db: D1Database,
+  slugs: string[],
+): Promise<Set<string>> {
+  const out = new Set<string>();
+  if (slugs.length === 0) return out;
+  const placeholders = slugs.map(() => "?").join(",");
+  try {
+    const { results } = await db
+      .prepare(
+        `SELECT DISTINCT company_slug
+         FROM company_projects
+         WHERE company_slug IN (${placeholders})
+           AND status = 'approved'
+           AND (before_key IS NOT NULL OR after_key IS NOT NULL)`,
+      )
+      .bind(...slugs)
+      .all<{ company_slug: string }>();
+    for (const row of results ?? []) {
+      if (row.company_slug?.trim()) out.add(row.company_slug.trim());
+    }
+  } catch (err) {
+    console.error("listing-completeness approved projects load failed", err);
+  }
+  return out;
+}
+
 /**
  * Load completeness inputs for many company slugs (admin / digest / public).
  * Merges D1 live fields with seed data the same way the manage page does.
@@ -715,14 +756,21 @@ export async function loadCompletenessInputsBySlugs(
 
   const ids = rows.map((r) => r.id);
   const rowSlugs = rows.map((r) => r.slug);
-  const [related, reviewCounts, linkVisits, badgeImpressions, activeOffers] =
-    await Promise.all([
-      loadServicesAndAreasByCompanyIds(db, ids),
-      loadReviewCountsBySlugs(db, rowSlugs),
-      loadReviewLinkVisitsBySlugs(db, rowSlugs),
-      loadBadgeImpressionsBySlugs(db, rowSlugs),
-      loadActiveOfferSlugs(db, rowSlugs),
-    ]);
+  const [
+    related,
+    reviewCounts,
+    linkVisits,
+    badgeImpressions,
+    activeOffers,
+    approvedProjects,
+  ] = await Promise.all([
+    loadServicesAndAreasByCompanyIds(db, ids),
+    loadReviewCountsBySlugs(db, rowSlugs),
+    loadReviewLinkVisitsBySlugs(db, rowSlugs),
+    loadBadgeImpressionsBySlugs(db, rowSlugs),
+    loadActiveOfferSlugs(db, rowSlugs),
+    loadApprovedProjectSlugs(db, rowSlugs),
+  ]);
 
   const out: Record<string, CompletenessInput> = {};
   for (const row of rows) {
@@ -748,6 +796,7 @@ export async function loadCompletenessInputsBySlugs(
       reviewLinkVisits: linkVisits.get(row.slug) ?? 0,
       notifyEmail: row.notify_email?.trim() || null,
       hasActiveOffer: activeOffers.has(row.slug),
+      hasApprovedProject: approvedProjects.has(row.slug),
       badgeImpressions: badgeImpressions.get(row.slug) ?? 0,
     };
   }
