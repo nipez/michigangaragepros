@@ -140,9 +140,19 @@ function countyPhrase(city: City): string | null {
   return `${counties[0]}, ${counties[1]}, and ${counties[2]} counties`;
 }
 
+/** Default city-hub title/H1 (company directory intent). */
+export function defaultCityDirectoryTitle(city: City): string {
+  return `Best Garage Door Companies in ${city.name}, MI`;
+}
+
+/** Default city×repair title/H1 (repair + cost intent). */
+export function defaultCityRepairTitle(city: City): string {
+  return `Garage Door Repair in ${city.name}, MI: Costs & Same-Day Service`;
+}
+
 /**
- * Genuinely local city-hub intro. Prefers curated CITY_SEO.intro when present;
- * otherwise builds from region / nearby / climate notes in repo data.
+ * Genuinely local city-hub intro (company-directory intent). Prefers curated
+ * CITY_SEO.intro when present; otherwise builds from region / nearby / climate.
  */
 export function buildCityIntro(city: City, proCount: number): string {
   const curated = getCitySeo(city.slug)?.intro;
@@ -156,16 +166,16 @@ export function buildCityIntro(city: City, proCount: number): string {
   const v = variantIndex(`${city.slug}:intro`, 3);
 
   const leadOptions = [
-    `${city.name} sits in ${regionTitle}, where homeowners deal with ${climate}.`,
-    `Garage doors in ${city.name} and ${nearby} take a beating from ${climate}.`,
-    `${city.name}-area doors see daily cycles plus ${climate}.`,
+    `Looking for the best garage door companies in ${city.name}? This directory hub helps you compare local listings that serve ${regionTitle} routes.`,
+    `Compare garage door companies in ${city.name} and ${nearby} — shortlist by services, service area, and claimed profiles before you call.`,
+    `${city.name}-area homeowners use this page to weigh local garage door companies against ${climate} and daily door cycles.`,
   ];
   const coverage = counties
-    ? ` Compare directory listings that serve ${city.name}${city.nearby.length ? `, ${nearby}` : ""} across ${counties}.`
-    : ` Compare directory listings that serve ${city.name}${city.nearby.length ? ` and ${nearby}` : ""}.`;
+    ? ` Listings here cover ${city.name}${city.nearby.length ? `, ${nearby}` : ""} across ${counties}.`
+    : ` Listings here cover ${city.name}${city.nearby.length ? ` and ${nearby}` : ""}.`;
   const close =
     proCount >= INDEX_PRO_THRESHOLD
-      ? ` Michigan Garage Pros lists ${proCount} companies for this market so you can shortlist by services, service area, and claimed profiles before you request a quote.`
+      ? ` Michigan Garage Pros lists ${proCount} companies for this market. For repair price ranges and same-day help, open the ${city.name} garage door repair page.`
       : ` Browse the companies below, or request a free quote with your ZIP if you need a faster match.`;
 
   return `${leadOptions[v]}${coverage}${close}`;
@@ -186,6 +196,19 @@ export function buildCityServiceIntro(
   const climate = climateNote(city);
   const v = variantIndex(`${city.slug}:${service.slug}:intro`, 3);
   const serviceLower = service.localTitle.toLowerCase();
+
+  if (service.slug === "garage-door-repair") {
+    const repairLeads = [
+      `Need garage door repair in ${city.name}? This page covers typical cost ranges, common repairs, and same-day options from directory companies serving ${city.name} and ${nearby}.`,
+      `${city.name} garage door repair searches usually follow ${climate} — compare local repair listings, planning costs, and winter failure notes before you request a quote.`,
+      `Compare garage door repair costs and same-day service in ${city.name}${region ? ` (${region.title})` : ""}, including routes toward ${nearby}.`,
+    ];
+    const mid =
+      proCount >= INDEX_PRO_THRESHOLD
+        ? ` ${proCount} companies currently list repair for the ${city.name} market on Michigan Garage Pros.`
+        : ` Coverage for repair specialists is still building in ${city.name}; you can still browse statewide garage door repair or request a quote.`;
+    return `${repairLeads[v]}${mid} For comparing companies by ratings and coverage, use the ${city.name} company directory hub. Michigan Garage Pros is a directory — not a single contractor.`;
+  }
 
   const leads = [
     `Looking for ${serviceLower} in ${city.name}? This page lists local directory companies that tag ${service.name.toLowerCase()} for ${city.name} and ${nearby}.`,
@@ -236,12 +259,13 @@ export function buildCityFaqs(city: City, proCount: number): LocalFaq[] {
 
   const faqs: LocalFaq[] = [
     {
-      question: `How do I find garage door pros in ${city.name}?`,
-      answer: `Browse the ${proCount} ${proCount === 1 ? "company" : "companies"} listed on this page, open a profile to confirm service area, or enter your ZIP on Find Pros to see listings that serve ${city.name} and ${nearby}.`,
+      question: `How do I find the best garage door companies in ${city.name}?`,
+      answer: `Browse the ${proCount} ${proCount === 1 ? "company" : "companies"} listed on this directory hub, open a profile to confirm service area and services, or enter your ZIP on Find Pros to see listings that serve ${city.name} and ${nearby}.`,
     },
     {
-      question: `What garage door problems are common around ${city.name}?`,
-      answer: `Local homeowners often call about ${climate}. Check whether a listing tags repair, springs, openers, or installation before you request a quote.`,
+      question: `How should I compare garage door companies in ${city.name}?`,
+      answer:
+        "Match the service tag to your job, confirm they serve your ZIP, prefer claimed profiles with clear written estimates, and note whether a listing is Featured (sponsored). For repair pricing and same-day notes, use the city garage door repair page.",
     },
     {
       question: `Which nearby cities do ${city.name} garage door companies cover?`,
@@ -259,9 +283,16 @@ export function buildCityFaqs(city: City, proCount: number): LocalFaq[] {
     });
   } else {
     faqs.push({
-      question: `How should I compare garage door companies in ${city.name}?`,
-      answer:
-        "Match the service tag to your job, confirm they serve your ZIP, prefer clear written estimates, and note whether the listing is claimed. Featured Pros are sponsored placements.",
+      question: `Where do I find ${city.name} garage door repair costs?`,
+      answer: `Open the ${city.name} garage door repair page for typical cost ranges, common repairs, and winter issues. This hub focuses on comparing companies — not repair pricing.`,
+    });
+  }
+
+  // Keep climate context without turning the hub into a repair lander.
+  if (faqs.length < GENERATED_FAQ_LIMIT) {
+    faqs.push({
+      question: `What should ${city.name} homeowners check on a company profile?`,
+      answer: `Look at services offered, service-area cities, phone/hours when listed, and whether the profile is claimed. Local weather stress — ${climate} — is a common reason to shortlist repair-ready companies first.`,
     });
   }
 
@@ -273,6 +304,13 @@ export function buildCityFaqs(city: City, proCount: number): LocalFaq[] {
   }
 
   return faqs.slice(0, GENERATED_FAQ_LIMIT);
+}
+
+/** True when a city-hub localSection is repair/pricing copy (belongs on the repair lander). */
+export function isCityHubCostSection(section: CitySeoSection): boolean {
+  return /cost|pricing|price|repair cost|typical .* repair/i.test(
+    section.heading,
+  );
 }
 
 export function buildCityServiceFaqs(

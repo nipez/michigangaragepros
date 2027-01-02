@@ -9,7 +9,10 @@ import {
   isCityServiceIndexable,
   isPriorityCitySlug,
 } from "@/lib/indexability";
-import { buildCityServiceIntro } from "@/lib/localPageContent";
+import {
+  buildCityServiceIntro,
+  defaultCityRepairTitle,
+} from "@/lib/localPageContent";
 import { notFoundMetadata } from "@/lib/notFoundMetadata";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -42,10 +45,12 @@ export async function generateMetadata({
     countProsForCityService(city.slug, service),
   );
   const description = (seo?.description ?? intro).slice(0, 160);
+  const fallbackTitle =
+    service.slug === "garage-door-repair"
+      ? defaultCityRepairTitle(city)
+      : `${service.localTitle} in ${city.name}, ${city.state}`;
   return buildPageMetadata({
-    title:
-      seo?.title ??
-      `${service.localTitle} in ${city.name}, ${city.state}`,
+    title: seo?.title ?? fallbackTitle,
     description,
     path: `/cities/${city.slug}/${service.slug}/`,
     absoluteTitle: Boolean(seo?.title),

@@ -274,7 +274,38 @@ export function HomePage({
                   </Link>
                 </span>
               ))}
-              , or open each city hub above for springs, openers, and installation.
+              , or open each city hub above to compare companies.
+            </p>
+            <p className="mt-4 mb-0 text-[15.5px] leading-[1.65] text-muted text-pretty">
+              Also see{" "}
+              <Link
+                href="/emergency-garage-door-repair/"
+                className="font-bold text-michigan-blue hover:underline"
+              >
+                emergency 24/7 garage door repair
+              </Link>
+              ,{" "}
+              <Link
+                href="/cost/broken-springs/"
+                className="font-bold text-michigan-blue hover:underline"
+              >
+                spring repair costs
+              </Link>
+              ,{" "}
+              <Link
+                href="/cost/garage-door-openers/"
+                className="font-bold text-michigan-blue hover:underline"
+              >
+                opener repair &amp; replacement costs
+              </Link>
+              , and{" "}
+              <Link
+                href="/cost/cable-repair/"
+                className="font-bold text-michigan-blue hover:underline"
+              >
+                cable repair costs
+              </Link>
+              .
             </p>
           </div>
         ) : null}

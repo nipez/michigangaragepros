@@ -11,7 +11,10 @@ import assert from "node:assert/strict";
 import { CITIES } from "../src/data/cities.ts";
 import { COMPANIES } from "../src/data/companies.ts";
 import { getAllBlogPosts } from "../src/data/blog.ts";
-import { COST_GUIDE_SLUGS } from "../src/data/costGuides.ts";
+import {
+  COST_GUIDE_SLUGS,
+  EXTRA_COST_HUB_SLUGS,
+} from "../src/data/costGuides.ts";
 import { PRIORITY_CITY_SLUGS } from "../src/data/growth.ts";
 import {
   REGION_LONG_FORM_ALIASES,
@@ -19,6 +22,9 @@ import {
 } from "../src/data/legacyRedirects.ts";
 import { REGIONS } from "../src/data/regions.ts";
 import { SERVICES } from "../src/data/services.ts";
+import {
+  isCompanyIndexable,
+} from "../src/lib/company-indexability.ts";
 import {
   cityServicePath,
   getIndexableCities,
@@ -106,12 +112,24 @@ pushSitemap("/opener-error-codes/linear/");
 for (const s of SERVICES) pushSitemap(`/${s.slug}/`);
 pushSitemap("/cost/");
 for (const slug of COST_GUIDE_SLUGS) pushSitemap(`/cost/${slug}/`);
+for (const slug of EXTRA_COST_HUB_SLUGS) pushSitemap(`/cost/${slug}/`);
+pushSitemap("/emergency-garage-door-repair/");
 for (const r of REGIONS) pushSitemap(`/regions/${r.slug}/`);
 for (const c of getIndexableCities()) pushSitemap(`/cities/${c.slug}/`);
 for (const { city, service } of getIndexableCityServicePairs()) {
   pushSitemap(`/cities/${city.slug}/${service.slug}/`);
 }
-for (const c of COMPANIES) pushSitemap(`/companies/${c.slug}/`);
+for (const c of COMPANIES) {
+  if (isCompanyIndexable(c)) {
+    pushSitemap(`/companies/${c.slug}/`);
+  } else {
+    expect200(
+      `/companies/${c.slug}/`,
+      "noindex,follow",
+      `thin-company:${c.slug}`,
+    );
+  }
+}
 for (const p of getAllBlogPosts()) pushSitemap(`/blog/${p.slug}/`);
 pushSitemap("/about/");
 pushSitemap("/contact/");
@@ -119,8 +137,8 @@ pushSitemap("/privacy/");
 pushSitemap("/terms/");
 
 assert.ok(
-  sitemapPaths.size >= 400,
-  `expected ~439 sitemap URLs, got ${sitemapPaths.size}`,
+  sitemapPaths.size >= 380,
+  `expected substantial sitemap URL set, got ${sitemapPaths.size}`,
 );
 
 // --- Region hub + long-form aliases (this PR) ---
@@ -199,6 +217,8 @@ const internalLinks = new Set([
   "/terms/",
   ...SERVICES.map((s) => `/${s.slug}/`),
   ...COST_GUIDE_SLUGS.map((s) => `/cost/${s}/`),
+  ...EXTRA_COST_HUB_SLUGS.map((s) => `/cost/${s}/`),
+  "/emergency-garage-door-repair/",
   ...REGIONS.map((r) => `/regions/${r.slug}/`),
   ...getAllBlogPosts().map((p) => `/blog/${p.slug}/`),
 ]);

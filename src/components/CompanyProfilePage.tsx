@@ -21,12 +21,14 @@ import {
   getProsForCityService,
   isCityServiceRoutable,
 } from "@/lib/indexability";
+import { isCompanyIndexable } from "@/lib/company-indexability";
 import { CompareAddButton } from "./CompareAddButton";
 import { CompanyAvailableTodayBadge } from "./CompanyAvailableTodayBadge";
 import { CompanyClaimBadge } from "./CompanyClaimBadge";
 import { CompanyClaimPrompt } from "./CompanyClaimPrompt";
 import { CompanyCompletenessBadge } from "./CompanyCompletenessBadge";
 import { CompanyOpenHours } from "./CompanyOpenHours";
+import { CompanyProfileEnrichment } from "./CompanyProfileEnrichment";
 import { CompanyResponseBadge } from "./CompanyResponseBadge";
 import { CompanyTrustBadges } from "./CompanyTrustBadges";
 import { CompanyClaimCard } from "./CompanyClaimCard";
@@ -416,6 +418,10 @@ export function CompanyProfilePage({ company: seed }: { company: Company }) {
               ))}
             </div>
           </div>
+
+          {isCompanyIndexable(company) ? (
+            <CompanyProfileEnrichment company={company} />
+          ) : null}
 
           <CompanyReviewsSection
             companySlug={company.slug}

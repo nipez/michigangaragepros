@@ -64,6 +64,7 @@
     "test:strong-city-hubs": "npx tsx scripts/test-strong-city-hubs.mjs",
     "test:strong-city-services": "npx tsx scripts/test-strong-city-services.mjs",
     "test:seo-crawl": "npx tsx scripts/test-seo-crawl.mjs",
+    "test:company-indexability": "npx tsx scripts/test-company-indexability.mjs",
     "seo:generate": "npx tsx scripts/generate-seo-files.mjs",
     "indexnow": "node scripts/indexnow-submit.mjs",
     "indexnow:postdeploy": "node scripts/indexnow-submit.mjs --from-sitemap --never-fail",

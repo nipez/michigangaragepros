@@ -30,13 +30,20 @@ async function main() {
   const { REGIONS } = await loadTs("src/data/regions.ts");
   const { SERVICES } = await loadTs("src/data/services.ts");
   const { getAllBlogPosts } = await loadTs("src/data/blog.ts");
-  const { COST_GUIDE_SLUGS } = await loadTs("src/data/costGuides.ts");
+  const { COST_GUIDE_SLUGS, EXTRA_COST_HUB_SLUGS } = await loadTs(
+    "src/data/costGuides.ts",
+  );
   const {
     isCityIndexable,
     isCityServiceRoutable,
     getIndexabilityStats,
     INDEX_PRO_THRESHOLD,
   } = await loadTs("src/lib/indexability.ts");
+  const {
+    isCompanyIndexable,
+    getCompanyIndexabilityStats,
+    MIN_COMPANY_UNIQUE_WORDS,
+  } = await loadTs("src/lib/company-indexability.ts");
 
   const urls = [];
   const push = (path, priority = "0.7", changefreq = "weekly", lastmod = null) => {
@@ -65,6 +72,8 @@ async function main() {
   for (const s of SERVICES) push(s.slug, "0.8");
   push("cost", "0.75");
   for (const slug of COST_GUIDE_SLUGS) push(`cost/${slug}`, "0.75");
+  for (const slug of EXTRA_COST_HUB_SLUGS) push(`cost/${slug}`, "0.75");
+  push("emergency-garage-door-repair", "0.85");
   for (const r of REGIONS) push(`regions/${r.slug}`, "0.85");
 
   let citiesInSitemap = 0;
@@ -93,7 +102,16 @@ async function main() {
     }
   }
 
-  for (const c of COMPANIES) push(`companies/${c.slug}`, "0.6");
+  let companiesInSitemap = 0;
+  let companiesSkipped = 0;
+  for (const c of COMPANIES) {
+    if (isCompanyIndexable(c)) {
+      push(`companies/${c.slug}`, "0.6");
+      companiesInSitemap++;
+    } else {
+      companiesSkipped++;
+    }
+  }
   // Blog posts use stable content dates for lastmod (not build time).
   for (const p of getAllBlogPosts()) {
     push(`blog/${p.slug}`, "0.75", "monthly", p.date);
@@ -145,6 +163,7 @@ Sitemap: ${SITE_URL}/sitemap.xml
   writeFileSync(join(root, "public/robots.txt"), robots);
 
   const stats = getIndexabilityStats();
+  const companyStats = getCompanyIndexabilityStats();
   console.log(
     `Wrote public/sitemap.xml (${urls.length} urls) and public/robots.txt`,
   );
@@ -152,7 +171,10 @@ Sitemap: ${SITE_URL}/sitemap.xml
     `Index gating (threshold=${INDEX_PRO_THRESHOLD}): cities sitemap ${citiesInSitemap} in / ${citiesSkipped} excluded; city×service ${cityServiceInSitemap} in / ${cityServiceSkipped} excluded`,
   );
   console.log(
-    `Stats: cities indexable ${stats.citiesIndexable}/${stats.citiesTotal}, city×service indexable ${stats.cityServiceIndexable}/${stats.cityServiceTotal}`,
+    `Company index gating (minUniqueWords=${MIN_COMPANY_UNIQUE_WORDS}): sitemap ${companiesInSitemap} in / ${companiesSkipped} excluded`,
+  );
+  console.log(
+    `Stats: cities indexable ${stats.citiesIndexable}/${stats.citiesTotal}, city×service indexable ${stats.cityServiceIndexable}/${stats.cityServiceTotal}, companies indexable ${companyStats.indexed}/${companyStats.total}`,
   );
 }
 
