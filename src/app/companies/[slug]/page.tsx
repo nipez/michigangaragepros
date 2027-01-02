@@ -6,6 +6,7 @@ import {
   getCompanyAboutDisplay,
   getCompanyBySlug,
 } from "@/data/companies";
+import { isCompanyIndexable } from "@/lib/company-indexability";
 import { notFoundMetadata } from "@/lib/notFoundMetadata";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -22,12 +23,16 @@ export async function generateMetadata({
   const company = getCompanyBySlug(slug);
   if (!company) return notFoundMetadata;
   const about = getCompanyAboutDisplay(company);
+  const indexable = isCompanyIndexable(company);
   return buildPageMetadata({
     title: company.name,
     description:
       about.slice(0, 155) +
       (about.length > 155 ? "…" : ""),
     path: `/companies/${company.slug}/`,
+    noIndex: !indexable,
+    followWhenNoIndex: true,
+    includeCanonical: true,
   });
 }
 

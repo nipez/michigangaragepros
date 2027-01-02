@@ -95,12 +95,12 @@ export type CitySeoCopy = {
 /** Unique copy for highest-volume city hubs (problem + place SEO). */
 export const CITY_SEO: Record<string, CitySeoCopy> = {
   detroit: {
-    title: "Detroit Garage Door Repair Near You | Metro Pros & Quotes",
+    title: "Best Garage Door Companies in Detroit, MI | Compare Metro Pros",
     description:
-      "Compare Detroit garage door repair near you — broken springs, openers, cables & emergency calls. Browse real Metro Detroit directory pros, typical costs, and free quotes.",
-    h1: "Detroit Garage Door Repair Pros Near You",
+      "Compare garage door companies in Detroit and Metro Detroit — services, service areas, and claimed directory profiles. See how to shortlist local pros; for repair costs and same-day service, use our Detroit repair page.",
+    h1: "Best Garage Door Companies in Detroit, MI",
     intro:
-      "Detroit and inner-ring Metro homes — brick bungalows, alley and detached garages, and attached two-cars toward Dearborn, Warren, and Livonia — put doors through daily cycles plus sharp cold snaps, road salt, and freeze-thaw heave on older slabs. Broken torsion springs, frozen seals, and openers that strain after a polar vortex night are the searches that bring homeowners here. Compare real directory companies for repair, springs, openers, and new doors on Michigan Garage Pros, then shortlist by service tags, service area, and claimed profiles before you request a free quote.",
+      "Detroit and inner-ring Metro homes — brick bungalows, alley and detached garages, and attached two-cars toward Dearborn, Warren, and Livonia — face lake-plain winters, road salt, and freeze-thaw heave that wear hardware faster on older stock. This hub helps you compare real directory companies for repair, springs, openers, installation, and new doors — not book a single contractor sight unseen. Shortlist by service tags, whether they list your ZIP, and claimed profiles before you call or request a quote. When you need pricing bands, common fixes, and same-day options, open [Detroit garage door repair](/cities/detroit/garage-door-repair/) instead of expecting dollar ranges on a company directory page.",
     localSections: [
       {
         heading: "Neighborhoods and nearby Metro areas we cover",
@@ -117,43 +117,43 @@ export const CITY_SEO: Record<string, CitySeoCopy> = {
         ],
       },
       {
-        heading: "Typical Detroit repair cost ranges",
+        heading: "How to choose a garage door company in Detroit",
         paragraphs: [
-          "Southeast Michigan planning bands track our [/cost/](/cost/) guides with a modest Metro adjustment. Expect diagnosis commonly in a roughly $80–$160 band before parts, rollers/sensors often in the low-to-mid hundreds, cable or track work higher, and matched torsion spring pairs frequently planning in the mid-hundreds — with after-hours premiums when the door is stuck open overnight.",
-          "Cross-check the table on this page with [repair](/cost/garage-door-repair/), [springs](/cost/broken-springs/), [openers](/cost/garage-door-openers/), and [emergency](/cost/emergency-service/) guides. Michigan Garage Pros does not set prices — get written quotes with photos of your door.",
+          "Match each card’s service tags to your job — repair, [broken springs](/cities/detroit/broken-springs/), [openers](/cities/detroit/garage-door-openers/), [installation](/cities/detroit/garage-door-installation/), or [emergency service](/cities/detroit/emergency-service/) — instead of calling every general contractor ad. Confirm Detroit or your suburb ZIP is listed in the profile service area, especially for alley and side-drive addresses.",
+          "Prefer claimed listings with a clear phone and written-estimate language when you can. Compare at least two companies on non-emergency work. Featured Pros are sponsored placements on this directory; organic cards stay relevance-based. Michigan Garage Pros does not perform repairs — we help you compare local companies.",
         ],
       },
     ],
     faqs: [
       {
-        question: "How do I find garage door repair near me in Detroit?",
+        question: "How do I compare garage door companies in Detroit?",
         answer:
-          "Browse the Detroit companies listed below, open [Detroit garage door repair](/cities/detroit/garage-door-repair/), or enter your ZIP on Find Pros. You’ll see listings that name Detroit or nearby suburbs in their service area — confirm your exact address before you wait on a tech.",
+          "Browse the Detroit listings below, filter by the service you need, and confirm each profile lists your ZIP in its service area. Claimed profiles and explicit service tags are useful signals before you call or use Get a Free Quote.",
       },
       {
-        question: "Why do Detroit garage doors fail more after cold snaps?",
+        question: "Which Detroit garage door companies serve my neighborhood?",
         answer:
-          "Older alley and detached garages, freeze-thaw on uneven slabs, salt-worn rollers, and ice-bonded seals raise the load on springs and openers. Clear ice gently and wipe photo eyes before assuming the motor failed — then call a pro if you heard a bang or the door hangs crooked.",
+          "Open each profile’s service area and cross streets — Metro routes differ for city vs Dearborn, Warren, Livonia, and Southfield. Nearby community links on this page jump to other indexable hubs when you want more options.",
       },
       {
-        question: "How much does garage door spring replacement cost in Detroit?",
+        question: "How much does garage door repair cost in Detroit?",
         answer:
-          "Use the broken-springs cost guide for planning — matched residential torsion pairs often land in the mid-hundreds before urgency, with heavy or after-hours jobs higher. Photos of the spring type help pros quote parts accurately.",
+          "This hub focuses on comparing companies, not pricing tables. For typical cost planning, same-day notes, and repair-specific FAQs, open [Detroit garage door repair](/cities/detroit/garage-door-repair/) and the statewide [/cost/](/cost/) guides — then request written local quotes.",
       },
       {
-        question: "Do Detroit garage door companies offer emergency service?",
+        question: "Do Detroit listings include emergency or same-day service?",
         answer:
-          "Many Metro Detroit listings note emergency or same-day options. Mention ASAP timing, whether the door is stuck open, and your cross streets so dispatch can confirm windows and after-hours rates.",
+          "Many Metro Detroit companies note emergency or flexible scheduling on their profiles. Confirm after-hours coverage and rates with the company you shortlist; urgency details belong on the repair page and your quote request.",
       },
       {
-        question: "Which nearby cities do Detroit garage door pros cover?",
+        question: "What should I look for in a Detroit garage door company profile?",
         answer:
-          "Many listings also serve Dearborn, Warren, Livonia, Southfield, and Royal Oak. Use the nearby community links and each profile’s service area — do not assume a Detroit-tagged company automatically routes every suburb every evening.",
+          "Services that match your problem, a service area that includes your address, and a claimed listing with contact info you can verify. Ask for written estimates that separate parts and labor before you book non-emergency work.",
       },
       {
-        question: "Can I get a free garage door quote in Detroit?",
+        question: "Can I request quotes from multiple Detroit companies?",
         answer:
-          "Yes. Use Get a Free Quote with your Metro Detroit ZIP and a short description of the problem, or call a company from its profile once you shortlist by service and coverage.",
+          "Yes. Shortlist from the directory below or send one Get a Free Quote request with your Metro Detroit ZIP and a short description. Photos help pros confirm they are the right fit before they roll.",
       },
       {
         question: "Is Michigan Garage Pros a garage door company in Detroit?",
@@ -163,12 +163,12 @@ export const CITY_SEO: Record<string, CitySeoCopy> = {
     ],
   },
   "grand-rapids": {
-    title: "Grand Rapids Garage Door Repair Near You | Compare Local Pros",
+    title: "Best Garage Door Companies in Grand Rapids, MI | Compare Local Pros",
     description:
-      "Compare Grand Rapids garage door repair, broken springs, opener installs & new doors across Kent County. Browse real local pros, typical cost ranges, and request free quotes.",
-    h1: "Grand Rapids Garage Door Repair & Local Pros",
+      "Compare garage door companies in Grand Rapids and Kent County — services, service areas, and claimed profiles on Michigan Garage Pros. Learn how to choose a local pro; for repair costs and same-day help, see the Grand Rapids repair page.",
+    h1: "Best Garage Door Companies in Grand Rapids, MI",
     intro:
-      "Grand Rapids and greater Kent County put garage doors through lake-effect winters, road salt, and daily cycles on everything from Eastown bungalows to Cascade and Ada subdivision two-cars. Compare real directory companies for repair, broken springs, opener installs, and new doors on Michigan Garage Pros — then shortlist by service tags, service area, and claimed profiles before you request a free quote.",
+      "Grand Rapids and greater Kent County put garage doors through lake-effect winters, road salt, and daily cycles on everything from Eastown bungalows to Cascade and Ada subdivision two-cars. Use this directory hub to compare real companies for repair, broken springs, opener installs, and new doors — not to guess pricing from a single ad. Shortlist by service tags, whether they list your ZIP, and claimed profiles before you call or request a quote. For typical cost bands, winter failure notes, and same-day repair options, open [Grand Rapids garage door repair](/cities/grand-rapids/garage-door-repair/) instead of treating this page as a repair quote sheet.",
     localSections: [
       {
         heading: "Neighborhoods and nearby areas we cover",
@@ -185,48 +185,48 @@ export const CITY_SEO: Record<string, CitySeoCopy> = {
         ],
       },
       {
-        heading: "Typical Grand Rapids repair cost ranges",
+        heading: "How to choose a garage door company in Grand Rapids",
         paragraphs: [
-          "Use our shared planning bands as a starting point — West Michigan tables track the statewide [/cost/](/cost/) guides. Common residential repair visits often land around a service call or diagnosis in the low-to-mid hundreds before parts, with rollers, hinges, or sensors frequently in a roughly $125–$350 planning band and cable or track work higher. Matched torsion spring pairs commonly plan in the mid-hundreds; after-hours spring calls cost more.",
-          "Compare the live table on this page with the statewide [repair](/cost/garage-door-repair/), [springs](/cost/broken-springs/), [openers](/cost/garage-door-openers/), [installation](/cost/garage-door-installation/), [maintenance](/cost/maintenance/), and [emergency](/cost/emergency-service/) guides. Michigan Garage Pros does not set prices — get written quotes with photos of your door.",
+          "Match service tags to your job — repair, [broken springs](/cities/grand-rapids/broken-springs/), [openers](/cities/grand-rapids/garage-door-openers/), [installation](/cities/grand-rapids/garage-door-installation/), [maintenance](/cities/grand-rapids/maintenance/), or [emergency service](/cities/grand-rapids/emergency-service/) — and confirm Kent County or lakeshore ZIPs on each profile before you wait on a tech.",
+          "Prefer claimed listings with clear contact info and written-estimate language. Compare two or more companies on non-emergency work. Featured Pros are sponsored placements; organic cards stay relevance-based. Michigan Garage Pros is a directory, not a contractor.",
         ],
       },
     ],
     faqs: [
       {
-        question: "Who repairs garage door springs in Grand Rapids?",
+        question: "How do I compare garage door companies in Grand Rapids?",
         answer:
-          "Browse Grand Rapids listings tagged for repair or springs below, or open the Grand Rapids broken springs service page and confirm your ZIP. Never wind a torsion spring yourself — schedule a pro when you hear a bang or the door will not lift.",
+          "Browse listings below, match services to your problem, and confirm your ZIP is in each profile’s service area. Claimed profiles and explicit repair or installation tags help you shortlist before you call.",
       },
       {
-        question: "Can I get a free garage door quote in Grand Rapids?",
+        question: "Which Grand Rapids companies serve Wyoming, Kentwood, and Walker?",
         answer:
-          "Yes. Use Get a Free Quote with your Kent County ZIP — local companies receive your request directly. You can also call a company from its profile once you shortlist by service and coverage.",
-      },
-      {
-        question: "What suburbs are covered with Grand Rapids garage door pros?",
-        answer:
-          "Many pros also serve Wyoming, Kentwood, Walker, Grandville, and Holland. Nearby community links on this page jump to indexable city hubs; always confirm travel to your exact ZIP.",
+          "Many West Michigan profiles list suburban ZIPs alongside Grand Rapids proper. Use nearby community links and each service area — do not assume every Grand Rapids-tagged company routes every evening corridor the same way.",
       },
       {
         question: "How much does garage door repair cost in Grand Rapids?",
         answer:
-          "Planning ranges follow our West Michigan /cost/ guides — diagnosis often starts in the low hundreds, hardware repairs span a few hundred dollars, and spring pairs commonly plan in the mid-hundreds before urgency. Photos and a clear description help pros quote accurately.",
+          "Company hubs avoid dollar planning tables. For repair-focused cost notes, climate context, and same-day guidance, open [Grand Rapids garage door repair](/cities/grand-rapids/garage-door-repair/) and statewide [/cost/](/cost/) guides, then request written local quotes.",
       },
       {
-        question: "Do Grand Rapids companies offer emergency or same-day service?",
+        question: "Who should I call for garage door springs in Grand Rapids?",
         answer:
-          "Several West Michigan listings note emergency or flexible scheduling. Mention ASAP timing, whether the door is stuck open, and your cross streets so dispatch can confirm same-day windows and after-hours rates.",
+          "Filter listings for repair or open [Grand Rapids broken springs](/cities/grand-rapids/broken-springs/) after you confirm ZIP coverage. Never wind a torsion spring yourself — schedule a listed company when you hear a bang or the door will not lift.",
+      },
+      {
+        question: "Can I get free quotes from Grand Rapids garage door companies?",
+        answer:
+          "Yes. Use Get a Free Quote with your Kent County ZIP or call companies from their profiles once you shortlist by service and coverage.",
+      },
+      {
+        question: "What is a Featured Pro on Michigan Garage Pros?",
+        answer:
+          "Featured Pros are sponsored placements on this directory. Organic listings stay relevance-based — compare both, but always verify service area and written estimates with the company you choose.",
       },
       {
         question: "Is Michigan Garage Pros a garage door company in Grand Rapids?",
         answer:
           "No — we are a statewide directory. We help homeowners compare local companies and help pros claim or feature their listings. Featured Pros are sponsored placements.",
-      },
-      {
-        question: "When should Grand Rapids homeowners replace a door instead of repairing it?",
-        answer:
-          "Repair usually wins for isolated springs, cables, rollers, or openers on a sound door. Lean toward replacement when panels are rusted or mismatched, insulation is outdated, or stacked repairs approach the cost of a correctly specified insulated door — see our repair vs replace guide, then request installation quotes.",
       },
     ],
   },
@@ -273,12 +273,12 @@ export const CITY_SEO: Record<string, CitySeoCopy> = {
     ],
   },
   warren: {
-    title: "Warren Garage Door Repair Pros | Macomb County Quotes",
+    title: "Best Garage Door Companies in Warren, MI | Compare Macomb Pros",
     description:
-      "Compare Warren garage door repair, broken springs, openers & installs near Van Dyke and I-696. Browse Macomb County pros, typical costs, and request free quotes.",
-    h1: "Warren Garage Door Repair & Macomb County Pros",
+      "Compare garage door companies serving Warren and Macomb County — services, service areas, and claimed directory listings. Learn how to shortlist local pros; for repair costs and same-day service, visit the Warren repair page.",
+    h1: "Best Garage Door Companies in Warren, MI",
     intro:
-      "Warren’s postwar ranch homes, brick bungalows, and denser Macomb corridors put single- and double-car doors through daily cycles — and Metro Detroit winters punish seals, springs, and sensors with freeze-thaw and salt spray off Van Dyke and I-696. Off-track doors and broken torsion springs show up often after cold snaps. Compare real directory companies that serve Warren, Center Line, Sterling Heights, and nearby suburbs on Michigan Garage Pros, then weigh service area, emergency notes, and claimed listings before you send a quote.",
+      "Warren’s postwar ranch homes, brick bungalows, and denser Macomb corridors put single- and double-car doors through daily cycles — and Metro Detroit winters punish seals, springs, and sensors with freeze-thaw and salt spray off Van Dyke and I-696. This hub is for comparing real directory companies that serve Warren, Center Line, Sterling Heights, and nearby suburbs: match service tags, confirm your ZIP, and favor claimed profiles before you call. When you need repair pricing bands and same-day notes, use [Warren garage door repair](/cities/warren/garage-door-repair/) rather than expecting cost tables on a company directory page.",
     localSections: [
       {
         heading: "Neighborhoods and nearby areas served",
@@ -295,43 +295,43 @@ export const CITY_SEO: Record<string, CitySeoCopy> = {
         ],
       },
       {
-        heading: "Typical Warren-area cost planning",
+        heading: "How to choose a garage door company in Warren",
         paragraphs: [
-          "Southeast Michigan planning bands track our [/cost/](/cost/) guides with a modest Metro adjustment. Expect diagnosis commonly in a roughly $75–$160 band before parts, rollers/sensors often in the low-to-mid hundreds, and matched torsion spring pairs frequently planning in the mid-hundreds — higher for heavy doors or after-hours visits.",
-          "Cross-check the table on this page with [repair](/cost/garage-door-repair/), [springs](/cost/broken-springs/), [openers](/cost/garage-door-openers/), and [emergency](/cost/emergency-service/) guides. Always get a written estimate; the directory does not set prices.",
+          "Filter listings by the service you need — repair, [broken springs](/cities/warren/broken-springs/), [openers](/cities/warren/garage-door-openers/), [installation](/cities/warren/garage-door-installation/), or [emergency service](/cities/warren/emergency-service/) — and read each profile’s Macomb service area before you book evening work.",
+          "Prefer claimed listings with verifiable phone numbers and written-estimate language. Compare multiple companies on non-urgent jobs. Featured Pros are sponsored placements; organic cards stay relevance-based. Michigan Garage Pros does not perform repairs.",
         ],
       },
     ],
     faqs: [
       {
+        question: "How do I compare garage door companies in Warren?",
+        answer:
+          "Browse Warren listings below, match services to your problem, and confirm your ZIP appears in each profile’s service area. Claimed profiles and clear service tags help you shortlist before you call.",
+      },
+      {
+        question: "Do Warren garage door companies serve Sterling Heights and Troy?",
+        answer:
+          "Many Macomb and Oakland listings cover neighboring cities. Use nearby community links and each service area — evening routes may prioritize one corridor over another.",
+      },
+      {
+        question: "How much does garage door repair cost in Warren?",
+        answer:
+          "This hub compares companies, not prices. For repair cost planning and same-day notes, open [Warren garage door repair](/cities/warren/garage-door-repair/) and statewide [/cost/](/cost/) guides, then request written local quotes.",
+      },
+      {
         question: "Is same-day garage door service available in Warren?",
         answer:
-          "Several Warren-area listings advertise emergency or flexible scheduling. Mention ASAP timing and your cross streets on the quote request so pros can confirm same-day windows and after-hours rates.",
+          "Several listings note emergency or flexible scheduling on their profiles. Confirm coverage and after-hours rates with the company you choose — urgency details fit better on the repair page and your quote request.",
       },
       {
-        question: "What garage door problems are common in Warren?",
+        question: "What should I verify on a Warren company profile?",
         answer:
-          "Broken springs after hard freezes, weather seals stuck to the slab, and photo-eye sensors blocked by snow are frequent Macomb County calls. Older ranch doors may also need roller or cable work before a full replacement.",
-      },
-      {
-        question: "How do I compare Warren garage door companies?",
-        answer:
-          "Filter by the service you need, confirm Warren or your ZIP is in their service area, and compare a couple of written estimates. Featured Pros are sponsored; check organic listings too.",
-      },
-      {
-        question: "How much does garage door spring repair cost near Warren?",
-        answer:
-          "Use the broken-springs cost guide for planning — matched residential torsion pairs often land in the mid-hundreds before urgency, with heavy or after-hours jobs higher. Photos of the spring type help pros quote parts accurately.",
-      },
-      {
-        question: "Do Warren pros also serve Sterling Heights and Troy?",
-        answer:
-          "Many Macomb and Oakland listings cover neighboring cities. Use the nearby community links and each profile’s service area — do not assume a Warren-tagged company automatically routes your Troy or Sterling Heights ZIP every evening.",
+          "Services that match your job, a service area that includes your address, and whether the listing is claimed with contact info you can verify. Ask for written estimates before non-emergency work.",
       },
       {
         question: "Can I request a free garage door quote in Warren?",
         answer:
-          "Yes. Start Get a Free Quote with your ZIP and a short description (bang heard, door crooked, opener straining). You can also call companies directly from the listings below.",
+          "Yes. Start Get a Free Quote with your ZIP and a short description, or call companies from their profiles after you shortlist.",
       },
       {
         question: "Is Michigan Garage Pros a contractor in Warren?",
@@ -341,12 +341,12 @@ export const CITY_SEO: Record<string, CitySeoCopy> = {
     ],
   },
   "sterling-heights": {
-    title: "Sterling Heights Garage Door Pros | Repair & Quotes",
+    title: "Best Garage Door Companies in Sterling Heights, MI | Compare Macomb Pros",
     description:
-      "Find Sterling Heights garage door repair, springs, openers & installs near Hall Road and Lakeside-area corridors. Compare Macomb pros and request free quotes.",
-    h1: "Sterling Heights Garage Door Repair & Local Pros",
+      "Compare garage door companies in Sterling Heights and Macomb County — services, service areas, and claimed profiles. Learn how to choose a local pro; for repair costs and same-day help, see the Sterling Heights repair page.",
+    h1: "Best Garage Door Companies in Sterling Heights, MI",
     intro:
-      "Sterling Heights sits in the heart of Macomb County’s residential grid — large subdivision doors, attached two-car garages, and plenty of daily opener cycles from Lakeside-area and Hall Road corridors. Michigan winters here mean ice on weather seals, weak remote batteries, and spring failures when doors have not been balanced since the last tune-up. Browse real directory companies that serve Sterling Heights, Utica, Shelby Township, and Warren on Michigan Garage Pros, then compare who lists your ZIP, which services they tag, and whether the profile is claimed before you request quotes.",
+      "Sterling Heights sits in the heart of Macomb County’s residential grid — large subdivision doors, attached two-car garages, and plenty of daily opener cycles from Lakeside-area and Hall Road corridors. Michigan winters here mean ice on weather seals, weak remote batteries, and spring fatigue when doors have not been balanced since the last tune-up. Use this hub to compare directory companies that serve Sterling Heights, Utica, Shelby Township, and Warren — check service tags, ZIP coverage, and claimed profiles before you call. For repair cost planning and same-day options, open [Sterling Heights garage door repair](/cities/sterling-heights/garage-door-repair/) instead of treating this page as a pricing sheet.",
     localSections: [
       {
         heading: "Neighborhoods and nearby Macomb routes",
@@ -363,58 +363,58 @@ export const CITY_SEO: Record<string, CitySeoCopy> = {
         ],
       },
       {
-        heading: "Cost ranges consistent with statewide guides",
+        heading: "How to choose a garage door company in Sterling Heights",
         paragraphs: [
-          "Sterling Heights pricing language follows Southeast Michigan bands on our [/cost/](/cost/) hub. Plan for diagnosis in roughly the $75–$160 range before parts, hardware repairs often in the low-to-mid hundreds, and torsion spring pairs commonly in the mid-hundreds — with emergency premiums when the door is stuck open overnight.",
-          "See [repair](/cost/garage-door-repair/), [springs](/cost/broken-springs/), [openers](/cost/garage-door-openers/), [installation](/cost/garage-door-installation/), and [emergency](/cost/emergency-service/) for full tables. Request written quotes; we do not sell repairs.",
+          "Match listings to your job — repair, [broken springs](/cities/sterling-heights/broken-springs/), [openers](/cities/sterling-heights/garage-door-openers/), [installation](/cities/sterling-heights/garage-door-installation/), [maintenance](/cities/sterling-heights/maintenance/), or [emergency service](/cities/sterling-heights/emergency-service/) — and confirm Hall Road–corridor or southern Warren ZIPs on each profile.",
+          "Prefer claimed listings, written estimates, and at least two comparisons on non-emergency work. Featured Pros are sponsored placements; organic cards stay relevance-based. Michigan Garage Pros is a directory, not a contractor.",
         ],
       },
     ],
     faqs: [
       {
-        question: "Which companies serve Sterling Heights garage doors?",
+        question: "Which garage door companies serve Sterling Heights?",
         answer:
-          "The listings below include companies that name Sterling Heights as a home city or service area. Nearby city links cover Warren, Troy, Utica, and Shelby Township when those hubs are indexable.",
+          "Listings below include companies that name Sterling Heights as a home city or service area. Nearby links cover Warren, Troy, Utica, and Shelby Township when those hubs are indexable — confirm your ZIP on each profile.",
       },
       {
-        question: "Do Sterling Heights pros offer spring and opener repair?",
+        question: "How do I shortlist Sterling Heights garage door pros?",
         answer:
-          "Most full-service Macomb listings cover torsion springs, extension springs, and opener diagnosis. Use the broken springs or openers city service pages if you already know the issue.",
-      },
-      {
-        question: "How should homeowners shortlist pros in Sterling Heights?",
-        answer:
-          "Match services to the job, confirm travel to your subdivision ZIP, ask about parts warranty in writing, and compare at least two quotes when the repair is not an emergency.",
+          "Match service tags to your problem, confirm travel to your subdivision ZIP, and favor claimed profiles with clear contact info. Compare written estimates when the job is not an emergency.",
       },
       {
         question: "How much does garage door repair cost in Sterling Heights?",
         answer:
-          "Use the cost table on this page and the statewide repair guide for planning. Hardware and sensor jobs often land in the low-to-mid hundreds; spring work and after-hours visits run higher. Photos speed accurate quotes.",
+          "Company hubs do not carry repair pricing tables. Open [Sterling Heights garage door repair](/cities/sterling-heights/garage-door-repair/) and [/cost/](/cost/) guides for planning bands, then request written local quotes.",
+      },
+      {
+        question: "Do Sterling Heights listings cover springs and openers?",
+        answer:
+          "Most full-service Macomb profiles tag repair, springs, or openers. Use city service pages such as broken springs or openers after you confirm ZIP coverage on the company profile.",
       },
       {
         question: "Is emergency garage door service available in Sterling Heights?",
         answer:
-          "Several listings note emergency or same-day options. Say if the door is stuck open for security reasons and ask about after-hours rates before the tech rolls.",
+          "Several listings note emergency or same-day scheduling on their profiles. Confirm after-hours rates with the company you shortlist rather than assuming every Macomb route covers every evening ZIP.",
       },
       {
-        question: "Can I get a free quote for Sterling Heights?",
+        question: "Can I get a free quote in Sterling Heights?",
         answer:
-          "Yes. Use Get a Free Quote with your ZIP, or contact a company from its profile after you confirm service tags and coverage.",
+          "Yes. Use Get a Free Quote with your ZIP or contact a company from its profile after you verify services and service area.",
       },
       {
         question: "Do Sterling Heights companies also cover Warren?",
         answer:
-          "Often yes — many Macomb pros list both. Still verify your exact address; evening routes may prioritize one corridor over another.",
+          "Often yes — many Macomb pros list both cities. Still verify your exact address; evening routes may prioritize one corridor over another.",
       },
     ],
   },
   troy: {
-    title: "Troy Garage Door Repair & Pros | Oakland County Quotes",
+    title: "Best Garage Door Companies in Troy, MI | Compare Oakland Pros",
     description:
-      "Compare Troy garage door repair, springs, openers & new doors near Big Beaver and Rochester Road. Browse Oakland County pros and request free quotes.",
-    h1: "Troy Garage Door Repair & Oakland County Pros",
+      "Compare garage door companies in Troy and northern Oakland County — services, service areas, and claimed listings on Michigan Garage Pros. Learn how to choose a local pro; for repair costs and same-day service, use the Troy repair page.",
+    h1: "Best Garage Door Companies in Troy, MI",
     intro:
-      "Troy and northern Oakland County homes — from Big Beaver corridor townhomes to larger subdivision doors toward Rochester Road — see heavy daily use and sharp winter temperature swings that stress torsion springs and insulated panels. Ice buildup, salt corrosion on hardware, and aging openers without battery backup are common reasons homeowners shop for repair or a full door upgrade. Compare real directory companies serving Troy, Clawson, Birmingham-adjacent ZIPs, and Rochester Hills on Michigan Garage Pros by service tags, service area, and claimed status, then request a free quote when you have a shortlist.",
+      "Troy and northern Oakland County homes — from Big Beaver corridor townhomes to larger subdivision doors toward Rochester Road — see heavy daily use and sharp winter temperature swings that stress torsion springs and insulated panels. Ice buildup, salt corrosion on hardware, and aging openers without battery backup are why homeowners shop for qualified local companies, not random cold calls. Compare directory listings for Troy, Clawson, Birmingham-adjacent ZIPs, and Rochester Hills by service tags, service area, and claimed status before you call. For repair pricing notes and same-day guidance, open [Troy garage door repair](/cities/troy/garage-door-repair/) rather than expecting cost tables here.",
     localSections: [
       {
         heading: "Neighborhoods and nearby Oakland cities",
@@ -431,58 +431,58 @@ export const CITY_SEO: Record<string, CitySeoCopy> = {
         ],
       },
       {
-        heading: "Planning costs for Troy repairs and installs",
+        heading: "How to choose a garage door company in Troy",
         paragraphs: [
-          "Troy-area planning follows Southeast Michigan bands on [/cost/](/cost/). Diagnosis commonly starts near the low hundreds, opener board or gear work often spans the mid-hundreds, and new residential openers plan from roughly the mid-hundreds into about $1,100 for premium units before door issues are fixed. Full door installation spans a wide range by size and insulation — use the installation guide, then get local bids.",
-          "Reference [repair](/cost/garage-door-repair/), [openers](/cost/garage-door-openers/), [installation](/cost/garage-door-installation/), and [springs](/cost/broken-springs/). Written scopes beat phone-only numbers.",
+          "Confirm northern Oakland ZIP coverage, then match tags to repair, [broken springs](/cities/troy/broken-springs/), [openers](/cities/troy/garage-door-openers/), [installation](/cities/troy/garage-door-installation/), [maintenance](/cities/troy/maintenance/), or [emergency service](/cities/troy/emergency-service/).",
+          "Prefer claimed profiles, written scopes, and side-by-side comparisons on non-urgent jobs. Featured Pros are sponsored placements; organic listings stay relevance-based. Michigan Garage Pros does not sell doors or repairs.",
         ],
       },
     ],
     faqs: [
       {
-        question: "How do I get garage door opener repair in Troy?",
+        question: "How do I compare garage door companies in Troy?",
         answer:
-          "Use the Garage Door Openers city service page for Troy, or filter Find Pros for opener help with a Troy-area ZIP. Mention brand and age if you know them, and rule out ice and sensors first in winter.",
+          "Browse Troy listings below, confirm your ZIP is in each profile’s service area, and match services to springs, openers, repair, or installation. Claimed profiles with clear contact info help you shortlist.",
       },
       {
-        question: "Is new garage door installation common in Troy?",
+        question: "Which Troy companies install new garage doors?",
         answer:
-          "Yes — many Oakland County homeowners replace thin single-layer doors with insulated models for energy and curb appeal. Look for New Door Installation on local cards and ask about panel warranties.",
+          "Look for New Door Installation on company cards or open the Troy installation service page after you confirm ZIP coverage. Compare multiple installers on curb appeal and insulation specs, not just price alone.",
       },
       {
-        question: "How do I compare Troy garage door companies?",
+        question: "How much does garage door repair cost in Troy?",
         answer:
-          "Confirm they regularly serve your Troy ZIP, match skills to springs vs installation vs openers, and get written estimates. Featured Pros are sponsored placements on the directory.",
+          "This directory hub does not list repair dollar bands. For cost planning, winter notes, and same-day repair guidance, open [Troy garage door repair](/cities/troy/garage-door-repair/) and [/cost/](/cost/) guides, then request written local quotes.",
       },
       {
-        question: "How much does a new garage door cost in Troy?",
+        question: "Do Troy garage door pros serve Rochester Hills and Sterling Heights?",
         answer:
-          "Use the installation cost guide for planning bands — single doors often plan from roughly the low thousands, doubles higher, with premium insulated packages above that. Local bids should itemize door, labor, disposal, and opener if bundled.",
+          "Many northern Oakland and Macomb listings cover neighboring cities. Check each profile’s service area and nearby community links on this page.",
       },
       {
-        question: "Do Troy pros serve Rochester Hills and Sterling Heights?",
+        question: "How do I find opener specialists in Troy?",
         answer:
-          "Many northern Oakland and Macomb companies cover neighboring cities. Check each profile’s service area and the nearby community links on this page.",
-      },
-      {
-        question: "Is emergency spring repair available in Troy?",
-        answer:
-          "Several listings note emergency or same-day options. If you heard a bang or the door will not lift, stop forcing the opener and request urgent spring help with your ZIP.",
+          "Filter listings for opener service or open the Troy openers city page. Confirm they serve your ZIP and ask for written diagnosis notes before parts are ordered.",
       },
       {
         question: "Can I request multiple quotes in Troy?",
         answer:
-          "Yes. Shortlist from the companies below or send one Get a Free Quote request and let local pros follow up with pricing for repair or installation.",
+          "Yes. Shortlist from the companies below or send one Get a Free Quote request so local pros can follow up once you have compared services and coverage.",
+      },
+      {
+        question: "Is Michigan Garage Pros a Troy garage door company?",
+        answer:
+          "No — we are a statewide directory that helps you compare local pros and helps companies claim or feature their listings. Featured Pros are sponsored placements.",
       },
     ],
   },
   kalamazoo: {
-    title: "Kalamazoo Garage Door Repair Near You | Local Pros & Quotes",
+    title: "Best Garage Door Companies in Kalamazoo, MI | Compare Local Pros",
     description:
-      "Compare Kalamazoo garage door repair near you — springs, openers, cables & cold-weather failures. Browse Portage and Southwest MI directory pros, typical costs, and free quotes.",
-    h1: "Kalamazoo Garage Door Repair & Local Pros",
+      "Compare garage door companies in Kalamazoo and Portage — services, service areas, and claimed profiles on Michigan Garage Pros. Learn how to choose a Southwest Michigan pro; for repair costs and same-day help, see the Kalamazoo repair page.",
+    h1: "Best Garage Door Companies in Kalamazoo, MI",
     intro:
-      "Kalamazoo and Portage garages deal with Southwest Michigan lake-effect snow, freeze-thaw heave on slabs, and a housing mix of older bungalows near downtown plus larger subdivision doors toward Portage, Oshtemo, and Texas Township. Springs and cables wear faster when doors bind on uneven floors; openers fail more often after storm-related outages. Compare real directory companies for repair, springs, openers, and installation on Michigan Garage Pros — then shortlist by service coverage and request quotes instead of calling every truck on a search ad.",
+      "Kalamazoo and Portage garages deal with Southwest Michigan lake-effect snow, freeze-thaw heave on slabs, and a housing mix of older bungalows near downtown plus larger subdivision doors toward Portage, Oshtemo, and Texas Township. Climate and daily cycles punish hardware, but this page is for comparing directory companies — not for repair pricing tables. Shortlist Kalamazoo-area listings by service tags, ZIP coverage, and claimed profiles before you call. When you need cost bands, common fixes, and same-day repair notes, open [Kalamazoo garage door repair](/cities/kalamazoo/garage-door-repair/) instead of expecting dollar ranges on a company hub.",
     localSections: [
       {
         heading: "Neighborhoods and nearby Southwest Michigan routes",
@@ -499,43 +499,43 @@ export const CITY_SEO: Record<string, CitySeoCopy> = {
         ],
       },
       {
-        heading: "Typical Kalamazoo repair cost ranges",
+        heading: "How to choose a garage door company in Kalamazoo",
         paragraphs: [
-          "Southwest Michigan planning bands track our [/cost/](/cost/) guides closely. Expect diagnosis commonly in a roughly $75–$145 band before parts, rollers/sensors often in the low-to-mid hundreds, cable or track work higher, and matched torsion spring pairs frequently planning in the mid-hundreds — with after-hours premiums for stuck-open doors.",
-          "Compare the live table on this page with [repair](/cost/garage-door-repair/), [springs](/cost/broken-springs/), [openers](/cost/garage-door-openers/), and [emergency](/cost/emergency-service/) guides. Get written local estimates; the directory does not set prices.",
+          "Match listings to repair, [broken springs](/cities/kalamazoo/broken-springs/), [openers](/cities/kalamazoo/garage-door-openers/), [installation](/cities/kalamazoo/garage-door-installation/), [maintenance](/cities/kalamazoo/maintenance/), or [emergency service](/cities/kalamazoo/emergency-service/) — and confirm Portage, Oshtemo, or Texas Township ZIPs on each profile.",
+          "Prefer claimed listings with written-estimate language and compare two companies on non-emergency jobs. Featured Pros are sponsored placements; organic cards stay relevance-based.",
         ],
       },
     ],
     faqs: [
       {
-        question: "How do I find garage door repair near me in Kalamazoo?",
+        question: "How do I compare garage door companies in Kalamazoo?",
         answer:
-          "Browse the companies listed on this page, open [Kalamazoo garage door repair](/cities/kalamazoo/garage-door-repair/), or enter your ZIP on Find Pros. Confirm Portage, Oshtemo, or your township ZIP is in each profile’s service area.",
+          "Browse listings below, match services to your problem, and confirm your township ZIP on each profile’s service area. Claimed profiles help you shortlist before you call or use Get a Free Quote.",
       },
       {
-        question: "What winter issues hit Kalamazoo garage doors?",
-        answer:
-          "Seals freezing to the floor, weak remote batteries, snow-blocked photo eyes, and snapped springs after cold snaps are typical Southwest Michigan calls. Clear sensors of snow before assuming the opener failed.",
-      },
-      {
-        question: "Are there garage door installers in Kalamazoo?",
-        answer:
-          "Yes. Look for New Door Installation on local listings, or start a quote specifying installation, door size, and whether you want insulation upgrades.",
-      },
-      {
-        question: "How much does garage door repair cost in Kalamazoo?",
-        answer:
-          "Planning ranges follow our Southwest Michigan /cost/ guides — diagnosis often starts in the low hundreds, hardware repairs span a few hundred dollars, and spring pairs commonly plan in the mid-hundreds before urgency. Photos help pros quote accurately.",
-      },
-      {
-        question: "Do Kalamazoo pros also serve Portage and Texas Township?",
+        question: "Do Kalamazoo companies serve Portage and Texas Township?",
         answer:
           "Many Southwest Michigan listings cover Portage, Oshtemo, and Texas Township. Always confirm your exact ZIP — evening routes may prioritize one corridor over another.",
       },
       {
-        question: "How do I choose a garage door pro in Kalamazoo?",
+        question: "How much does garage door repair cost in Kalamazoo?",
         answer:
-          "Confirm your township ZIP is in their route, match the service tag to your problem, and compare written estimates. Claimed profiles and clear service lists are useful signals on this directory.",
+          "Company hubs avoid repair pricing tables. Open [Kalamazoo garage door repair](/cities/kalamazoo/garage-door-repair/) and [/cost/](/cost/) guides for planning bands, then request written local quotes.",
+      },
+      {
+        question: "Are there garage door installers in Kalamazoo?",
+        answer:
+          "Yes — look for New Door Installation on company cards or open the Kalamazoo installation city page after you verify ZIP coverage.",
+      },
+      {
+        question: "What winter issues should I ask Kalamazoo companies about?",
+        answer:
+          "Seals freezing to the floor, snow-blocked photo eyes, and spring fatigue after cold snaps are common Southwest Michigan topics — discuss symptoms on the repair page or your quote request, not as a price estimate here.",
+      },
+      {
+        question: "Can I get free quotes from Kalamazoo garage door companies?",
+        answer:
+          "Yes. Use Get a Free Quote with your ZIP or call companies from their profiles once you shortlist by service and coverage.",
       },
       {
         question: "Is Michigan Garage Pros a garage door company in Kalamazoo?",
@@ -566,12 +566,12 @@ export const CITY_SEO: Record<string, CitySeoCopy> = {
     ],
   },
   "traverse-city": {
-    title: "Traverse City Garage Door Repair Near You | Local Pros",
+    title: "Best Garage Door Companies in Traverse City, MI | Compare Local Pros",
     description:
-      "Compare Traverse City garage door repair near you — springs, openers & cold-weather failures. Browse Grand Traverse directory pros, typical costs, and free local quotes.",
-    h1: "Traverse City Garage Door Repair & Local Pros",
+      "Compare garage door companies in Traverse City and Grand Traverse County — services, service areas, and claimed directory profiles. Learn how to choose a Northern Michigan pro; for repair costs and same-day help, see the Traverse City repair page.",
+    h1: "Best Garage Door Companies in Traverse City, MI",
     intro:
-      "Traverse City and Grand Traverse–area doors take long Up North winters, bay-effect snow, and a mix of year-round homes plus seasonal cottages that sit unused for weeks then cycle hard on arrival weekend. Springs snap after deep freezes, seals bond to slabs overnight, and openers struggle when rural driveways and salted county roads wear rollers and cables. Compare real directory companies for repair, springs, openers, and installation on Michigan Garage Pros — then confirm your ZIP and travel window before you request a free quote.",
+      "Traverse City and Grand Traverse–area doors take long Up North winters, bay-effect snow, and a mix of year-round homes plus seasonal cottages that sit unused for weeks then cycle hard on arrival weekend. That climate context matters when you pick a company, not when you memorize repair price bands on a directory hub. Compare listings for repair, springs, openers, and installation on Michigan Garage Pros — confirm ZIP coverage and travel windows before you call. For typical cost planning, cold-weather failure notes, and same-day repair options, open [Traverse City garage door repair](/cities/traverse-city/garage-door-repair/).",
     localSections: [
       {
         heading: "Neighborhoods and nearby Grand Traverse routes",
@@ -588,43 +588,43 @@ export const CITY_SEO: Record<string, CitySeoCopy> = {
         ],
       },
       {
-        heading: "Typical Traverse City repair cost ranges",
+        heading: "How to choose a garage door company in Traverse City",
         paragraphs: [
-          "Northern Michigan planning bands track our [/cost/](/cost/) guides with a modest travel-market adjustment. Expect diagnosis commonly in a roughly $80–$160 band before parts, rollers/sensors often in the low-to-mid hundreds, and matched torsion spring pairs frequently planning in the mid-hundreds — with travel time and after-hours premiums when you are outside the core Traverse City route.",
-          "Cross-check the table on this page with [repair](/cost/garage-door-repair/), [springs](/cost/broken-springs/), [openers](/cost/garage-door-openers/), and [emergency](/cost/emergency-service/) guides. Always get a written estimate; the directory does not set prices.",
+          "Northern Michigan travel windows vary — confirm Acme, Interlochen, Kingsley, or peninsula ZIPs on each profile before you book evening work. Match tags to repair, [broken springs](/cities/traverse-city/broken-springs/), [openers](/cities/traverse-city/garage-door-openers/), [installation](/cities/traverse-city/garage-door-installation/), [maintenance](/cities/traverse-city/maintenance/), or [emergency service](/cities/traverse-city/emergency-service/).",
+          "Prefer claimed listings with written estimates. Featured Pros are sponsored placements; organic cards stay relevance-based. Michigan Garage Pros does not perform repairs.",
         ],
       },
     ],
     faqs: [
       {
-        question: "How do I find garage door repair near me in Traverse City?",
+        question: "How do I compare garage door companies in Traverse City?",
         answer:
-          "Browse the companies listed below, open [Traverse City garage door repair](/cities/traverse-city/garage-door-repair/), or enter your Northern Michigan ZIP on Find Pros. Confirm Acme, Interlochen, Kingsley, or peninsula coverage on each profile.",
+          "Browse listings below, match services to your job, and confirm your Northern Michigan ZIP and realistic travel windows on each profile — especially for peninsula or seasonal-cottage addresses.",
       },
       {
-        question: "Do Traverse City pros cover surrounding towns?",
+        question: "Do Traverse City companies serve Acme, Interlochen, and Kingsley?",
         answer:
-          "Many listings include Acme, Elk Rapids, Interlochen, Kingsley, Cadillac, or Petoskey. Always confirm your exact ZIP and whether evening travel is realistic for Northern Michigan routes.",
-      },
-      {
-        question: "Why won’t my Traverse City garage door open in the cold?",
-        answer:
-          "Frozen weather seals, snow-blocked sensors, weak remote batteries, and worn springs are the usual causes. Clear ice gently and try the wall button; stop and call a pro if you heard a bang or the door hangs crooked.",
+          "Many Grand Traverse listings include surrounding towns when profiles list those ZIPs. Always verify coverage on the company profile before you wait on a tech outside the core city route.",
       },
       {
         question: "How much does garage door repair cost in Traverse City?",
         answer:
-          "Use typical planning ranges only — diagnosis often plans in the low hundreds and common hardware repairs often span a few hundred dollars before parts and travel. Northern Michigan trips outside the core city can add travel time.",
+          "This hub focuses on company comparison, not pricing. Open [Traverse City garage door repair](/cities/traverse-city/garage-door-repair/) and [/cost/](/cost/) guides for planning bands and travel notes, then request written local quotes.",
+      },
+      {
+        question: "Why won’t my Traverse City garage door open in the cold?",
+        answer:
+          "Frozen seals, snow-blocked sensors, weak batteries, and worn springs are common Up North issues — troubleshoot basics safely, then shortlist a listed company or use the repair page for job-specific guidance.",
       },
       {
         question: "Is same-day garage door service available in Traverse City?",
         answer:
-          "Several listings note emergency or flexible scheduling. Mention ASAP timing and your cross streets — same-day windows depend on weather and how far you sit from the tech’s regular Grand Traverse route.",
+          "Several listings note emergency or flexible scheduling on their profiles. Confirm same-day windows and after-hours rates with the company you choose; weather and distance still matter in Northern Michigan.",
       },
       {
         question: "Can I get a free garage door quote in Traverse City?",
         answer:
-          "Yes. Use Get a Free Quote with your ZIP, urgency, and a short note about the symptoms, or call a company from its profile after you confirm service tags and coverage.",
+          "Yes. Use Get a Free Quote with your ZIP and symptoms, or call a company from its profile after you confirm service tags and coverage.",
       },
       {
         question: "Is Michigan Garage Pros a Traverse City garage door company?",
@@ -634,12 +634,12 @@ export const CITY_SEO: Record<string, CitySeoCopy> = {
     ],
   },
   holland: {
-    title: "Holland Garage Door Repair Near You | Ottawa County Pros",
+    title: "Best Garage Door Companies in Holland, MI | Ottawa County Pros",
     description:
-      "Compare Holland garage door repair near you — springs, openers & lakeshore winter failures. Browse Ottawa County directory pros, typical costs, and free quotes.",
-    h1: "Holland Garage Door Repair & Ottawa County Pros",
+      "Compare garage door companies in Holland and Ottawa County — services, service areas, and claimed profiles on Michigan Garage Pros. Learn how to choose a lakeshore pro; for repair costs and same-day service, see the Holland repair page.",
+    h1: "Best Garage Door Companies in Holland, MI",
     intro:
-      "Holland and Ottawa County lakeshore homes take lake-effect snow, wind-driven ice off Lake Michigan, and freeze-thaw that bonds weather seals to slabs overnight. Springs snap after hard cold snaps, salt film from plowed corridors wears rollers and cables, and openers struggle on older doors toward Zeeland, Hudsonville, and Grand Haven. Compare real directory companies for repair, springs, openers, and installation on Michigan Garage Pros — then shortlist by service area and request a free quote.",
+      "Holland and Ottawa County lakeshore homes take lake-effect snow, wind-driven ice off Lake Michigan, and freeze-thaw that bonds weather seals to slabs overnight. That climate shapes which companies make sense for your ZIP — but repair dollar bands belong on our repair lander, not on a company directory hub. Compare real listings for repair, springs, openers, and installation on Michigan Garage Pros; shortlist by service tags, service area toward Zeeland, Hudsonville, and Grand Haven, and claimed profiles before you call. For costs, common fixes, and same-day notes, open [Holland garage door repair](/cities/holland/garage-door-repair/).",
     localSections: [
       {
         heading: "Neighborhoods and nearby lakeshore routes",
@@ -656,43 +656,43 @@ export const CITY_SEO: Record<string, CitySeoCopy> = {
         ],
       },
       {
-        heading: "Typical Holland repair cost ranges",
+        heading: "How to choose a garage door company in Holland",
         paragraphs: [
-          "West Michigan planning bands track our [/cost/](/cost/) guides at the statewide baseline. Expect diagnosis commonly in a roughly $75–$150 band before parts, rollers/sensors often in the low-to-mid hundreds, cable or track work higher, and matched torsion spring pairs frequently planning in the mid-hundreds — higher for heavy doors or after-hours visits.",
-          "Cross-check the table on this page with [repair](/cost/garage-door-repair/), [springs](/cost/broken-springs/), [openers](/cost/garage-door-openers/), and [emergency](/cost/emergency-service/) guides. Request written quotes; we do not sell repairs.",
+          "Confirm lakeshore vs inland ZIP routing on each profile, then match tags to repair, [broken springs](/cities/holland/broken-springs/), [openers](/cities/holland/garage-door-openers/), [installation](/cities/holland/garage-door-installation/), [maintenance](/cities/holland/maintenance/), or [emergency service](/cities/holland/emergency-service/).",
+          "Prefer claimed listings with written estimates and compare two companies on non-emergency work. Featured Pros are sponsored placements; organic cards stay relevance-based.",
         ],
       },
     ],
     faqs: [
       {
-        question: "Who repairs garage doors in Holland, MI?",
+        question: "How do I compare garage door companies in Holland?",
         answer:
-          "Browse the Holland listings below or open [Holland garage door repair](/cities/holland/garage-door-repair/) to see companies that list repair service for this area. Confirm your ZIP on each profile before you wait on a tech.",
+          "Browse Holland listings below, match services to your problem, and confirm Ottawa County or lakeshore ZIPs on each profile’s service area before you call or use Get a Free Quote.",
       },
       {
-        question: "How do I find garage door spring replacement near me in Holland?",
+        question: "Do Holland companies serve Zeeland and Hudsonville?",
         answer:
-          "Open the Holland broken springs service page, filter Find Pros for spring help with a Holland-area ZIP, or start a quote noting you heard a bang or the door will not lift. Never wind a torsion spring yourself.",
-      },
-      {
-        question: "Do Holland pros also serve Zeeland and Hudsonville?",
-        answer:
-          "Many West Michigan companies include Zeeland, Hudsonville, and Grand Haven in their service area. Check each profile, or search Find Pros with your ZIP.",
-      },
-      {
-        question: "Why do Holland garage doors fail more in winter?",
-        answer:
-          "Lake-effect cold, ice-bonded seals, salt-worn rollers, and freeze-thaw slab heave raise the load on springs and openers. Clear ice gently and wipe photo eyes before assuming the motor failed.",
+          "Many West Michigan profiles include Zeeland, Hudsonville, and Grand Haven when listed in their service area. Verify your exact ZIP on each company profile.",
       },
       {
         question: "How much does garage door repair cost in Holland?",
         answer:
-          "Planning ranges follow our West Michigan /cost/ guides — diagnosis often starts in the low hundreds, hardware repairs span a few hundred dollars, and spring pairs commonly plan in the mid-hundreds before urgency. Photos speed accurate quotes.",
+          "Company hubs do not list repair pricing tables. Open [Holland garage door repair](/cities/holland/garage-door-repair/) and [/cost/](/cost/) guides for planning bands, then request written local quotes.",
+      },
+      {
+        question: "Who repairs garage door springs in Holland?",
+        answer:
+          "Filter listings for repair or open [Holland broken springs](/cities/holland/broken-springs/) after you confirm ZIP coverage. Never wind a torsion spring yourself.",
+      },
+      {
+        question: "Why do Holland garage doors fail more in winter?",
+        answer:
+          "Lake-effect cold, ice-bonded seals, salt-worn rollers, and freeze-thaw heave stress hardware — use that context to pick a company with the right services, and use the repair page for job-specific troubleshooting and cost planning.",
       },
       {
         question: "Can I get a free garage door quote in Holland?",
         answer:
-          "Yes. Use Get a Free Quote with your Ottawa County ZIP and a short description of the problem, or call a company from its profile once you shortlist by service and coverage.",
+          "Yes. Use Get a Free Quote with your Ottawa County ZIP or call companies from their profiles once you shortlist by service and coverage.",
       },
       {
         question: "Is Michigan Garage Pros a garage door company in Holland?",
@@ -787,12 +787,12 @@ export const CITY_SEO: Record<string, CitySeoCopy> = {
     ],
   },
   novi: {
-    title: "Novi Garage Door Repair Pros Near You | Compare Quotes",
+    title: "Best Garage Door Companies in Novi, MI | Compare Western Oakland Pros",
     description:
-      "Compare Novi garage door repair, springs, openers & installs near Twelve Oaks, Northville & Wixom. Browse western Oakland pros and request free quotes.",
-    h1: "Novi Garage Door Repair & Local Pros",
+      "Compare garage door companies in Novi and western Oakland County — services, service areas, and claimed profiles. Learn how to shortlist local pros; for repair costs and same-day help, see the Novi repair page.",
+    h1: "Best Garage Door Companies in Novi, MI",
     intro:
-      "Novi’s newer subdivisions and larger insulated doors still face classic Michigan problems: springs that fail after heavy daily cycles, weather seals that freeze on heated-slab garages, and openers that quit during power outages when battery backup was never installed. Homeowners near Twelve Oaks, Northville-adjacent streets, and Wixom often want same-week repair or a clean install quote. Compare real directory companies serving Novi, Northville, Wixom, and Farmington Hills on Michigan Garage Pros by service tags and coverage, then send one quote request instead of repeating the story to every cold call.",
+      "Novi’s newer subdivisions and larger insulated doors still face classic Michigan problems: springs that fail after heavy daily cycles, weather seals that freeze on heated-slab garages, and openers that quit during power outages when battery backup was never installed. Homeowners near Twelve Oaks, Northville-adjacent streets, and Wixom use this hub to compare directory companies serving Novi, Wixom, and Farmington Hills — not to read repair price tables. Shortlist by service tags, ZIP coverage, and claimed profiles before you call. For cost bands and same-day repair notes, open [Novi garage door repair](/cities/novi/garage-door-repair/).",
     localSections: [
       {
         heading: "Neighborhoods and nearby western Oakland areas",
@@ -809,43 +809,43 @@ export const CITY_SEO: Record<string, CitySeoCopy> = {
         ],
       },
       {
-        heading: "Cost ranges for Novi homeowners",
+        heading: "How to choose a garage door company in Novi",
         paragraphs: [
-          "Novi planning language matches Southeast Michigan bands on [/cost/](/cost/). Expect diagnosis commonly near the low hundreds, spring pairs in the mid-hundreds for standard residential doors, and full insulated installs spanning from roughly the low thousands upward depending on size and finish — always verify with local written bids.",
-          "Use [repair](/cost/garage-door-repair/), [springs](/cost/broken-springs/), [openers](/cost/garage-door-openers/), [installation](/cost/garage-door-installation/), and [maintenance](/cost/maintenance/) tables alongside the snapshot on this page.",
+          "Confirm western Oakland ZIP coverage, then match tags to [Novi repair](/cities/novi/garage-door-repair/), [broken springs](/cities/novi/broken-springs/), [openers](/cities/novi/garage-door-openers/), [installation](/cities/novi/garage-door-installation/), or [maintenance](/cities/novi/maintenance/). Emergency city coverage may stay thinner — check neighboring hubs when after-hours help is critical.",
+          "Prefer claimed profiles and written estimates. Featured Pros are sponsored placements; organic listings stay relevance-based. Michigan Garage Pros does not perform repairs.",
         ],
       },
     ],
     faqs: [
       {
-        question: "Do Novi companies cover surrounding suburbs?",
+        question: "How do I compare garage door companies in Novi?",
         answer:
-          "Many listings also serve Farmington Hills, Livonia, Northville, and Wixom. Check each profile’s service area for your city before you wait on a tech outside their route.",
+          "Browse Novi listings below, match services to repair, springs, openers, or installation, and confirm your ZIP on each profile’s service area before you call.",
+      },
+      {
+        question: "Do Novi companies cover Northville, Wixom, and Farmington Hills?",
+        answer:
+          "Many western Oakland listings include neighboring suburbs when their service area lists those ZIPs. Verify your address on each profile before you wait on a tech.",
+      },
+      {
+        question: "How much does garage door repair cost in Novi?",
+        answer:
+          "This company hub does not list repair dollar bands. Open [Novi garage door repair](/cities/novi/garage-door-repair/) and [/cost/](/cost/) guides for planning, then request written local quotes.",
       },
       {
         question: "Can I request multiple quotes in Novi?",
         answer:
-          "Yes. Shortlist companies from this page or send one quote request and let local pros follow up with pricing for repair or installation.",
+          "Yes. Shortlist from the directory below or send one Get a Free Quote request after you compare services and coverage.",
       },
       {
-        question: "When does Novi make sense for a full door replacement?",
+        question: "When should Novi homeowners consider a full door replacement?",
         answer:
-          "If panels are rusting, insulation is outdated, or sectional sections no longer match after damage, installation companies can price a new insulated door against repeated panel repairs.",
-      },
-      {
-        question: "How much does garage door spring replacement cost in Novi?",
-        answer:
-          "Plan with the broken-springs cost guide — matched residential torsion pairs often land in the mid-hundreds before heavy-door or after-hours premiums. Never attempt torsion spring winding yourself.",
-      },
-      {
-        question: "Why won’t my Novi garage door open in winter?",
-        answer:
-          "Frozen weather seals, snow-blocked sensors, and weak remote batteries are the usual first suspects. Clear ice gently and wipe photo eyes before assuming the opener failed — then call a pro if you heard a bang or the door is crooked.",
+          "When panels are rusted, insulation is outdated, or mismatched sections make repeated repairs uneconomical — compare installation-tagged companies and ask for written bids against patch repairs.",
       },
       {
         question: "Do Novi pros install openers with battery backup?",
         answer:
-          "Many installation and opener listings can quote modern units with backup. Ask about battery status lights and cycle limits during outages when you request a quote.",
+          "Many opener and installation listings quote modern units with backup — confirm on the company profile and ask about outage behavior when you request a quote.",
       },
       {
         question: "Is Michigan Garage Pros a Novi garage door company?",
@@ -936,10 +936,10 @@ export type CityServiceSeoCopy = {
 export const CITY_SERVICE_SEO: Record<string, CityServiceSeoCopy> = {
   "grand-rapids/garage-door-repair": {
     title:
-      "Garage Door Repair in Grand Rapids, MI | Local Pros & Typical Costs",
+      "Garage Door Repair in Grand Rapids, MI: Costs & Same-Day Service",
     description:
-      "Compare Grand Rapids garage door repair companies for springs, openers, and stuck doors. Typical cost ranges, Kent County climate notes, and free quotes from local directory pros.",
-    h1: "Garage Door Repair in Grand Rapids, MI",
+      "Grand Rapids garage door repair costs, common spring and opener fixes, lake-effect winter issues, and same-day options from local directory pros. Compare listings and request free quotes.",
+    h1: "Garage Door Repair in Grand Rapids, MI: Costs & Same-Day Service",
     intro:
       "Looking for garage door repair in Grand Rapids? This page lists {{proCount}} directory companies that tag repair for Grand Rapids and nearby West Michigan routes — Wyoming, Kentwood, Walker, Grandville, and Holland-area ZIPs when each profile includes them. Lake-effect winters, road salt, and daily cycles on Eastown bungalows through Cascade and Ada two-cars drive most spring, roller, and opener calls. Michigan Garage Pros is a directory — compare listings, then call or request a free quote.",
     // Cost ranges are rendered from getLocalizedCostTable (not hardcoded here)
@@ -1007,10 +1007,10 @@ export const CITY_SERVICE_SEO: Record<string, CityServiceSeoCopy> = {
   },
   "traverse-city/garage-door-repair": {
     title:
-      "Garage Door Repair in Traverse City, MI | Local Pros & Typical Costs",
+      "Garage Door Repair in Traverse City, MI: Costs & Same-Day Service",
     description:
-      "Compare Traverse City garage door repair companies for springs, openers, and cold-weather failures. Typical cost ranges, Grand Traverse climate notes, and free local quotes.",
-    h1: "Garage Door Repair in Traverse City, MI",
+      "Traverse City garage door repair costs, cold-weather and cottage-season failures, travel-window notes for Grand Traverse, and same-day options from local directory pros. Free quotes.",
+    h1: "Garage Door Repair in Traverse City, MI: Costs & Same-Day Service",
     intro:
       "Looking for garage door repair in Traverse City? This page lists {{proCount}} directory companies that tag repair for Traverse City and Grand Traverse–area routes — including Acme, Elk Rapids, Interlochen, Kingsley, Cadillac, and Petoskey when each profile includes those ZIPs. Long Up North winters, lake-effect snow off the bay, and a mix of year-round homes plus seasonal cottages drive spring snaps, frozen seals, and opener failures. Michigan Garage Pros is a directory — compare listings, then call or request a free quote.",
     // Cost ranges are rendered from getLocalizedCostTable (not hardcoded here)
@@ -1078,10 +1078,10 @@ export const CITY_SERVICE_SEO: Record<string, CityServiceSeoCopy> = {
   },
   "holland/garage-door-repair": {
     title:
-      "Garage Door Repair in Holland, MI | Local Pros & Typical Costs",
+      "Garage Door Repair in Holland, MI: Costs & Same-Day Service",
     description:
-      "Compare Holland garage door repair near you for springs, openers, and lakeshore winter failures. Typical cost ranges, Ottawa County notes, and free quotes from local directory pros.",
-    h1: "Garage Door Repair in Holland, MI",
+      "Holland garage door repair costs, lakeshore winter failures, common spring and opener fixes, and same-day service notes from local directory pros in Ottawa County. Request free quotes.",
+    h1: "Garage Door Repair in Holland, MI: Costs & Same-Day Service",
     intro:
       "Looking for garage door repair in Holland? This page lists {{proCount}} directory companies that tag repair for Holland and nearby Ottawa County routes — Zeeland, Hudsonville, Grand Haven, and Grand Rapids–area ZIPs when each profile includes them. Lake-effect snow off Lake Michigan, freeze-thaw on older slabs, and salt film from lakeshore arterials drive most spring, roller, and opener calls. Michigan Garage Pros is a directory — compare listings, then call or request a free quote.",
     localSections: [
@@ -1147,10 +1147,10 @@ export const CITY_SERVICE_SEO: Record<string, CityServiceSeoCopy> = {
   },
   "kalamazoo/garage-door-repair": {
     title:
-      "Garage Door Repair in Kalamazoo, MI | Local Pros & Typical Costs",
+      "Garage Door Repair in Kalamazoo, MI: Costs & Same-Day Service",
     description:
-      "Compare Kalamazoo garage door repair near you for springs, openers, and freeze-thaw failures. Typical cost ranges, Portage-area notes, and free quotes from local directory pros.",
-    h1: "Garage Door Repair in Kalamazoo, MI",
+      "Kalamazoo garage door repair costs, freeze-thaw and storm-outage fixes, Portage-area service notes, and same-day options from local directory pros. Compare listings and get free quotes.",
+    h1: "Garage Door Repair in Kalamazoo, MI: Costs & Same-Day Service",
     intro:
       "Looking for garage door repair in Kalamazoo? This page lists {{proCount}} directory companies that tag repair for Kalamazoo and nearby Southwest Michigan routes — Portage, Oshtemo, Texas Township, and Battle Creek–area ZIPs when each profile includes them. Lake-effect snow, freeze-thaw heave on slabs, and storm outages drive most spring, roller, and opener calls. Michigan Garage Pros is a directory — compare listings, then call or request a free quote.",
     localSections: [
@@ -1216,10 +1216,10 @@ export const CITY_SERVICE_SEO: Record<string, CityServiceSeoCopy> = {
   },
   "detroit/garage-door-repair": {
     title:
-      "Garage Door Repair in Detroit, MI | Local Pros & Typical Costs",
+      "Garage Door Repair in Detroit, MI: Costs & Same-Day Service",
     description:
-      "Compare Detroit garage door repair near you for springs, openers, cables & emergency calls. Typical cost ranges, Metro climate notes, and free quotes from directory pros.",
-    h1: "Garage Door Repair in Detroit, MI",
+      "Detroit garage door repair costs, alley-garage and cold-snap fixes, common spring and cable jobs, and same-day or emergency options from Metro directory pros. Free quotes.",
+    h1: "Garage Door Repair in Detroit, MI: Costs & Same-Day Service",
     intro:
       "Looking for garage door repair in Detroit? This page lists {{proCount}} directory companies that tag repair for Detroit and nearby Metro routes — Dearborn, Warren, Livonia, Southfield, and Royal Oak when each profile includes those ZIPs. Older alley and detached garages, sharp cold snaps, road salt, and freeze-thaw heave on uneven slabs drive most spring, cable, and opener calls. Michigan Garage Pros is a directory — compare listings, then call or request a free quote.",
     localSections: [

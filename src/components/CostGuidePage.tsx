@@ -15,6 +15,7 @@ import { CompactFooter } from "./Footer";
 import { Header } from "./Header";
 import { CtaBand } from "./CtaBand";
 import { JsonLd } from "./JsonLd";
+import { LinkedText } from "./LinkedText";
 import { MaintenanceReminderSignup } from "./MaintenanceReminderSignup";
 import { MobileCta } from "./MobileCta";
 
@@ -70,7 +71,7 @@ export function CostGuidePage({ guide }: { guide: CostGuideData }) {
             {guide.h1}
           </h1>
           <p className="mb-[30px] max-w-[62ch] text-lg leading-[1.55] text-hero-muted text-pretty">
-            {guide.intro}
+            <LinkedText text={guide.intro} />
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
@@ -175,7 +176,7 @@ export function CostGuidePage({ guide }: { guide: CostGuideData }) {
                 {f.question}
               </summary>
               <p className="mt-2.5 mb-0 text-[14.5px] leading-[1.6] text-muted text-pretty">
-                {f.answer}
+                <LinkedText text={f.answer} />
               </p>
             </details>
           ))}

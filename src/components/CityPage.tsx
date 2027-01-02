@@ -1,9 +1,6 @@
 import Link from "next/link";
 import type { City } from "@/data/cities";
 import { getCitySeo } from "@/data/growth";
-import {
-  formatCostRange,
-} from "@/data/serviceCosts";
 import { SITE_URL } from "@/data/site";
 import {
   cityServicePath,
@@ -12,11 +9,13 @@ import {
   getServicesWithProsForCity,
   INDEX_PRO_THRESHOLD,
   isCityIndexable,
+  isCityServiceRoutable,
 } from "@/lib/indexability";
 import {
-  buildCityCostBlurb,
   buildCityFaqs,
   buildCityIntro,
+  defaultCityDirectoryTitle,
+  isCityHubCostSection,
 } from "@/lib/localPageContent";
 import {
   breadcrumbJsonLd,
@@ -42,15 +41,17 @@ export function CityPage({ city }: { city: City }) {
   const companies = getProsForCity(city.slug);
   const indexable = isCityIndexable(city.slug);
   const seo = getCitySeo(city.slug);
-  const pageTitle =
-    seo?.title ?? `Garage Door Pros in ${city.name}, ${city.state}`;
-  const heading =
-    seo?.h1 ?? `Garage Door Pros in ${city.name}, ${city.state}`;
+  const pageTitle = seo?.title ?? defaultCityDirectoryTitle(city);
+  const heading = seo?.h1 ?? defaultCityDirectoryTitle(city);
   const intro = buildCityIntro(city, companies.length);
   const faqs = buildCityFaqs(city, companies.length);
-  const costTable = buildCityCostBlurb(city);
   const serviceChips = getServicesWithProsForCity(city.slug);
   const nearbyIndexable = getNearbyIndexableCities(city, 6);
+  const repairHref = isCityServiceRoutable(city.slug, "garage-door-repair")
+    ? `/cities/${city.slug}/garage-door-repair/`
+    : "/garage-door-repair/";
+  const directorySections =
+    seo?.localSections?.filter((s) => !isCityHubCostSection(s)) ?? [];
 
   const jsonLd = [
     {
@@ -103,6 +104,13 @@ export function CityPage({ city }: { city: City }) {
           <p className="mb-[30px] max-w-[62ch] text-lg leading-[1.55] text-hero-muted text-pretty">
             {intro}
           </p>
+          <p className="mb-5 max-w-[62ch] text-[15px] leading-[1.55] text-hero-muted text-pretty">
+            Need repair pricing or same-day help instead? See{" "}
+            <Link href={repairHref} className="on-dark-link font-bold underline">
+              garage door repair in {city.name}
+            </Link>
+            .
+          </p>
             <div className="flex flex-wrap gap-3">
             <Link
               href={quoteHref}
@@ -117,10 +125,10 @@ export function CityPage({ city }: { city: City }) {
               Browse Companies
             </Link>
             <Link
-              href="/diagnose/"
+              href={repairHref}
               className="on-dark-link inline-block rounded-xl border-[1.5px] border-white/35 px-[26px] py-3.5 text-[15.5px] font-bold text-white hover:bg-white/8"
             >
-              Diagnose My Door
+              Repair Costs & Same-Day
             </Link>
           </div>
           <div className="mt-6 max-w-[720px] rounded-2xl bg-white p-[22px] shadow-[0_24px_60px_rgba(4,16,28,0.45)]">
@@ -177,10 +185,10 @@ export function CityPage({ city }: { city: City }) {
         )}
       </section>
 
-      {seo?.localSections && seo.localSections.length > 0 && indexable ? (
+      {directorySections.length > 0 && indexable ? (
         <section className="container-site pt-[72px]">
           <div className="grid gap-10">
-            {seo.localSections.map((section) => (
+            {directorySections.map((section) => (
               <div key={section.heading} className="max-w-[72ch]">
                 <h2 className="mb-3 text-[clamp(26px,2.8vw,34px)] font-extrabold tracking-[-0.7px] text-navy">
                   {section.heading}
@@ -201,70 +209,25 @@ export function CityPage({ city }: { city: City }) {
         </section>
       ) : null}
 
-      {costTable && indexable && (
-        <section className="container-site pt-[72px]">
-          <h2 className="mb-3 text-[clamp(26px,2.8vw,34px)] font-extrabold tracking-[-0.7px] text-navy">
-            Typical Garage Door Repair Costs in {city.name}
-          </h2>
-          <p className="mb-6 max-w-[68ch] text-[15px] leading-[1.6] text-muted text-pretty">
-            {costTable.disclaimer}
-          </p>
-          <div className="overflow-x-auto rounded-2xl border border-border bg-white">
-            <table className="w-full min-w-[320px] border-collapse text-left text-[14.5px]">
-              <thead>
-                <tr className="border-b border-border bg-bg">
-                  <th className="px-5 py-3.5 font-extrabold text-navy">Job</th>
-                  <th className="px-5 py-3.5 font-extrabold text-navy">
-                    Typical range
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {costTable.lines.map((line) => (
-                  <tr key={line.label} className="border-b border-border last:border-0">
-                    <td className="px-5 py-3.5 text-text">
-                      <div className="font-semibold">{line.label}</div>
-                      {line.note ? (
-                        <div className="mt-0.5 text-[13px] text-faint">
-                          {line.note}
-                        </div>
-                      ) : null}
-                    </td>
-                    <td className="px-5 py-3.5 font-bold text-navy whitespace-nowrap">
-                      {formatCostRange(line.low, line.high)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-3 text-[13px] text-faint">
-            See also{" "}
-            <Link
-              href="/cost/garage-door-repair/"
-              className="font-bold text-michigan-blue"
-            >
-              statewide repair cost guide
-            </Link>
-            .
-          </p>
-        </section>
-      )}
-
       <section className="container-site pt-[72px]">
         <div className="mb-8 max-w-[68ch] rounded-2xl border border-border bg-white px-5 py-4 text-[15px] leading-[1.6] text-muted text-pretty">
-          Not sure what failed? Use the{" "}
+          Comparing companies on this hub? For repair price ranges, common
+          failures, and same-day notes, open{" "}
+          <Link href={repairHref} className="font-bold text-michigan-blue">
+            garage door repair in {city.name}
+          </Link>
+          . Not sure what failed? Use the{" "}
           <Link href="/diagnose/" className="font-bold text-michigan-blue">
             garage door diagnoser
           </Link>{" "}
-          for a short guided check, or read{" "}
+          or read{" "}
           <Link
             href="/blog/cold-weather-garage-door-failures-michigan/"
             className="font-bold text-michigan-blue"
           >
             cold-weather garage door failures in Michigan
-          </Link>{" "}
-          when springs, openers, or seals act up after a freeze.
+          </Link>
+          .
         </div>
         <div
           data-two-col="1"

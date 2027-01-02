@@ -21,6 +21,7 @@ import {
   buildCityServiceCostSection,
   buildCityServiceFaqs,
   buildCityServiceIntro,
+  defaultCityRepairTitle,
   isCityServiceCostSection,
   listedCompanyDisplayNames,
 } from "@/lib/localPageContent";
@@ -56,8 +57,12 @@ export function CityServicePage({
   const seo = getCityServiceSeo(city.slug, service.slug);
   const path = `/cities/${city.slug}/${service.slug}/`;
   const h1 =
-    seo?.h1 ?? `${service.localTitle} in ${city.name}, ${city.state}`;
+    seo?.h1 ??
+    (service.slug === "garage-door-repair"
+      ? defaultCityRepairTitle(city)
+      : `${service.localTitle} in ${city.name}, ${city.state}`);
   const intro = buildCityServiceIntro(city, service, companies.length);
+  const isRepair = service.slug === "garage-door-repair";
   const faqs = buildCityServiceFaqs(city, service, companies.length);
   const costTable = getLocalizedCostTable(service, city);
   const nearbyForService = getNearbyIndexableCitiesForService(city, service, 6);
@@ -136,6 +141,18 @@ export function CityServicePage({
           <p className="mb-[30px] max-w-[62ch] text-lg leading-[1.55] text-hero-muted text-pretty">
             {intro}
           </p>
+          {isRepair && cityHubIndexable ? (
+            <p className="mb-5 max-w-[62ch] text-[15px] leading-[1.55] text-hero-muted text-pretty">
+              Comparing companies instead of repair costs? See the{" "}
+              <Link
+                href={`/cities/${city.slug}/`}
+                className="on-dark-link font-bold underline"
+              >
+                best garage door companies in {city.name}
+              </Link>
+              .
+            </p>
+          ) : null}
           <div className="flex flex-wrap gap-3">
             <Link
               href={quoteHref}
@@ -149,13 +166,43 @@ export function CityServicePage({
             >
               Browse Companies
             </Link>
-            <Link
-              href="/diagnose/"
-              className="on-dark-link inline-block rounded-xl border-[1.5px] border-white/35 px-[26px] py-3.5 text-[15.5px] font-bold text-white hover:bg-white/8"
-            >
-              Diagnose My Door
-            </Link>
+            {isRepair && cityHubIndexable ? (
+              <Link
+                href={`/cities/${city.slug}/`}
+                className="on-dark-link inline-block rounded-xl border-[1.5px] border-white/35 px-[26px] py-3.5 text-[15.5px] font-bold text-white hover:bg-white/8"
+              >
+                Company Directory
+              </Link>
+            ) : (
+              <Link
+                href="/diagnose/"
+                className="on-dark-link inline-block rounded-xl border-[1.5px] border-white/35 px-[26px] py-3.5 text-[15.5px] font-bold text-white hover:bg-white/8"
+              >
+                Diagnose My Door
+              </Link>
+            )}
           </div>
+          {isRepair ? (
+            <p className="mt-5 mb-0 max-w-[62ch] text-[14px] leading-[1.55] text-hero-muted text-pretty">
+              Related planning hubs:{" "}
+              <Link href="/cost/broken-springs/" className="on-dark-link font-bold underline">
+                spring repair costs
+              </Link>
+              ,{" "}
+              <Link href="/cost/garage-door-openers/" className="on-dark-link font-bold underline">
+                opener repair &amp; replacement
+              </Link>
+              ,{" "}
+              <Link href="/cost/cable-repair/" className="on-dark-link font-bold underline">
+                cable repair costs
+              </Link>
+              , and{" "}
+              <Link href="/emergency-garage-door-repair/" className="on-dark-link font-bold underline">
+                emergency 24/7 repair
+              </Link>
+              .
+            </p>
+          ) : null}
         </div>
       </section>
 

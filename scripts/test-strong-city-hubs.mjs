@@ -57,7 +57,7 @@ for (const slug of STRONG_HUBS) {
   assert.ok(seo.intro?.length > 200, `${slug} intro should be substantial`);
   assert.ok(
     Array.isArray(seo.localSections) && seo.localSections.length >= 3,
-    `${slug} needs ≥3 localSections (neighborhoods, climate, costs)`,
+    `${slug} needs ≥3 localSections (neighborhoods, climate, how-to-choose)`,
   );
   for (const section of seo.localSections) {
     assert.ok(section.heading, `${slug} section missing heading`);

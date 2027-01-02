@@ -107,6 +107,21 @@ export function Footer() {
               <Link href="/cost/" className={FOOTER_LINK}>
                 Cost Guides
               </Link>
+              <Link
+                href="/emergency-garage-door-repair/"
+                className={FOOTER_LINK}
+              >
+                Emergency 24/7 Repair
+              </Link>
+              <Link href="/cost/broken-springs/" className={FOOTER_LINK}>
+                Spring Repair Costs
+              </Link>
+              <Link href="/cost/garage-door-openers/" className={FOOTER_LINK}>
+                Opener Repair Costs
+              </Link>
+              <Link href="/cost/cable-repair/" className={FOOTER_LINK}>
+                Cable Repair Costs
+              </Link>
               <Link href="/cities/" className={FOOTER_LINK}>
                 Cities & Regions
               </Link>

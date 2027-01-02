@@ -21,6 +21,7 @@ export const QUOTE_SOURCE_PAGES = [
   "error-codes",
   "repair-replace",
   "project",
+  "emergency",
   "other",
 ] as const;
 
